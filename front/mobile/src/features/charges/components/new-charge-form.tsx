@@ -1,13 +1,12 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { messageFor } from '@/shared/api/error-message';
-import { Button } from '@/shared/ui/button';
 import { Notice } from '@/shared/ui/notice';
 import { TextField } from '@/shared/ui/text-field';
 import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
 import { formatMoney } from '@/shared/format/format';
-import { kindLabel } from '../policies/charge-view.policy';
 import {
+  formatPhone,
   parseNewChargeForm,
   tipPreview,
   type NewChargeField,
@@ -16,19 +15,31 @@ import {
   type TipOption,
 } from '../policies/new-charge-form.policy';
 import type { ChargeMethod } from '../types/charge.types';
+import { ConfirmChargeSheet } from './confirm-charge-sheet';
+import { NewChargeBar } from './new-charge-bar';
+import { NewChargeMethodCard } from './new-charge-method-card';
 
 const METHODS: ChargeMethod[] = ['push', 'qr', 'link'];
 
-const TIP_OPTIONS: { value: TipOption; label: string }[] = [
+const TIP_OPTIONS: { value: TipOption; label: string; percent?: number }[] = [
   { value: 'none', label: 'Sin propina' },
-  { value: '10', label: '10%' },
-  { value: '15', label: '15%' },
-  { value: '20', label: '20%' },
+  { value: '10', label: '10%', percent: 10 },
+  { value: '15', label: '15%', percent: 15 },
+  { value: '20', label: '20%', percent: 20 },
   { value: 'custom', label: 'Otra' },
 ];
 
-export function NewChargeForm({ onSubmit }: { onSubmit: (input: NewChargeInput) => Promise<void> }) {
-  const [values, setValues] = useState<NewChargeValues>({ method: 'push', phone: '', amount: '',
+interface Props {
+  onSubmit: (input: NewChargeInput) => Promise<void>;
+  /** Safe area inferior, para que la barra fija no quede bajo la barra del sistema. */
+  bottomInset?: number;
+}
+
+export function NewChargeForm({ onSubmit, bottomInset = 0 }: Props) {
+  const [values, setValues] = useState<NewChargeValues>({
+    method: 'push',
+    phone: '',
+    amount: '',
     concept: '',
     tipOption: 'none',
     tip: '',
@@ -36,6 +47,7 @@ export function NewChargeForm({ onSubmit }: { onSubmit: (input: NewChargeInput) 
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<NewChargeField, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<NewChargeInput | null>(null);
   // El estado tarda un render; el ref corta el segundo toque al instante.
   const sending = useRef(false);
 
@@ -44,7 +56,22 @@ export function NewChargeForm({ onSubmit }: { onSubmit: (input: NewChargeInput) 
   const set = (key: keyof NewChargeValues) => (value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  async function submit() {
+  async function send(data: NewChargeInput) {
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    try {
+      await onSubmit(data);
+    } catch (error) {
+      setFormError(messageFor(error));
+    } finally {
+      sending.current = false;
+      setBusy(false);
+      setPending(null);
+    }
+  }
+
+  function submit() {
     if (sending.current) return;
     const parsed = parseNewChargeForm(values);
     setFormError(null);
@@ -53,137 +80,154 @@ export function NewChargeForm({ onSubmit }: { onSubmit: (input: NewChargeInput) 
       return;
     }
     setFieldErrors({});
-    sending.current = true;
-    setBusy(true);
-    try {
-      await onSubmit(parsed.data);
-    } catch (error) {
-      setFormError(messageFor(error));
-    } finally {
-      sending.current = false;
-      setBusy(false);
-    }
+    // Push le llega al cliente al instante: se confirma antes. QR y liga no mandan nada hasta que se usan.
+    if (parsed.data.method === 'push') setPending(parsed.data);
+    else void send(parsed.data);
   }
 
   return (
-    <View style={styles.form}>
-      {formError ? <Notice message={formError} /> : null}
-
-      <View accessibilityRole="radiogroup" accessibilityLabel="Cómo cobrar" style={styles.methods}>
-        {METHODS.map((method) => {
-          const selected = values.method === method;
-          return (
-            <Pressable
-              key={method}
-              accessibilityRole="radio"
-              accessibilityLabel={kindLabel(method)}
-              accessibilityState={{ checked: selected }}
-              onPress={() => set('method')(method)}
-              style={[styles.method, selected && styles.methodActive]}>
-              <Text style={[styles.methodText, { color: selected ? palette.text : palette.muted }]}>
-                {kindLabel(method)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {values.method === 'push' ? (
-        <TextField
-          label="Celular del cliente"
-          value={values.phone}
-          onChangeText={set('phone')}
-          error={fieldErrors.phone}
-          hint="10 dígitos, con CoDi activo en su banco"
-          keyboardType="phone-pad"
-          textContentType="telephoneNumber"
-          autoComplete="tel"
-        />
-      ) : null}
-      <TextField
-        label="Monto"
-        value={values.amount}
-        onChangeText={set('amount')}
-        error={fieldErrors.amount}
-        placeholder="0.00"
-        keyboardType="decimal-pad"
-      />
-      <View accessibilityRole="radiogroup" accessibilityLabel="Propina" style={styles.methods}>
-        {TIP_OPTIONS.map(({ value, label }) => {
-          const selected = values.tipOption === value;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="radio"
-              accessibilityLabel={label}
-              accessibilityState={{ checked: selected }}
-              onPress={() => setValues((current) => ({ ...current, tipOption: value }))}
-              style={[styles.method, selected && styles.methodActive]}>
-              <Text style={[styles.methodText, { color: selected ? palette.text : palette.muted }]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {values.tipOption === 'custom' ? (
-        <TextField
-          label="Propina (pesos)"
-          value={values.tip}
-          onChangeText={set('tip')}
-          error={fieldErrors.tip}
-          placeholder="0.00"
-          keyboardType="decimal-pad"
-        />
-      ) : fieldErrors.tip ? (
-        <Notice message={fieldErrors.tip} />
-      ) : null}
-      {preview ? (
-        <View accessibilityLiveRegion="polite" style={styles.total}>
-          <Text style={styles.totalText}>{`Total a cobrar: ${formatMoney(preview.total)}`}</Text>
-          {preview.tip > 0 ? (
-            <Text style={styles.totalDetail}>{`Cobro ${formatMoney(preview.subtotal)} + propina ${formatMoney(preview.tip)}`}</Text>
-          ) : null}
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag">
+        <View style={styles.amountBlock}>
+          <View style={styles.amountRow}>
+            <Text accessible={false} style={styles.currency}>
+              $
+            </Text>
+            <TextInput
+              accessibilityLabel="Monto"
+              accessibilityHint={fieldErrors.amount}
+              autoFocus
+              value={values.amount}
+              onChangeText={set('amount')}
+              placeholder="0.00"
+              placeholderTextColor={palette.borderInput}
+              keyboardType="decimal-pad"
+              style={styles.amountInput}
+            />
+          </View>
+          {fieldErrors.amount ? <Text style={styles.amountError}>{fieldErrors.amount}</Text> : null}
         </View>
-      ) : null}
-      <TextField
-        label="Concepto (opcional)"
-        value={values.concept}
-        onChangeText={set('concept')}
-        error={fieldErrors.concept}
-        maxLength={40}
-        returnKeyType="done"
+
+        {formError ? <Notice message={formError} /> : null}
+
+        <View accessibilityRole="radiogroup" accessibilityLabel="Cómo cobrar" style={styles.methods}>
+          {METHODS.map((method) => (
+            <NewChargeMethodCard
+              key={method}
+              method={method}
+              selected={values.method === method}
+              onSelect={() => set('method')(method)}
+            />
+          ))}
+        </View>
+
+        {values.method === 'push' ? (
+          <TextField
+            label="Celular del cliente"
+            value={values.phone}
+            onChangeText={(text) => set('phone')(formatPhone(text))}
+            error={fieldErrors.phone}
+            hint="10 dígitos, con CoDi activo en su banco"
+            keyboardType="phone-pad"
+            textContentType="telephoneNumber"
+            autoComplete="tel"
+          />
+        ) : null}
+
+        <View style={styles.tipBlock}>
+          <Text style={styles.sectionLabel}>Propina</Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Propina" style={styles.chips}>
+            {TIP_OPTIONS.map(({ value, label, percent }) => {
+              const selected = values.tipOption === value;
+              const text =
+                percent !== undefined && preview
+                  ? `${label} · ${formatMoney(tipPreview({ ...values, tipOption: value })?.tip ?? 0)}`
+                  : label;
+              return (
+                <Pressable
+                  key={value}
+                  accessibilityRole="radio"
+                  accessibilityLabel={text}
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => setValues((current) => ({ ...current, tipOption: value }))}
+                  style={[styles.chip, selected && styles.chipActive]}>
+                  <Text style={[styles.chipText, { color: selected ? palette.brandText : palette.muted }]}>{text}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+        {values.tipOption === 'custom' ? (
+          <TextField
+            label="Propina (pesos)"
+            value={values.tip}
+            onChangeText={set('tip')}
+            error={fieldErrors.tip}
+            placeholder="0.00"
+            keyboardType="decimal-pad"
+          />
+        ) : fieldErrors.tip ? (
+          <Notice message={fieldErrors.tip} />
+        ) : null}
+
+        <TextField
+          label="Concepto (opcional)"
+          value={values.concept}
+          onChangeText={set('concept')}
+          error={fieldErrors.concept}
+          maxLength={40}
+          returnKeyType="done"
+        />
+      </ScrollView>
+
+      <NewChargeBar method={values.method} preview={preview} busy={busy && pending === null} bottomInset={bottomInset} onPress={submit} />
+
+      <ConfirmChargeSheet
+        charge={pending}
+        busy={busy}
+        bottomInset={bottomInset}
+        onConfirm={() => pending && void send(pending)}
+        onCancel={() => setPending(null)}
       />
-      <Button label="Cobrar" onPress={submit} busy={busy} />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  form: { gap: spacing.md },
-  methods: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-    padding: spacing.xs,
-    borderRadius: radius.sm,
-    backgroundColor: palette.neutralSurface,
+  root: { flex: 1, backgroundColor: palette.background },
+  scroll: { flex: 1 },
+  content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.lg },
+  amountBlock: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.md },
+  amountRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  currency: { fontFamily: fonts.semibold, fontSize: 44, color: palette.subtle },
+  amountInput: {
+    minWidth: 120,
+    fontFamily: fonts.semibold,
+    fontSize: 44,
+    color: palette.text,
+    fontVariant: ['tabular-nums'],
+    textAlign: 'center',
+    padding: 0,
   },
-  method: {
-    flex: 1,
+  amountError: { fontFamily: fonts.regular, fontSize: 14, color: palette.danger, textAlign: 'center' },
+  methods: { gap: spacing.sm },
+  tipBlock: { gap: 6 },
+  sectionLabel: { fontFamily: fonts.medium, fontSize: 14, color: palette.textStrong },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
     minHeight: 40,
-    borderRadius: 6,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: palette.borderInput,
+    backgroundColor: palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.xs,
   },
-  methodActive: {
-    backgroundColor: palette.surface,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
-  },
-  total: { gap: 2 },
-  totalText: { fontFamily: fonts.semibold, fontSize: 18, color: palette.text, fontVariant: ['tabular-nums'] },
-  totalDetail: { fontFamily: fonts.regular, fontSize: 14, color: palette.muted, fontVariant: ['tabular-nums'] },
-  methodText: { fontFamily: fonts.medium, fontSize: 14, textAlign: 'center' },
+  chipActive: { borderColor: palette.primary, backgroundColor: palette.brandSoft },
+  chipText: { fontFamily: fonts.medium, fontSize: 14, fontVariant: ['tabular-nums'] },
 });

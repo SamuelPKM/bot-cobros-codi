@@ -67,6 +67,6 @@ describe('navegación', () => {
     jest.mocked(loadSession).mockResolvedValue({ token: aToken(), user: aUser() });
     const router = await renderRouter(routes, { initialUrl: '/cobros/7' });
     await waitFor(() => expect(router.getPathname()).toBe('/cobros/7'));
-    expect(await screen.findByLabelText('Estado: Pendiente')).toBeOnTheScreen();
+    expect(await screen.findByText('Esperando el pago')).toBeOnTheScreen();
   });
 });

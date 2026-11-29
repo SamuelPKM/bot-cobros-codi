@@ -38,7 +38,16 @@ function normalizePhone(input: string): string | null {
   return null;
 }
 
-/** "$1,500.5" → "1500.5"; "12,5" (coma decimal del teclado) → "12.5". */
+/** Celular mientras se escribe: "55 1234 5678". Acepta pegar con la lada +52. */
+export function formatPhone(input: string): string {
+  let digits = input.replace(/\D/g, '');
+  const hasLada = /^\s*\+\s*52/.test(input) || digits.length > 10;
+  if (hasLada && digits.startsWith('52')) digits = digits.slice(2);
+  digits = digits.slice(0, 10);
+  return [digits.slice(0, 2), digits.slice(2, 6), digits.slice(6)].filter(Boolean).join(' ');
+}
+
+/** "$1,500.5" →"1500.5"; "12,5" (coma decimal del teclado) → "12.5". */
 function normalizeAmount(input: string): string {
   const cleaned = input.replace(/[$\s]/g, '');
   if (/^\d+,\d{1,2}$/.test(cleaned)) return cleaned.replace(',', '.');

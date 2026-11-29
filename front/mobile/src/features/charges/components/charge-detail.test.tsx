@@ -1,9 +1,15 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
 import { Share } from 'react-native';
 import { aCharge } from '../../../../test/fixtures';
 import { ApiError } from '@/shared/api/api-client';
 import type { PublicAttempt } from '../interfaces/public-charge.interface';
 import { ChargeDetail } from './charge-detail';
+
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn().mockResolvedValue(undefined),
+  NotificationFeedbackType: { Success: 'success' },
+}));
 
 const attempt = (over: Partial<PublicAttempt>): PublicAttempt => ({
   id: 2,
@@ -33,8 +39,7 @@ describe('ChargeDetail', () => {
   it('pendiente: monto, estado y plan B', async () => {
     await render(<ChargeDetail charge={aCharge()} onFallback={jest.fn()} />);
     expect(screen.getByText('$150.00')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Estado: Pendiente')).toBeOnTheScreen();
-    expect(screen.getByText(/Esperando el pago/)).toBeOnTheScreen();
+    expect(screen.getByText('Esperando el pago')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Mostrar QR' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Liga de pago' })).toBeOnTheScreen();
   });
@@ -46,8 +51,8 @@ describe('ChargeDetail', () => {
         onFallback={jest.fn()}
       />,
     );
-    expect(screen.getByText('✅ Pagado')).toBeOnTheScreen();
-    expect(screen.getByText('Push al celular · 01/12/2026, 12:07')).toBeOnTheScreen();
+    expect(screen.getByText('Pagado')).toBeOnTheScreen();
+    expect(screen.getByText('Push al celular · 12:07')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Mostrar QR' })).not.toBeOnTheScreen();
   });
 
@@ -98,5 +103,86 @@ describe('ChargeDetail', () => {
     });
     await render(<ChargeDetail charge={charge} onFallback={jest.fn()} />);
     expect(screen.getByText(/El celular no tiene CoDi activo/)).toBeOnTheScreen();
+  });
+
+  it('vibra al pasar de pendiente a pagado, una sola vez', async () => {
+    jest.clearAllMocks();
+    const { rerender } = await render(<ChargeDetail charge={aCharge()} onFallback={jest.fn()} />);
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+    const paid = aCharge({ status: 'paid', paidVia: 'push', paidAt: '2026-12-01T18:07:00Z' });
+    await rerender(<ChargeDetail charge={paid} onFallback={jest.fn()} />);
+    await rerender(<ChargeDetail charge={{ ...paid }} onFallback={jest.fn()} />);
+    expect(Haptics.notificationAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('si ya llegó pagado no vibra', async () => {
+    jest.clearAllMocks();
+    const paid = aCharge({ status: 'paid', paidVia: 'push', paidAt: '2026-12-01T18:07:00Z' });
+    await render(<ChargeDetail charge={paid} onFallback={jest.fn()} />);
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('muestra la cuenta regresiva del QR y baja cada segundo', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-01T18:15:28Z'));
+    const charge = aCharge({
+      attempts: [attempt({ kind: 'qr', qrString: 'codi-qr', expiresAt: '2026-12-01T18:20:00Z' })],
+    });
+    await render(<ChargeDetail charge={charge} onFallback={jest.fn()} />);
+    expect(screen.getByText('Vence en 4:32')).toBeOnTheScreen();
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(screen.getByText('Vence en 4:30')).toBeOnTheScreen();
+    jest.useRealTimers();
+  });
+
+  it('el QR se abre en grande y se cierra', async () => {
+    const user = userEvent.setup();
+    const charge = aCharge({
+      attempts: [attempt({ kind: 'qr', qrString: 'codi-qr', expiresAt: '2026-12-01T18:20:00Z' })],
+    });
+    await render(<ChargeDetail charge={charge} onFallback={jest.fn()} />);
+    expect(screen.queryByText('Toca para cerrar')).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Mostrar en grande' }));
+    expect(screen.getByText('Toca para cerrar')).toBeOnTheScreen();
+    expect(screen.getAllByLabelText('Código QR CoDi del cobro')).toHaveLength(2);
+    await user.press(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByText('Toca para cerrar')).not.toBeOnTheScreen();
+  });
+
+  it('push pendiente: la cuenta regresiva sale en el hero y baja', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-01T18:00:00Z'));
+    const charge = aCharge({ attempts: [attempt({ kind: 'push', expiresAt: '2026-12-01T18:05:12Z' })] });
+    await render(<ChargeDetail charge={charge} onFallback={jest.fn()} />);
+    expect(screen.getByText('Vence en 5:12')).toBeOnTheScreen();
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(screen.getByText('Vence en 5:09')).toBeOnTheScreen();
+    jest.useRealTimers();
+  });
+
+  it('con QR la cuenta regresiva sale una sola vez', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-12-01T18:15:28Z'));
+    const charge = aCharge({
+      attempts: [attempt({ kind: 'qr', qrString: 'codi-qr', expiresAt: '2026-12-01T18:20:00Z' })],
+    });
+    await render(<ChargeDetail charge={charge} onFallback={jest.fn()} />);
+    expect(screen.getAllByText('Vence en 4:32')).toHaveLength(1);
+    jest.useRealTimers();
+  });
+
+  it('pagado no muestra cuenta regresiva', async () => {
+    const charge = aCharge({
+      status: 'paid',
+      paidVia: 'push',
+      paidAt: '2026-12-01T18:07:00Z',
+      attempts: [attempt({ status: 'paid', expiresAt: '2099-12-01T18:05:12Z' })],
+    });
+    await render(<ChargeDetail charge={charge} onFallback={jest.fn()} />);
+    expect(screen.queryByText(/Vence en/)).not.toBeOnTheScreen();
   });
 });

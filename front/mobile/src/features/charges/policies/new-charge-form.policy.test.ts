@@ -1,4 +1,4 @@
-import { parseNewChargeForm, tipPreview } from './new-charge-form.policy';
+import { formatPhone, parseNewChargeForm, tipPreview } from './new-charge-form.policy';
 
 const form = (over: Partial<Parameters<typeof parseNewChargeForm>[0]>) => ({
   method: 'push' as const,
@@ -151,5 +151,32 @@ describe('tipPreview', () => {
     expect(tipPreview(form({ amount: '' }))).toBeNull();
     expect(tipPreview(form({ amount: '0' }))).toBeNull();
     expect(tipPreview(form({ amount: 'abc', tipOption: '10' }))).toBeNull();
+  });
+});
+
+describe('formatPhone', () => {
+  it('agrupa mientras se escribe', () => {
+    expect(formatPhone('5')).toBe('5');
+    expect(formatPhone('551')).toBe('55 1');
+    expect(formatPhone('55123')).toBe('55 123');
+    expect(formatPhone('5512345')).toBe('55 1234 5');
+    expect(formatPhone('5512345678')).toBe('55 1234 5678');
+  });
+
+  it('limita a 10 dígitos e ignora lo que no es número', () => {
+    expect(formatPhone('55 1234 5678 99')).toBe('55 1234 5678');
+    expect(formatPhone('55-1234.5678')).toBe('55 1234 5678');
+    expect(formatPhone('')).toBe('');
+  });
+
+  it('normaliza al pegar con la lada +52', () => {
+    expect(formatPhone('+52 55 1234 5678')).toBe('55 1234 5678');
+    expect(formatPhone('525512345678')).toBe('55 1234 5678');
+    expect(formatPhone('+52')).toBe('');
+  });
+
+  it('no confunde un celular que empieza con 52', () => {
+    expect(formatPhone('52')).toBe('52');
+    expect(formatPhone('5212345678')).toBe('52 1234 5678');
   });
 });

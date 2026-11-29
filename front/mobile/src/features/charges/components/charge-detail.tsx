@@ -5,9 +5,11 @@ import { formatDateTime, formatMoney, formatPhone, formatTime } from '@/shared/f
 import { Button } from '@/shared/ui/button';
 import { Notice } from '@/shared/ui/notice';
 import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { usePaidCelebration } from '../hooks/use-paid-celebration';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 import { activeLink, activeQr, isWaitingPayment, kindLabel } from '../policies/charge-view.policy';
-import { ChargeStatusBadge } from './charge-status-badge';
+import { ChargeHero } from './charge-hero';
+import { ChargeQrFullscreen } from './charge-qr-fullscreen';
 import { QrCode } from './qr-code';
 
 interface ChargeDetailProps {
@@ -22,6 +24,7 @@ export function ChargeDetail({ charge, onFallback }: ChargeDetailProps) {
   const waiting = isWaitingPayment(charge);
   const qr = activeQr(charge);
   const link = activeLink(charge);
+  const celebrate = usePaidCelebration(charge.status, formatMoney(charge.amount));
   const problems = charge.attempts.filter((a) => a.error);
 
   async function fallback(kind: 'qr' | 'link') {
@@ -44,9 +47,9 @@ export function ChargeDetail({ charge, onFallback }: ChargeDetailProps) {
 
   return (
     <View style={styles.wrap}>
+      <ChargeHero charge={charge} celebrate={celebrate} />
+
       <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-        <ChargeStatusBadge status={charge.status} />
-        <Text style={[styles.amount, { color: palette.text }]}>{formatMoney(charge.amount)}</Text>
         {charge.tip > 0 ? (
           <Text style={[styles.line, { color: palette.muted }]}>
             {`Cobro ${formatMoney(charge.subtotal)} · Propina ${formatMoney(charge.tip)}`}
@@ -60,21 +63,6 @@ export function ChargeDetail({ charge, onFallback }: ChargeDetailProps) {
         </Text>
       </View>
 
-      {charge.status === 'paid' ? (
-        <View style={[styles.card, { backgroundColor: palette.successSurface, borderColor: palette.successBorder }]}>
-          <Text style={[styles.paid, { color: palette.success }]}>✅ Pagado</Text>
-          {charge.paidVia && charge.paidAt ? (
-            <Text style={[styles.line, { color: palette.success }]}>
-              {`${kindLabel(charge.paidVia)} · ${formatDateTime(charge.paidAt)}`}
-            </Text>
-          ) : null}
-        </View>
-      ) : waiting ? (
-        <Text accessibilityLiveRegion="polite" style={[styles.line, { color: palette.muted }]}>
-          Esperando el pago… La pantalla cambia sola cuando llegue.
-        </Text>
-      ) : null}
-
       {waiting && problems.length
         ? problems.map((attempt) => (
             <Notice key={attempt.id} message={`${kindLabel(attempt.kind)}: ${attempt.error}`} tone="info" />
@@ -87,6 +75,7 @@ export function ChargeDetail({ charge, onFallback }: ChargeDetailProps) {
           {qr.expiresAt ? (
             <Text style={[styles.line, { color: palette.muted }]}>{`Vence a las ${formatTime(qr.expiresAt)}`}</Text>
           ) : null}
+          <ChargeQrFullscreen value={qr.qrString} amount={charge.amount} />
         </View>
       ) : null}
 
@@ -120,9 +109,7 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   card: { borderRadius: radius.md, borderWidth: 1, padding: spacing.md, gap: spacing.sm },
   center: { alignItems: 'center' },
-  amount: { fontFamily: fonts.semibold, fontSize: 32, fontVariant: ['tabular-nums'] },
   line: { fontFamily: fonts.regular, fontSize: 14 },
-  paid: { fontFamily: fonts.semibold, fontSize: 20 },
   link: { fontFamily: fonts.regular, fontSize: 14 },
   fallbacks: { gap: spacing.sm },
 });
