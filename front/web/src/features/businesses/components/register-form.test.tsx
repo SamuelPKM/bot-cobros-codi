@@ -18,7 +18,10 @@ describe('RegisterForm', () => {
     expect(screen.getByLabelText('Usuario')).toHaveAttribute('autocomplete', 'username');
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('autocomplete', 'new-password');
     expect(screen.getByLabelText('API key de pey')).toHaveAttribute('type', 'password');
-    expect(screen.getByText(/portal\.mipey\.mx/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'portal.pey.mx' })).toHaveAttribute(
+      'href',
+      'https://portal.pey.mx',
+    );
   });
 
   it('muestra el rechazo de la API sin borrar los datos del negocio', async () => {

@@ -18,6 +18,7 @@ interface BusinessSettingFormProps {
   secret?: boolean;
   defaultValue?: string;
   hint?: string;
+  placeholder?: string;
   submitLabel: string;
 }
 
@@ -29,6 +30,7 @@ export function BusinessSettingForm({
   secret,
   defaultValue,
   hint,
+  placeholder,
   submitLabel,
 }: BusinessSettingFormProps) {
   const [state, formAction, pending] = useActionState(updateBusiness, initialState);
@@ -43,6 +45,7 @@ export function BusinessSettingForm({
         type={secret ? 'password' : 'text'}
         autoComplete="off"
         spellCheck={false}
+        placeholder={placeholder}
         defaultValue={secret ? undefined : defaultValue}
         error={state.fieldErrors?.[field]}
       />

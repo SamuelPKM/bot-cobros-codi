@@ -63,7 +63,16 @@ export function RegisterForm() {
           required
         />
         <p className="text-sm text-zinc-600">
-          La creas en portal.mipey.mx → Desarrollador → Crear API Key. Los pagos llegan a la
+          La creas en{' '}
+          <a
+            href="https://portal.pey.mx"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-emerald-700 underline"
+          >
+            portal.pey.mx
+          </a>{' '}
+          → Desarrollador → Crear API Key. Los pagos llegan a la
           cuenta de esa API key; la guardamos cifrada y nunca se vuelve a mostrar.
         </p>
       </div>

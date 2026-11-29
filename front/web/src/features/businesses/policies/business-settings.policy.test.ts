@@ -33,7 +33,7 @@ describe('parseBusinessSettings', () => {
     });
     expect(parseBusinessSettings(form({ section: 'webhook', peyWebhookSecret: 'secreto' }))).toEqual({
       ok: false,
-      fieldErrors: { peyWebhookSecret: 'El secreto del webhook de pey empieza con whsec_' },
+      fieldErrors: { peyWebhookSecret: 'La clave secreta de pey empieza con whsec_. Revisa que la copiaste completa.' },
     });
   });
 
