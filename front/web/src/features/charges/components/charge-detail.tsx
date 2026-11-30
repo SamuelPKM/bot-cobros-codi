@@ -47,6 +47,17 @@ export async function ChargeDetail({ charge }: { charge: PublicCharge }) {
         )}
       </div>
 
+      {charge.status === 'paid' && charge.invoicing && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-semibold">¿Tu cliente quiere factura?</h2>
+          <p className="text-sm text-zinc-700">Dale este código para que la pida:</p>
+          <p className="font-mono text-3xl font-semibold tracking-wider">{charge.invoicing.code}</p>
+          <div>
+            <CopyButton text={charge.invoicing.code} label="Copiar código" />
+          </div>
+        </section>
+      )}
+
       {qrImage && (
         <section className="flex flex-col items-start gap-2">
           <h2 className="font-semibold">QR para escanear</h2>

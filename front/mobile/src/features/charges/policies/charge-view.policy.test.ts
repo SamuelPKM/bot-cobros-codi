@@ -25,6 +25,7 @@ const charge = (over: Partial<PublicCharge>): PublicCharge => ({
   paidAt: null,
   createdAt: '2026-12-01T18:00:00Z',
   attempts: [],
+  invoicing: null,
   ...over,
 });
 

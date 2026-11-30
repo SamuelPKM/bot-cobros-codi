@@ -50,6 +50,13 @@ export interface Env {
   LOGO_BUCKET: string | undefined;
   /** Región de AWS del bucket (AWS_REGION; us-east-2 por defecto). */
   AWS_REGION: string;
+  /**
+   * User Secret Key de la cuenta de Facturapi de Cóbrale (plataforma). Sin ella
+   * la facturación está apagada para todos los negocios.
+   */
+  FACTURAPI_USER_KEY: string | undefined;
+  /** Ambiente de Facturapi con el que se timbra: pruebas o real. */
+  FACTURAPI_MODE: 'test' | 'live';
 }
 
 export interface DemoConfig {
@@ -172,6 +179,10 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   if (logoBucket && !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(logoBucket))
     errors.push('LOGO_BUCKET debe ser el nombre de un bucket de S3');
 
+  const facturapiMode = text(raw.FACTURAPI_MODE) ?? 'test';
+  if (facturapiMode !== 'test' && facturapiMode !== 'live')
+    errors.push('FACTURAPI_MODE debe ser test o live');
+
   if (errors.length > 0) {
     throw new Error(
       `Configuración inválida (revisa tu .env):\n- ${errors.join('\n- ')}`,
@@ -209,5 +220,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     DEMO: demo,
     LOGO_BUCKET: logoBucket,
     AWS_REGION: text(raw.AWS_REGION) ?? 'us-east-2',
+    FACTURAPI_USER_KEY: text(raw.FACTURAPI_USER_KEY),
+    FACTURAPI_MODE: facturapiMode as 'test' | 'live',
   };
 }

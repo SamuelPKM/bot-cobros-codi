@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, EntityManager, IsNull } from 'typeorm';
+import { InvoiceCodeService } from '../../invoicing/services/invoice-code.service';
 import { Charge } from '../entities/charge.entity';
 import { PaymentAttempt } from '../entities/payment-attempt.entity';
 import type {
@@ -16,7 +17,10 @@ import type {
 export class ChargePaymentsService {
   private readonly logger = new Logger(ChargePaymentsService.name);
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly invoiceCodes: InvoiceCodeService,
+  ) {}
 
   recordPayment(input: RecordPaymentInput): Promise<RecordPaymentOutcome> {
     return this.dataSource.transaction(async (manager) => {
@@ -68,6 +72,8 @@ export class ChargePaymentsService {
         paidAttemptId: attempt.id,
         paidAt: input.paidAt,
       });
+      // Sin llamadas externas: solo un UPDATE dentro de la misma transacción.
+      await this.invoiceCodes.assign(manager, charge.id, charge.businessId);
       return { result: 'paid', chargeId: charge.id };
     });
   }

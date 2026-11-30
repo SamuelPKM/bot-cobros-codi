@@ -28,4 +28,6 @@ export interface PublicCharge {
   paidAt: string | null;
   createdAt: string;
   attempts: PublicAttempt[];
+  /** Código para que el cliente pida su factura; null si el negocio no factura o aún no se paga. */
+  invoicing: { code: string; status: string } | null;
 }

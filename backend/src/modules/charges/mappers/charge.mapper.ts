@@ -43,6 +43,12 @@ export function toPublicCharge(charge: Charge): PublicCharge {
     attempts: [...(charge.attempts ?? [])]
       .sort((a, b) => a.id - b.id)
       .map(toPublicAttempt),
+    invoicing: charge.invoiceCode
+      ? {
+          code: charge.invoiceCode,
+          status: charge.invoiceStatus ?? 'available',
+        }
+      : null,
   };
 }
 

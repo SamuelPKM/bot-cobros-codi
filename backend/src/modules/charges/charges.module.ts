@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BusinessesModule } from '../businesses/businesses.module';
+import { InvoicingModule } from '../invoicing/invoicing.module';
 import { ChargesController } from './controllers/charges.controller';
 import { Charge } from './entities/charge.entity';
 import { PaymentAttempt } from './entities/payment-attempt.entity';
@@ -12,6 +13,7 @@ import { ChargesService } from './services/charges.service';
   imports: [
     TypeOrmModule.forFeature([Charge, PaymentAttempt]),
     BusinessesModule,
+    InvoicingModule,
   ],
   controllers: [ChargesController],
   providers: [ChargesService, ChargePaymentsService, ChargeLifecycleService],

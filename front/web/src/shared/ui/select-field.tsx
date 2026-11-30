@@ -18,6 +18,9 @@ export function SelectField({ label, options, error, id, ...select }: SelectFiel
         {label}
       </label>
       <select
+        // React resetea el formulario tras una Server Action y el select vuelve a la opción
+        // con la que se montó: al cambiar el valor guardado, se vuelve a montar con el nuevo.
+        key={String(select.defaultValue ?? '')}
         id={selectId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}

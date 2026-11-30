@@ -36,6 +36,8 @@ export interface PublicCharge {
   paidAt: string | null;
   createdAt: string;
   attempts: PublicAttempt[];
+  /** Código de facturación del cliente; null si el cobro no tiene. */
+  invoicing: { code: string; status: string } | null;
 }
 
 export interface PublicQr {

@@ -26,3 +26,6 @@ process.env.WHATSAPP_VERIFY_TOKEN = 'token-de-verificacion';
 process.env.DEMO_BUSINESS_ID = '1';
 process.env.DEMO_MAX_AMOUNT = '1';
 process.env.DEMO_CHARGES_PER_HOUR = '5';
+// Cuenta de Facturapi de la plataforma (ficticia; el cliente de Facturapi se reemplaza por un fake).
+process.env.FACTURAPI_USER_KEY = 'sk_user_ficticia_de_pruebas';
+process.env.FACTURAPI_MODE = 'test';

@@ -25,6 +25,21 @@ describe('createApiClient', () => {
     expect(new Headers(init.headers).get('content-type')).toBe('application/json');
   });
 
+  it('manda un FormData con PUT sin content-type JSON', async () => {
+    const fetch = vi.fn().mockResolvedValue(json(200, { ok: true }));
+    const body = new FormData();
+    body.set('password', 'x');
+    await createApiClient({ baseUrl: 'https://api.test', fetch }).request('/f', {
+      method: 'PUT',
+      body,
+      token: 't',
+    });
+    const [, init] = fetch.mock.calls[0];
+    expect(init.method).toBe('PUT');
+    expect(init.body).toBe(body);
+    expect(new Headers(init.headers).get('content-type')).toBeNull();
+  });
+
   it('agrega los headers fijos del cliente (IP del visitante y secreto del proxy)', async () => {
     const fetch = vi.fn().mockResolvedValue(json(200, {}));
     await createApiClient({

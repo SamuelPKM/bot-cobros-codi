@@ -41,6 +41,7 @@ export const aCharge = (overrides: Partial<PublicCharge> = {}): PublicCharge => 
   attempts: [
     { id: 1, kind: 'push', status: 'pending', expiresAt: null, error: null, qrString: null, linkUrl: null },
   ],
+  invoicing: null,
   ...overrides,
 });
 

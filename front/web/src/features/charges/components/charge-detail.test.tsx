@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock('../actions/charge-fallback.action', () => ({ chargeFallback: vi.fn() }));
+vi.mock('../actions/charge-fallback.action', () => ({ showFallback: vi.fn(async () => ({})) }));
 
 const { ChargeDetail } = await import('./charge-detail');
 
@@ -20,6 +20,7 @@ const charge = (over: Partial<PublicCharge>): PublicCharge => ({
   paidAt: '2026-12-01T18:10:00Z',
   createdAt: '2026-12-01T18:05:00Z',
   attempts: [],
+  invoicing: null,
   ...over,
 });
 
@@ -34,5 +35,29 @@ describe('ChargeDetail', () => {
     render(await ChargeDetail({ charge: charge({ amount: 100, tip: 0 }) }));
     expect(screen.getByText('$100.00')).toBeInTheDocument();
     expect(screen.queryByText(/Propina/)).not.toBeInTheDocument();
+  });
+});
+
+describe('ChargeDetail · facturación', () => {
+  it('pagado con código: lo muestra con botón de copiar', async () => {
+    render(await ChargeDetail({ charge: charge({ invoicing: { code: 'FAC-7K2M', status: 'pending' } }) }));
+    expect(screen.getByText('¿Tu cliente quiere factura?')).toBeInTheDocument();
+    expect(screen.getByText('Dale este código para que la pida:')).toBeInTheDocument();
+    expect(screen.getByText('FAC-7K2M')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copiar código' })).toBeInTheDocument();
+  });
+
+  it('pendiente: no hay bloque', async () => {
+    render(
+      await ChargeDetail({
+        charge: charge({ status: 'pending', paidAt: null, invoicing: { code: 'FAC-7K2M', status: 'pending' } }),
+      }),
+    );
+    expect(screen.queryByText('¿Tu cliente quiere factura?')).toBeNull();
+  });
+
+  it('pagado sin facturación: no hay bloque', async () => {
+    render(await ChargeDetail({ charge: charge({ invoicing: null }) }));
+    expect(screen.queryByText('¿Tu cliente quiere factura?')).toBeNull();
   });
 });

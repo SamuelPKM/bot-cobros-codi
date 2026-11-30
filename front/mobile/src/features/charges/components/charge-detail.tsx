@@ -9,6 +9,7 @@ import { usePaidCelebration } from '../hooks/use-paid-celebration';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 import { activeLink, activeQr, isWaitingPayment, kindLabel } from '../policies/charge-view.policy';
 import { ChargeHero } from './charge-hero';
+import { ChargeInvoiceCode } from './charge-invoice-code';
 import { ChargeQrFullscreen } from './charge-qr-fullscreen';
 import { QrCode } from './qr-code';
 
@@ -48,6 +49,8 @@ export function ChargeDetail({ charge, onFallback }: ChargeDetailProps) {
   return (
     <View style={styles.wrap}>
       <ChargeHero charge={charge} celebrate={celebrate} />
+
+      {charge.status === 'paid' && charge.invoicing ? <ChargeInvoiceCode code={charge.invoicing.code} /> : null}
 
       <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         {charge.tip > 0 ? (

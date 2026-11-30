@@ -76,6 +76,18 @@ export class Charge {
   @Column({ name: 'notified_at', type: 'timestamptz', nullable: true })
   notifiedAt!: Date | null;
 
+  /**
+   * Código de facturación propio de Cóbrale (8 caracteres, único): lo captura
+   * el cliente para pedir su factura. Se genera al pagarse si el negocio ya
+   * tiene organización de Facturapi; null = sin código.
+   */
+  @Column({ name: 'invoice_code', type: 'text', nullable: true })
+  invoiceCode!: string | null;
+
+  /** 'available' (se puede facturar); luego 'invoiced', etc. null = sin código. */
+  @Column({ name: 'invoice_status', type: 'text', nullable: true })
+  invoiceStatus!: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

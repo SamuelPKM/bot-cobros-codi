@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import { getCurrentUser } from '@/features/auth/services/current-user.service';
 import { BusinessSettings } from '@/features/businesses/components/business-settings';
 import { getMyBusiness } from '@/features/businesses/services/business.service';
+import { InvoicingSettings } from '@/features/invoicing/components/invoicing-settings';
+import { getInvoicingSettings } from '@/features/invoicing/services/invoicing.service';
 import { WhatsAppSettings } from '@/features/whatsapp/components/whatsapp-settings';
 import { getWhatsAppLink } from '@/features/whatsapp/services/whatsapp.service';
 
@@ -21,14 +23,16 @@ export default function AjustesPage() {
 
 async function Settings() {
   const user = await getCurrentUser();
-  const [link, business] = await Promise.all([
+  const [link, business, invoicing] = await Promise.all([
     getWhatsAppLink(),
     user.role === 'admin' ? getMyBusiness() : Promise.resolve(null),
+    user.role === 'admin' ? getInvoicingSettings() : Promise.resolve(null),
   ]);
   return (
     <>
       <WhatsAppSettings link={link} />
       {business && <BusinessSettings business={business} />}
+      {invoicing && <InvoicingSettings invoicing={invoicing} />}
     </>
   );
 }

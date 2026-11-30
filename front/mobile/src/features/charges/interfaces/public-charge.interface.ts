@@ -28,4 +28,6 @@ export interface PublicCharge {
   paidAt: string | null;
   createdAt: string;
   attempts: PublicAttempt[];
+  /** Código de facturación: solo existe si está pagado y el negocio factura. */
+  invoicing: { code: string; status: string } | null;
 }

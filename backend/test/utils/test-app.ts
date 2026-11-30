@@ -8,6 +8,7 @@ import { typeOrmOptions } from '../../src/database/data-source';
 import { configureApp } from '../../src/main';
 import { BusinessesService } from '../../src/modules/businesses/services/businesses.service';
 import { ExpoPushClient } from '../../src/modules/notifications/services/expo-push-client.service';
+import { FacturapiClientFactory } from '../../src/modules/invoicing/services/facturapi-client.factory';
 import { PeyClientFactory } from '../../src/modules/pey/services/pey-client.factory';
 import { UsersService } from '../../src/modules/users/services/users.service';
 import type { Role } from '../../src/modules/users/types/role.type';
@@ -16,6 +17,7 @@ import { FakeExpoPushClient } from '../fakes/fake-expo-push-client';
 import { FakeWhatsAppClient } from '../fakes/fake-whatsapp-client';
 import type { FakePeyClient } from '../fakes/fake-pey-client';
 import { FakePeyClientFactory } from '../fakes/fake-pey-client-factory';
+import { FakeFacturapiClientFactory } from '../fakes/fake-facturapi-client';
 import { FakeLogoStorage } from '../fakes/fake-logo-storage';
 import { LogoStorage } from '../../src/modules/businesses/storage/logo-storage';
 
@@ -31,6 +33,8 @@ export interface TestApp {
   whatsapp: FakeWhatsAppClient;
   /** Bucket de logos en memoria. */
   logos: FakeLogoStorage;
+  /** Facturapi simulado: organizaciones, datos fiscales y certificados. */
+  facturapi: FakeFacturapiClientFactory;
 }
 
 /**
@@ -53,6 +57,7 @@ export async function createTestApp(): Promise<TestApp> {
   const expo = new FakeExpoPushClient();
   const whatsapp = new FakeWhatsAppClient();
   const logos = new FakeLogoStorage();
+  const facturapi = new FakeFacturapiClientFactory();
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
   })
@@ -64,11 +69,21 @@ export async function createTestApp(): Promise<TestApp> {
     .useValue(whatsapp)
     .overrideProvider(LogoStorage)
     .useValue(logos)
+    .overrideProvider(FacturapiClientFactory)
+    .useValue(facturapi)
     .compile();
   const app = moduleRef.createNestApplication({ rawBody: true });
   configureApp(app);
   await app.init();
-  return { app, pey: peyFactory.client, peyFactory, expo, whatsapp, logos };
+  return {
+    app,
+    pey: peyFactory.client,
+    peyFactory,
+    expo,
+    whatsapp,
+    logos,
+    facturapi,
+  };
 }
 
 /** Olvida los intentos contados por los límites (cada prueba empieza de cero). */

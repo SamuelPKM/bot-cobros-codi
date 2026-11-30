@@ -29,6 +29,23 @@ describe('validateEnv', () => {
       DEMO: null,
       LOGO_BUCKET: undefined,
       AWS_REGION: 'us-east-2',
+      FACTURAPI_USER_KEY: undefined,
+      FACTURAPI_MODE: 'test',
+    });
+  });
+
+  describe('Facturapi', () => {
+    it('la User Key es opcional y el modo es test o live', () => {
+      expect(
+        validateEnv({ ...base, FACTURAPI_USER_KEY: ' sk_user_ficticia ' })
+          .FACTURAPI_USER_KEY,
+      ).toBe('sk_user_ficticia');
+      expect(
+        validateEnv({ ...base, FACTURAPI_MODE: 'live' }).FACTURAPI_MODE,
+      ).toBe('live');
+      expect(() => validateEnv({ ...base, FACTURAPI_MODE: 'prod' })).toThrow(
+        /FACTURAPI_MODE/,
+      );
     });
   });
 

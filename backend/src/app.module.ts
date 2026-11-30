@@ -8,6 +8,7 @@ import { BusinessesModule } from './modules/businesses/businesses.module';
 import { ChargesModule } from './modules/charges/charges.module';
 import { ConversationsModule } from './modules/conversations/conversations.module';
 import { HealthModule } from './modules/health/health.module';
+import { InvoicingModule } from './modules/invoicing/invoicing.module';
 import { InvitationsModule } from './modules/invitations/invitations.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsModule } from './modules/reports/reports.module';
@@ -37,6 +38,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
     BusinessesModule,
     InvitationsModule,
     ChargesModule,
+    InvoicingModule,
     ReportsModule,
     ConversationsModule,
     WebhooksModule,
