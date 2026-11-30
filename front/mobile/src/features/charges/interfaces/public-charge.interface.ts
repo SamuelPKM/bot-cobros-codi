@@ -29,5 +29,25 @@ export interface PublicCharge {
   createdAt: string;
   attempts: PublicAttempt[];
   /** Código de facturación: solo existe si está pagado y el negocio factura. */
-  invoicing: { code: string; status: string } | null;
+  invoicing: { code: string; status: string; deliveries: InvoiceDeliveryRecord[] } | null;
+}
+
+export type InvoiceChannel = 'whatsapp' | 'email';
+
+export interface InvoiceDeliveryRecord {
+  channel: InvoiceChannel;
+  /** Destino ya enmascarado por la API. */
+  to: string;
+  sent: boolean;
+  automatic: boolean;
+  at: string;
+}
+
+/** Resultado de POST /charges/:id/invoice-code/send. */
+export interface InvoiceDelivery {
+  channel: InvoiceChannel;
+  to: string;
+  sent: boolean;
+  /** Si no se pudo mandar solo: liga para que lo mande la persona desde su teléfono. */
+  fallbackUrl?: string;
 }

@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { Notice } from '@/shared/ui/notice';
 import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
 import { usePaidCelebration } from '../hooks/use-paid-celebration';
-import type { PublicCharge } from '../interfaces/public-charge.interface';
+import type { InvoiceChannel, InvoiceDelivery, PublicCharge } from '../interfaces/public-charge.interface';
 import { activeLink, activeQr, isWaitingPayment, kindLabel } from '../policies/charge-view.policy';
 import { ChargeHero } from './charge-hero';
 import { ChargeInvoiceCode } from './charge-invoice-code';
@@ -17,9 +17,11 @@ interface ChargeDetailProps {
   charge: PublicCharge;
   /** Plan B del mismo cobro; la pantalla pone el cobro que devuelva la API. */
   onFallback: (kind: 'qr' | 'link') => Promise<void>;
+  /** Manda el código de factura al cliente; la pantalla recarga el cobro. */
+  onSendInvoiceCode?: (channel: InvoiceChannel, to: string) => Promise<InvoiceDelivery>;
 }
 
-export function ChargeDetail({ charge, onFallback }: ChargeDetailProps) {
+export function ChargeDetail({ charge, onFallback, onSendInvoiceCode }: ChargeDetailProps) {
   const [busy, setBusy] = useState<'qr' | 'link' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const waiting = isWaitingPayment(charge);
@@ -50,7 +52,14 @@ export function ChargeDetail({ charge, onFallback }: ChargeDetailProps) {
     <View style={styles.wrap}>
       <ChargeHero charge={charge} celebrate={celebrate} />
 
-      {charge.status === 'paid' && charge.invoicing ? <ChargeInvoiceCode code={charge.invoicing.code} /> : null}
+      {charge.status === 'paid' && charge.invoicing ? (
+        <ChargeInvoiceCode
+          code={charge.invoicing.code}
+          payerPhone={charge.payerPhone}
+          deliveries={charge.invoicing.deliveries}
+          onSend={onSendInvoiceCode}
+        />
+      ) : null}
 
       <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         {charge.tip > 0 ? (

@@ -24,6 +24,34 @@ export class WhatsAppClient {
     });
   }
 
+  /**
+   * Plantilla aprobada por Meta (la única que puede iniciar una conversación).
+   * `bodyParams`: los parámetros {{1}}, {{2}}… del cuerpo, en orden.
+   * Es un POST: nunca se reintenta.
+   */
+  async sendTemplate(
+    to: string,
+    name: string,
+    language: string,
+    bodyParams: string[],
+  ): Promise<void> {
+    await this.call('messages', {
+      messaging_product: 'whatsapp',
+      to,
+      type: 'template',
+      template: {
+        name,
+        language: { code: language },
+        components: [
+          {
+            type: 'body',
+            parameters: bodyParams.map((text) => ({ type: 'text', text })),
+          },
+        ],
+      },
+    });
+  }
+
   /** WhatsApp pide subir la imagen primero (POST /media) y luego mandarla por su id. */
   async sendImage(to: string, png: Buffer, caption?: string): Promise<void> {
     const form = new FormData();

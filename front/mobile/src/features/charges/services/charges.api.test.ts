@@ -1,5 +1,5 @@
 import { aCharge } from '../../../../test/fixtures';
-import { addFallback, createCharge, getCharge, listCharges } from './charges.api';
+import { addFallback, createCharge, getCharge, listCharges, sendInvoiceCode } from './charges.api';
 
 describe('charges.api', () => {
   it('listCharges pide los últimos cobros', async () => {
@@ -25,5 +25,16 @@ describe('charges.api', () => {
     const request = jest.fn().mockResolvedValue({ charge: aCharge(), qr: {} });
     await expect(addFallback(request, 7, 'qr')).resolves.toEqual(aCharge());
     expect(request).toHaveBeenCalledWith('/charges/7/qr', { method: 'POST' });
+  });
+
+  it('sendInvoiceCode manda un solo POST con canal y destino', async () => {
+    const delivery = { channel: 'email', to: 'a•••@x.com', sent: true };
+    const request = jest.fn().mockResolvedValue({ delivery });
+    await expect(sendInvoiceCode(request, 7, 'email', 'a@x.com')).resolves.toEqual(delivery);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith('/charges/7/invoice-code/send', {
+      method: 'POST',
+      body: { channel: 'email', to: 'a@x.com' },
+    });
   });
 });

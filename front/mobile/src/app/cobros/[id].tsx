@@ -3,7 +3,7 @@ import { ActivityIndicator } from 'react-native';
 import { useSession } from '@/features/auth/context/session-provider';
 import { ChargeDetail } from '@/features/charges/components/charge-detail';
 import { useLiveCharge } from '@/features/charges/hooks/use-live-charge';
-import { addFallback } from '@/features/charges/services/charges.api';
+import { addFallback, getCharge, sendInvoiceCode } from '@/features/charges/services/charges.api';
 import { Notice } from '@/shared/ui/notice';
 import { Screen } from '@/shared/ui/screen';
 
@@ -27,6 +27,12 @@ export default function CobroScreen() {
         <ChargeDetail
           charge={charge}
           onFallback={async (kind) => replace(await addFallback(authedRequest, charge.id, kind))}
+          onSendInvoiceCode={async (channel, to) => {
+            const delivery = await sendInvoiceCode(authedRequest, charge.id, channel, to);
+            // Recargar solo actualiza el historial: si falla, el envío ya salió.
+            await getCharge(authedRequest, charge.id).then(replace, () => undefined);
+            return delivery;
+          }}
         />
       ) : (
         <ActivityIndicator accessibilityLabel="Cargando el cobro" />

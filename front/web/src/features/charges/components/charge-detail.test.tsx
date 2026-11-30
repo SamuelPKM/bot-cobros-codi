@@ -4,6 +4,7 @@ import type { PublicCharge } from '../interfaces/public-charge.interface';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('../actions/charge-fallback.action', () => ({ showFallback: vi.fn(async () => ({})) }));
+vi.mock('@/features/invoicing/actions/send-invoice-code.action', () => ({ sendInvoiceCode: vi.fn(async () => ({})) }));
 
 const { ChargeDetail } = await import('./charge-detail');
 
@@ -40,17 +41,23 @@ describe('ChargeDetail', () => {
 
 describe('ChargeDetail · facturación', () => {
   it('pagado con código: lo muestra con botón de copiar', async () => {
-    render(await ChargeDetail({ charge: charge({ invoicing: { code: 'FAC-7K2M', status: 'pending' } }) }));
+    render(await ChargeDetail({ charge: charge({ invoicing: { code: 'FAC-7K2M', status: 'pending', deliveries: [] } }) }));
     expect(screen.getByText('¿Tu cliente quiere factura?')).toBeInTheDocument();
     expect(screen.getByText('Dale este código para que la pida:')).toBeInTheDocument();
     expect(screen.getByText('FAC-7K2M')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copiar código' })).toBeInTheDocument();
   });
 
+  it('pagado con código: ofrece mandarlo por WhatsApp o correo', async () => {
+    render(await ChargeDetail({ charge: charge({ invoicing: { code: 'FAC-7K2M', status: 'pending', deliveries: [] } }) }));
+    expect(screen.getByRole('button', { name: 'Mandar por WhatsApp' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mandar por correo' })).toBeInTheDocument();
+  });
+
   it('pendiente: no hay bloque', async () => {
     render(
       await ChargeDetail({
-        charge: charge({ status: 'pending', paidAt: null, invoicing: { code: 'FAC-7K2M', status: 'pending' } }),
+        charge: charge({ status: 'pending', paidAt: null, invoicing: { code: 'FAC-7K2M', status: 'pending', deliveries: [] } }),
       }),
     );
     expect(screen.queryByText('¿Tu cliente quiere factura?')).toBeNull();

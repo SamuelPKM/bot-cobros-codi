@@ -1,5 +1,5 @@
 import type { ApiRequest } from '@/shared/api/api-client';
-import type { PublicCharge } from '../interfaces/public-charge.interface';
+import type { InvoiceChannel, InvoiceDelivery, PublicCharge } from '../interfaces/public-charge.interface';
 import type { NewChargeInput } from '../policies/new-charge-form.policy';
 
 const LIST_LIMIT = 30;
@@ -34,4 +34,18 @@ export async function addFallback(
     method: 'POST',
   });
   return charge;
+}
+
+/** Manda el código de factura al cliente. Un solo POST, sin reintentos. */
+export async function sendInvoiceCode(
+  request: ApiRequest,
+  id: number,
+  channel: InvoiceChannel,
+  to: string,
+): Promise<InvoiceDelivery> {
+  const { delivery } = await request<{ delivery: InvoiceDelivery }>(`/charges/${id}/invoice-code/send`, {
+    method: 'POST',
+    body: { channel, to },
+  });
+  return delivery;
 }

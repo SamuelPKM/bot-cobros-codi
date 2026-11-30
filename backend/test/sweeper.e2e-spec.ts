@@ -2,10 +2,13 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import type { PublicCharge } from '../src/modules/charges/interfaces/public-charge.interface';
+import { INVOICE_DELIVERY_SETTINGS } from '../src/modules/invoicing/constants/invoicing.constants';
+import type { InvoiceDeliverySettings } from '../src/modules/invoicing/interfaces/invoice-delivery.interfaces';
 import { PeyError } from '../src/modules/pey/errors/pey.error';
 import { SweeperService } from '../src/modules/sweeper/services/sweeper.service';
 import { FakeExpoPushClient } from './fakes/fake-expo-push-client';
 import { FakePeyClient } from './fakes/fake-pey-client';
+import { FakeWhatsAppClient } from './fakes/fake-whatsapp-client';
 import {
   createTestApp,
   loginAs,
@@ -19,13 +22,16 @@ describe('Barrido: vencer, conciliar con pey y reintentar avisos (e2e)', () => {
   let app: INestApplication;
   let pey: FakePeyClient;
   let expo: FakeExpoPushClient;
+  let whatsapp: FakeWhatsAppClient;
+  let delivery: InvoiceDeliverySettings;
   let http: ReturnType<typeof request>;
   let db: DataSource;
   let sweeper: SweeperService;
   let ana: string;
 
   beforeAll(async () => {
-    ({ app, pey, expo } = await createTestApp());
+    ({ app, pey, expo, whatsapp } = await createTestApp());
+    delivery = app.get<InvoiceDeliverySettings>(INVOICE_DELIVERY_SETTINGS);
     http = request(app.getHttpServer());
     db = app.get(DataSource);
     sweeper = app.get(SweeperService);
@@ -114,6 +120,43 @@ describe('Barrido: vencer, conciliar con pey y reintentar avisos (e2e)', () => {
       paidVia: 'push',
     });
     expect(expo.sent).toHaveLength(1);
+  });
+
+  it('un pago confirmado por el barrido manda el código de factura una sola vez', async () => {
+    Object.assign(delivery, {
+      portalUrl: 'https://facturas.ejemplo.mx/?codigo={code}',
+      whatsappTemplate: 'codigo_factura',
+    });
+    try {
+      const admin = await loginAs(app, 'dueno', 'admin-12345');
+      await http
+        .put('/businesses/me/invoicing/legal')
+        .set('Authorization', `Bearer ${admin}`)
+        .send({
+          legalName: 'Ana Pérez López',
+          taxId: 'PELA800101AB1',
+          taxSystem: '612',
+          zip: '44940',
+        })
+        .expect(200);
+      whatsapp.reset();
+      await newCharge();
+      pey.pay('TX1');
+      await expireAttempts();
+      await sweeper.sweep();
+      for (let i = 0; i < 40 && whatsapp.templates.length === 0; i++)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      await sweeper.sweep();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+
+      expect(whatsapp.templates).toHaveLength(1);
+      expect(whatsapp.templates[0].to).toBe('525512345678');
+    } finally {
+      Object.assign(delivery, {
+        portalUrl: undefined,
+        whatsappTemplate: undefined,
+      });
+    }
   });
 
   it('antes de vencer un QR revisa sus pagos en pey', async () => {

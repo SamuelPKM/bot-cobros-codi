@@ -1,4 +1,7 @@
 import { centsToPesos } from '../../../shared/money/money';
+import { DELIVERIES_SHOWN } from '../../invoicing/constants/invoicing.constants';
+import type { InvoiceCodeDelivery } from '../../invoicing/entities/invoice-code-delivery.entity';
+import type { PublicDeliveryRecord } from '../../invoicing/interfaces/invoice-delivery.interfaces';
 import type { Charge } from '../entities/charge.entity';
 import { splitTotal } from '../policies/charge-tip.policy';
 import type { PaymentAttempt } from '../entities/payment-attempt.entity';
@@ -24,6 +27,22 @@ export function toPublicAttempt(attempt: PaymentAttempt): PublicAttempt {
   };
 }
 
+/** Últimos envíos del código, el más reciente primero, con el destino enmascarado. */
+function toPublicDeliveries(
+  deliveries: InvoiceCodeDelivery[] | undefined,
+): PublicDeliveryRecord[] {
+  return [...(deliveries ?? [])]
+    .sort((a, b) => b.id - a.id)
+    .slice(0, DELIVERIES_SHOWN)
+    .map((d) => ({
+      channel: d.channel,
+      to: d.toMasked,
+      sent: d.sent,
+      automatic: d.automatic,
+      at: d.createdAt.toISOString(),
+    }));
+}
+
 /** Requiere `seller` y `attempts` cargados. */
 export function toPublicCharge(charge: Charge): PublicCharge {
   return {
@@ -47,6 +66,7 @@ export function toPublicCharge(charge: Charge): PublicCharge {
       ? {
           code: charge.invoiceCode,
           status: charge.invoiceStatus ?? 'available',
+          deliveries: toPublicDeliveries(charge.invoiceDeliveries),
         }
       : null,
   };

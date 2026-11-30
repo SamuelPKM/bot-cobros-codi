@@ -31,7 +31,7 @@ export type ParsedNewCharge =
 const MAX_AMOUNT = 1_000_000;
 
 /** Celular a 10 dígitos; acepta espacios, guiones y la lada +52. */
-function normalizePhone(input: string): string | null {
+export function normalizePhone(input: string): string | null {
   const digits = input.replace(/\D/g, '');
   if (digits.length === 10) return digits;
   if (digits.length === 12 && digits.startsWith('52')) return digits.slice(2);

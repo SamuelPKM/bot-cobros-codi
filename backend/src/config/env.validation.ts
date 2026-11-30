@@ -62,6 +62,15 @@ export interface Env {
   FACTURAPI_USER_KEY: string | undefined;
   /** Ambiente de Facturapi con el que se timbra: pruebas o real. */
   FACTURAPI_MODE: 'test' | 'live';
+  /**
+   * Portal externo donde el cliente pide su factura, con `{code}` donde va el
+   * código: https://facturas.ejemplo.mx/?codigo={code}. Sin él no se puede mandar el código.
+   */
+  INVOICE_PORTAL_URL: string | undefined;
+  /** Plantilla de WhatsApp aprobada en Meta (es_MX, 4 parámetros de cuerpo). Sin ella: respaldo wa.me. */
+  WHATSAPP_INVOICE_TEMPLATE: string | undefined;
+  /** Remitente verificado en Amazon SES: `Cóbrale <facturas@dominio>`. Sin él, no hay correo. */
+  SES_FROM: string | undefined;
 }
 
 export interface DemoConfig {
@@ -200,6 +209,18 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   if (facturapiMode !== 'test' && facturapiMode !== 'live')
     errors.push('FACTURAPI_MODE debe ser test o live');
 
+  const invoicePortalUrl = text(raw.INVOICE_PORTAL_URL);
+  if (
+    invoicePortalUrl &&
+    !(
+      /^https?:\/\/[^\s]+$/.test(invoicePortalUrl) &&
+      invoicePortalUrl.includes('{code}')
+    )
+  )
+    errors.push(
+      'INVOICE_PORTAL_URL debe ser una liga http(s) con {code}, como https://facturas.mi-negocio.com/?codigo={code}',
+    );
+
   if (errors.length > 0) {
     throw new Error(
       `Configuración inválida (revisa tu .env):\n- ${errors.join('\n- ')}`,
@@ -240,5 +261,8 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     AWS_REGION: text(raw.AWS_REGION) ?? 'us-east-2',
     FACTURAPI_USER_KEY: text(raw.FACTURAPI_USER_KEY),
     FACTURAPI_MODE: facturapiMode as 'test' | 'live',
+    INVOICE_PORTAL_URL: invoicePortalUrl,
+    WHATSAPP_INVOICE_TEMPLATE: text(raw.WHATSAPP_INVOICE_TEMPLATE),
+    SES_FROM: text(raw.SES_FROM),
   };
 }

@@ -181,6 +181,7 @@ export class ChargesService {
       .createQueryBuilder('charge')
       .leftJoinAndSelect('charge.seller', 'seller')
       .leftJoinAndSelect('charge.attempts', 'attempt')
+      .leftJoinAndSelect('charge.invoiceDeliveries', 'delivery')
       // Con take() + joins, TypeORM exige nombres de propiedad (createdAt), no de columna.
       .orderBy('charge.createdAt', 'DESC')
       .addOrderBy('charge.id', 'DESC')
@@ -344,7 +345,7 @@ export class ChargesService {
   private findWithDetails(chargeId: number): Promise<Charge> {
     return this.dataSource.getRepository(Charge).findOneOrFail({
       where: { id: chargeId },
-      relations: { seller: true, attempts: true },
+      relations: { seller: true, attempts: true, invoiceDeliveries: true },
     });
   }
 

@@ -1,3 +1,4 @@
+import type { InvoiceDelivery } from '@/features/invoicing/interfaces/invoice-delivery.interface';
 import type { AttemptKind, AttemptStatus, ChargeStatus } from '../types/charge.types';
 
 /** Respuestas de /charges de la API. Montos en pesos y fechas ISO 8601. */
@@ -29,5 +30,10 @@ export interface PublicCharge {
   createdAt: string;
   attempts: PublicAttempt[];
   /** Código para que el cliente pida su factura; null si el negocio no factura o aún no se paga. */
-  invoicing: { code: string; status: string } | null;
+  invoicing: {
+    code: string;
+    status: string;
+    /** Últimos envíos del código al cliente, el más reciente primero. */
+    deliveries: InvoiceDelivery[];
+  } | null;
 }

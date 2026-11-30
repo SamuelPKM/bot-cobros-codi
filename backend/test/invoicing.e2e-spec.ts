@@ -621,6 +621,7 @@ describe('Facturación con cuenta de plataforma (e2e)', () => {
       expect(a).toEqual({
         code: expect.stringMatching(/^[0-9A-HJKMNP-TV-Z]{8}$/),
         status: 'available',
+        deliveries: [],
       });
       expect(b?.code).toMatch(/^[0-9A-HJKMNP-TV-Z]{8}$/);
       expect(b?.code).not.toBe(a?.code);
@@ -670,6 +671,7 @@ describe('Facturación con cuenta de plataforma (e2e)', () => {
       expect(charge.invoicing).toEqual({
         code: 'ZZZZZZZZ',
         status: 'available',
+        deliveries: [],
       });
     });
 

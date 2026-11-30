@@ -5,6 +5,7 @@ import { qrDataUrl } from '../services/qr-image.service';
 import { ChargeStatusBadge } from './charge-status-badge';
 import { ChargeStatusPoller } from './charge-status-poller';
 import { CopyButton } from '@/shared/ui/copy-button';
+import { InvoiceCodeSender } from '@/features/invoicing/components/invoice-code-sender';
 import { FallbackButtons } from './fallback-buttons';
 
 /** Un cobro: estado, QR o liga vigentes, plan B y avisos de cada intento. */
@@ -55,6 +56,11 @@ export async function ChargeDetail({ charge }: { charge: PublicCharge }) {
           <div>
             <CopyButton text={charge.invoicing.code} label="Copiar código" />
           </div>
+          <InvoiceCodeSender
+            chargeId={charge.id}
+            payerPhone={charge.payerPhone}
+            deliveries={charge.invoicing.deliveries}
+          />
         </section>
       )}
 

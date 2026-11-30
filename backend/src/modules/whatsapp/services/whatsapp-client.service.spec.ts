@@ -21,6 +21,56 @@ const client = (fetch: typeof globalThis.fetch) =>
   });
 
 describe('WhatsAppClient', () => {
+  it('sendTemplate manda la plantilla con los parámetros de cuerpo en orden', async () => {
+    const { fetch, calls } = fakeFetch([
+      { status: 200, body: { messages: [{ id: 'wamid.3' }] } },
+    ]);
+    await client(fetch).sendTemplate(
+      '525512345678',
+      'codigo_factura',
+      'es_MX',
+      ['Tacos Ana', '$150.00', 'https://f.mx/?c=ABC', 'ABC'],
+    );
+    expect(calls[0].url).toBe(
+      'https://graph.facebook.com/v23.0/PHONE_ID/messages',
+    );
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({
+      messaging_product: 'whatsapp',
+      to: '525512345678',
+      type: 'template',
+      template: {
+        name: 'codigo_factura',
+        language: { code: 'es_MX' },
+        components: [
+          {
+            type: 'body',
+            parameters: [
+              { type: 'text', text: 'Tacos Ana' },
+              { type: 'text', text: '$150.00' },
+              { type: 'text', text: 'https://f.mx/?c=ABC' },
+              { type: 'text', text: 'ABC' },
+            ],
+          },
+        ],
+      },
+    });
+  });
+
+  it('sendTemplate lanza WhatsAppError si Meta la rechaza y no reintenta', async () => {
+    const { fetch, calls } = fakeFetch([
+      {
+        status: 400,
+        body: {
+          error: { message: 'Template name does not exist', code: 132001 },
+        },
+      },
+    ]);
+    await expect(
+      client(fetch).sendTemplate('525512345678', 'nada', 'es_MX', ['a']),
+    ).rejects.toMatchObject({ status: 400, code: 132001 });
+    expect(calls).toHaveLength(1);
+  });
+
   it('sendText manda el texto a la Graph API con el token, sin vista previa de ligas', async () => {
     const { fetch, calls } = fakeFetch([
       { status: 200, body: { messages: [{ id: 'wamid.1' }] } },

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { DataSource, EntityManager, IsNull } from 'typeorm';
+import { InvoiceCodeDeliveryService } from '../../invoicing/services/invoice-code-delivery.service';
 import { InvoiceCodeService } from '../../invoicing/services/invoice-code.service';
 import { Charge } from '../entities/charge.entity';
 import { PaymentAttempt } from '../entities/payment-attempt.entity';
@@ -20,9 +21,22 @@ export class ChargePaymentsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly invoiceCodes: InvoiceCodeService,
+    private readonly invoiceDeliveries: InvoiceCodeDeliveryService,
   ) {}
 
-  recordPayment(input: RecordPaymentInput): Promise<RecordPaymentOutcome> {
+  async recordPayment(
+    input: RecordPaymentInput,
+  ): Promise<RecordPaymentOutcome> {
+    const outcome = await this.registerPayment(input);
+    // Ya con el pago guardado (webhook o barrido): código de factura al cliente, en segundo plano.
+    if (outcome.result === 'paid' && outcome.chargeId !== null)
+      this.invoiceDeliveries.sendAutomaticInBackground(outcome.chargeId);
+    return outcome;
+  }
+
+  private registerPayment(
+    input: RecordPaymentInput,
+  ): Promise<RecordPaymentOutcome> {
     return this.dataSource.transaction(async (manager) => {
       const attempt = await this.findAttempt(manager, input);
       if (!attempt) {

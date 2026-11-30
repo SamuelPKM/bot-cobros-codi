@@ -32,6 +32,34 @@ describe('validateEnv', () => {
       AWS_REGION: 'us-east-2',
       FACTURAPI_USER_KEY: undefined,
       FACTURAPI_MODE: 'test',
+      INVOICE_PORTAL_URL: undefined,
+      WHATSAPP_INVOICE_TEMPLATE: undefined,
+      SES_FROM: undefined,
+    });
+  });
+
+  describe('Envío del código de facturación', () => {
+    it('son opcionales y se limpian los espacios', () => {
+      const env = validateEnv({
+        ...base,
+        INVOICE_PORTAL_URL: ' https://facturas.ejemplo.mx/?codigo={code} ',
+        WHATSAPP_INVOICE_TEMPLATE: ' codigo_factura ',
+        SES_FROM: ' Cóbrale <facturas@ejemplo.mx> ',
+      });
+      expect(env.INVOICE_PORTAL_URL).toBe(
+        'https://facturas.ejemplo.mx/?codigo={code}',
+      );
+      expect(env.WHATSAPP_INVOICE_TEMPLATE).toBe('codigo_factura');
+      expect(env.SES_FROM).toBe('Cóbrale <facturas@ejemplo.mx>');
+    });
+
+    it('la liga del portal debe ser https y llevar {code}', () => {
+      expect(() =>
+        validateEnv({ ...base, INVOICE_PORTAL_URL: 'https://facturas.mx' }),
+      ).toThrow(/INVOICE_PORTAL_URL/);
+      expect(() =>
+        validateEnv({ ...base, INVOICE_PORTAL_URL: 'ftp://x.mx/?c={code}' }),
+      ).toThrow(/INVOICE_PORTAL_URL/);
     });
   });
 

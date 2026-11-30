@@ -7,6 +7,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { InvoiceCodeDelivery } from '../../invoicing/entities/invoice-code-delivery.entity';
 import { User } from '../../users/entities/user.entity';
 import {
   ATTEMPT_KINDS,
@@ -101,4 +102,8 @@ export class Charge {
 
   @OneToMany(() => PaymentAttempt, (attempt) => attempt.charge)
   attempts?: PaymentAttempt[];
+
+  /** Envíos del código de facturación al cliente (solo si se cargan). */
+  @OneToMany(() => InvoiceCodeDelivery, (delivery) => delivery.charge)
+  invoiceDeliveries?: InvoiceCodeDelivery[];
 }

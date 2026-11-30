@@ -1,3 +1,4 @@
+import type { PublicDeliveryRecord } from '../../invoicing/interfaces/invoice-delivery.interfaces';
 import type {
   AttemptKind,
   AttemptStatus,
@@ -37,7 +38,12 @@ export interface PublicCharge {
   createdAt: string;
   attempts: PublicAttempt[];
   /** Código de facturación del cliente; null si el cobro no tiene. */
-  invoicing: { code: string; status: string } | null;
+  invoicing: {
+    code: string;
+    status: string;
+    /** Últimos 5 envíos del código, el más reciente primero. */
+    deliveries: PublicDeliveryRecord[];
+  } | null;
 }
 
 export interface PublicQr {

@@ -63,3 +63,26 @@ export const PENDING_RECONCILIATION_NOTE = 'pendiente de conciliar';
 
 export const TOO_MANY_REQUESTS_MESSAGE =
   'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
+
+/** Token de la configuración del envío del código: `{ portalUrl, whatsappTemplate, sesFrom }`. */
+export const INVOICE_DELIVERY_SETTINGS = Symbol('INVOICE_DELIVERY_SETTINGS');
+
+export const DELIVERY_WHATSAPP_LANGUAGE = 'es_MX';
+/** Envíos del código por cobro y por persona en una hora. */
+export const DELIVERIES_PER_CHARGE_PER_HOUR = 5;
+export const DELIVERIES_PER_USER_PER_HOUR = 30;
+/** Cuántos envíos recientes muestra el detalle del cobro. */
+export const DELIVERIES_SHOWN = 5;
+
+export const DELIVERY_PORTAL_MISSING =
+  'Falta configurar la página donde tus clientes piden su factura.';
+export const DELIVERY_EMAIL_UNAVAILABLE =
+  'El envío por correo no está disponible por ahora.';
+export const DELIVERY_EMAIL_FAILED =
+  'No pudimos mandar el correo. Intenta de nuevo en un momento.';
+export const DELIVERY_NO_CODE =
+  'Este cobro todavía no tiene código de factura.';
+export const DELIVERY_TOO_MANY =
+  'Ya mandaste este código varias veces. Espera un poco.';
+export const DELIVERY_BAD_PHONE = 'Escribe un celular de 10 dígitos.';
+export const DELIVERY_BAD_EMAIL = 'Escribe un correo válido.';
