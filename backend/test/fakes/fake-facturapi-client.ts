@@ -1,6 +1,10 @@
 import { FacturapiError } from '../../src/modules/invoicing/errors/facturapi.error';
 import type {
   CertificateInput,
+  CreateInvoiceInput,
+  FacturapiInvoice,
+  FacturapiInvoicesApi,
+  InvoiceFile,
   FacturapiApi,
   FacturapiOrganization,
   OrganizationLegalInput,
@@ -12,7 +16,11 @@ export type FakeMethod =
   | 'createLiveApiKey'
   | 'updateLegal'
   | 'uploadCertificate'
-  | 'getOrganization';
+  | 'getOrganization'
+  | 'createInvoice'
+  | 'findInvoiceByExternalId'
+  | 'sendInvoiceEmail'
+  | 'downloadInvoice';
 
 export interface FakeOrganization {
   id: string;
@@ -29,6 +37,19 @@ export interface FakeCall {
   /** User Key con la que se llamó (siempre la de la plataforma). */
   userKey: string;
   organizationId?: string;
+}
+
+/** Una factura que el fake "timbró". */
+export interface FakeInvoice extends FacturapiInvoice {
+  /** Llave de la organización con la que se creó. */
+  orgKey: string;
+  input: CreateInvoiceInput;
+}
+
+export interface FakeEmail {
+  orgKey: string;
+  invoiceId: string;
+  email: string;
 }
 
 export interface FakeCertificateUpload {
@@ -49,13 +70,37 @@ export class FakeFacturapiClientFactory {
   readonly organizations = new Map<string, FakeOrganization>();
   readonly calls: FakeCall[] = [];
   readonly certificateUploads: FakeCertificateUpload[] = [];
+  /** Facturas timbradas, por id. */
+  readonly invoices = new Map<string, FakeInvoice>();
+  /** Cada intento de crear factura (aunque falle), con la llave usada. */
+  readonly invoiceAttempts: { orgKey: string; input: CreateInvoiceInput }[] =
+    [];
+  readonly emails: FakeEmail[] = [];
   private nextId = 1;
+  private nextInvoice = 1;
   private liveKeys = 0;
+  private loseNextInvoiceResponse = false;
+  private invoiceGate: Promise<void> | null = null;
   private readonly failures = new Map<FakeMethod, FacturapiError>();
   private gate: Promise<void> | null = null;
 
   failNext(method: FakeMethod, error: FacturapiError): void {
     this.failures.set(method, error);
+  }
+
+  /** La siguiente factura se timbra pero la respuesta se pierde (timeout): el resultado queda desconocido. */
+  timeoutAfterStampingNext(): void {
+    this.loseNextInvoiceResponse = true;
+  }
+
+  /** Las creaciones de factura esperan hasta llamar a la función devuelta. */
+  holdInvoices(): () => void {
+    let release!: () => void;
+    this.invoiceGate = new Promise<void>((resolve) => (release = resolve));
+    return () => {
+      release();
+      this.invoiceGate = null;
+    };
   }
 
   /** Las creaciones de organización esperan hasta llamar a la función devuelta. */
@@ -86,10 +131,100 @@ export class FakeFacturapiClientFactory {
     this.organizations.clear();
     this.calls.length = 0;
     this.certificateUploads.length = 0;
+    this.invoices.clear();
+    this.invoiceAttempts.length = 0;
+    this.emails.length = 0;
+    this.nextInvoice = 1;
+    this.loseNextInvoiceResponse = false;
+    this.invoiceGate = null;
     this.failures.clear();
     this.nextId = 1;
     this.liveKeys = 0;
     this.gate = null;
+  }
+
+  /** Cliente de facturas con la llave de una organización. */
+  createInvoices(orgKey: string): FacturapiInvoicesApi {
+    const enter = (method: FakeMethod) => {
+      this.calls.push({ method, userKey: orgKey });
+      const error = this.failures.get(method);
+      if (error) {
+        this.failures.delete(method);
+        throw error;
+      }
+    };
+    const toInvoice = (i: FakeInvoice): FacturapiInvoice => ({
+      id: i.id,
+      uuid: i.uuid,
+      total: i.total,
+      date: i.date,
+    });
+    return {
+      createInvoice: async (input) => {
+        this.invoiceAttempts.push({ orgKey, input });
+        if (this.invoiceGate) await this.invoiceGate;
+        enter('createInvoice');
+        const duplicate = [...this.invoices.values()].some(
+          (i) => i.input.idempotencyKey === input.idempotencyKey,
+        );
+        if (duplicate)
+          throw new FacturapiError(
+            'La clave de idempotencia (idempotency_key) ya está siendo usada.',
+            { type: 'HTTP_ERROR', status: 409, code: 'idempotency_key_in_use' },
+          );
+        const n = this.nextInvoice++;
+        const invoice: FakeInvoice = {
+          id: `inv_fake_${n}`,
+          uuid: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+          total: input.item.price,
+          date: new Date().toISOString(),
+          orgKey,
+          input,
+        };
+        this.invoices.set(invoice.id, invoice);
+        if (this.loseNextInvoiceResponse) {
+          this.loseNextInvoiceResponse = false;
+          throw new FacturapiError('Facturapi tardó demasiado en responder', {
+            type: 'TIMEOUT',
+          });
+        }
+        return toInvoice(invoice);
+      },
+      findInvoiceByExternalId: (externalId) => {
+        enter('findInvoiceByExternalId');
+        const found = [...this.invoices.values()].find(
+          (i) => i.input.externalId === externalId,
+        );
+        return Promise.resolve(found ? toInvoice(found) : null);
+      },
+      sendInvoiceEmail: (invoiceId, email) => {
+        enter('sendInvoiceEmail');
+        this.emails.push({ orgKey, invoiceId, email });
+        return Promise.resolve();
+      },
+      downloadInvoice: (invoiceId, format): Promise<InvoiceFile> => {
+        enter('downloadInvoice');
+        const invoice = this.invoices.get(invoiceId);
+        if (!invoice)
+          throw new FacturapiError('Factura no encontrada', {
+            type: 'HTTP_ERROR',
+            status: 404,
+          });
+        return Promise.resolve(
+          format === 'pdf'
+            ? {
+                content: Buffer.from(`%PDF-1.4 ficticio ${invoice.uuid}`),
+                contentType: 'application/pdf',
+              }
+            : {
+                content: Buffer.from(
+                  `<cfdi:Comprobante UUID="${invoice.uuid}"/>`,
+                ),
+                contentType: 'application/xml',
+              },
+        );
+      },
+    };
   }
 
   create(userKey: string): FacturapiApi {

@@ -18,3 +18,20 @@ export function generateInvoiceCode(
     code += INVOICE_CODE_ALPHABET[bytes[i] % INVOICE_CODE_ALPHABET.length];
   return code;
 }
+
+/**
+ * Lo que la persona captura -> código canónico. Mayúsculas, sin espacios,
+ * guiones ni guiones bajos, y Crockford: O es 0, I y L son 1. null si no
+ * tiene la forma de un código (8 símbolos del alfabeto).
+ */
+export function normalizeInvoiceCode(raw: string): string | null {
+  const code = raw
+    .toUpperCase()
+    .replace(/[\s_-]+/g, '')
+    .replace(/O/g, '0')
+    .replace(/[IL]/g, '1');
+  if (code.length !== INVOICE_CODE_LENGTH) return null;
+  for (const symbol of code)
+    if (!INVOICE_CODE_ALPHABET.includes(symbol)) return null;
+  return code;
+}

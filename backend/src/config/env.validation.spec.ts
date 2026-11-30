@@ -24,6 +24,7 @@ describe('validateEnv', () => {
       SWEEPER_ENABLED: true,
       TRUST_PROXY: false,
       CORS_ORIGINS: [],
+      PUBLIC_INVOICING_ORIGINS: [],
       FRONT_PROXY_SECRET: undefined,
       WHATSAPP: null,
       DEMO: null,
@@ -75,6 +76,24 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...base, WHATSAPP_TOKEN: 'token' })).toThrow(
       /WHATSAPP_PHONE_NUMBER_ID[\s\S]*WHATSAPP_APP_SECRET[\s\S]*WHATSAPP_VERIFY_TOKEN/,
     );
+  });
+
+  it('PUBLIC_INVOICING_ORIGINS: orígenes del portal de facturación (opcional) con el mismo formato que CORS_ORIGINS', () => {
+    expect(
+      validateEnv({
+        ...base,
+        PUBLIC_INVOICING_ORIGINS:
+          'https://facturas.example.com, http://localhost:3005',
+      }).PUBLIC_INVOICING_ORIGINS,
+    ).toEqual(['https://facturas.example.com', 'http://localhost:3005']);
+    for (const value of [
+      '*',
+      'https://facturas.example.com/portal',
+      'facturas.example.com',
+    ])
+      expect(() =>
+        validateEnv({ ...base, PUBLIC_INVOICING_ORIGINS: value }),
+      ).toThrow('PUBLIC_INVOICING_ORIGINS');
   });
 
   it('FRONTEND_URL: el origen de la web (Next.js) para armar ligas a sus pantallas', () => {

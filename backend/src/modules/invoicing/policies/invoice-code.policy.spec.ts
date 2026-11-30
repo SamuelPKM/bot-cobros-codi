@@ -2,6 +2,7 @@ import {
   INVOICE_CODE_ALPHABET,
   INVOICE_CODE_LENGTH,
   generateInvoiceCode,
+  normalizeInvoiceCode,
 } from './invoice-code.policy';
 
 describe('generateInvoiceCode', () => {
@@ -33,5 +34,37 @@ describe('generateInvoiceCode', () => {
       Array.from({ length: 1000 }, () => generateInvoiceCode()),
     );
     expect(codes.size).toBe(1000);
+  });
+});
+
+describe('normalizeInvoiceCode', () => {
+  it('pasa a mayúsculas y quita espacios y guiones', () => {
+    expect(normalizeInvoiceCode(' ab12-cd34 ')).toBe('AB12CD34');
+    expect(normalizeInvoiceCode('ab12 cd34')).toBe('AB12CD34');
+    expect(normalizeInvoiceCode('ab12_cd34')).toBe('AB12CD34');
+  });
+
+  it('aplica Crockford: O es 0, I y L son 1', () => {
+    expect(normalizeInvoiceCode('O0IL1ABC')).toBe('00111ABC');
+    expect(normalizeInvoiceCode('oilabcde')).toBe('011ABCDE');
+  });
+
+  it('devuelve null si no es un código bien formado', () => {
+    for (const value of [
+      '',
+      'ABC',
+      'ABCDEFGHJ',
+      'ABCDEFG!',
+      'ABCDEFGU',
+      '../../etc',
+    ])
+      expect(normalizeInvoiceCode(value)).toBeNull();
+  });
+
+  it('un código generado se reconoce a sí mismo', () => {
+    for (let i = 0; i < 100; i++) {
+      const code = generateInvoiceCode();
+      expect(normalizeInvoiceCode(code)).toBe(code);
+    }
   });
 });

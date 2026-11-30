@@ -2,15 +2,27 @@ import { FACTURAPI_TIMEOUT_MS } from '../constants/invoicing.constants';
 import { FacturapiError } from '../errors/facturapi.error';
 import type {
   CertificateInput,
+  CreateInvoiceInput,
   FacturapiApi,
   FacturapiClientOptions,
+  FacturapiInvoice,
+  FacturapiInvoicesApi,
   FacturapiOrganization,
+  InvoiceFile,
   OrganizationLegalInput,
 } from '../interfaces/facturapi-api.interface';
 
 interface FacturapiErrorEnvelope {
   message?: string;
   code?: string;
+}
+
+interface RawInvoice {
+  id?: string;
+  uuid?: string | null;
+  total?: number;
+  date?: string | null;
+  external_id?: string;
 }
 
 interface RawOrganization {
@@ -44,10 +56,25 @@ interface RawOrganization {
  * - PUT  /organizations/{id}/apikeys/live: crea y devuelve una llave sk_live_
  *   nueva (no invalida las anteriores).
  *
+ * Facturas (con la llave secreta de LA ORGANIZACIÓN, no la User Key; mismo
+ * cliente, otra llave). Confirmado en el mismo OpenAPI:
+ *
+ * - POST /invoices: customer {legal_name, tax_id, tax_system, email,
+ *   address.zip}, use, payment_form, payment_method, items[{quantity, product
+ *   {description, product_key, price, tax_included, taxes[{type, rate}]}}],
+ *   idempotency_key (máx. 100; si ya se usó responde 409
+ *   code=idempotency_key_in_use y NO reproduce la respuesta original) y
+ *   external_id (máx. 100, sin validar unicidad). En Live timbra al momento.
+ * - GET  /invoices: NO filtra por idempotency_key; sí por external_id, uuid,
+ *   folio_number, etc. Por eso la factura se manda con external_id igual a la
+ *   idempotency_key y la conciliación busca por external_id.
+ * - GET  /invoices/{id}/{pdf|xml|zip}: archivo binario.
+ * - POST /invoices/{id}/email {email}: envía XML y PDF por correo.
+ *
  * Un POST **nunca** se reintenta solo: si falla la red o vence el tiempo, el
  * error lo dice (`isOutcomeUnknown`) y quien llama decide.
  */
-export class FacturapiClient implements FacturapiApi {
+export class FacturapiClient implements FacturapiApi, FacturapiInvoicesApi {
   private readonly timeoutMs: number;
 
   constructor(private readonly options: FacturapiClientOptions) {
@@ -128,6 +155,84 @@ export class FacturapiClient implements FacturapiApi {
     return toOrganization(raw, organizationId);
   }
 
+  async createInvoice(input: CreateInvoiceInput): Promise<FacturapiInvoice> {
+    const raw = await this.request<RawInvoice>('POST', '/invoices', {
+      json: {
+        customer: {
+          legal_name: input.customer.legalName,
+          tax_id: input.customer.taxId,
+          tax_system: input.customer.taxSystem,
+          email: input.customer.email,
+          address: { zip: input.customer.zip },
+        },
+        use: input.use,
+        payment_form: input.paymentForm,
+        payment_method: input.paymentMethod,
+        items: [
+          {
+            quantity: 1,
+            product: {
+              description: input.item.description,
+              product_key: input.item.productKey,
+              price: input.item.price,
+              tax_included: true,
+              taxes: [{ type: 'IVA', rate: input.item.taxRate }],
+            },
+          },
+        ],
+        idempotency_key: input.idempotencyKey,
+        external_id: input.externalId,
+      },
+    });
+    const invoice = toInvoice(raw);
+    if (!invoice)
+      // Sin uuid el CFDI no está timbrado (p. ej. intermitencia del SAT): el resultado no es definitivo.
+      throw new FacturapiError('Facturapi respondió sin el folio fiscal', {
+        type: 'INVALID_RESPONSE',
+      });
+    return invoice;
+  }
+
+  async findInvoiceByExternalId(
+    externalId: string,
+  ): Promise<FacturapiInvoice | null> {
+    const result = await this.request<{ data?: RawInvoice[] }>(
+      'GET',
+      `/invoices?external_id=${encodeURIComponent(externalId)}&limit=5`,
+    );
+    for (const raw of result.data ?? []) {
+      if (raw.external_id !== externalId) continue;
+      const invoice = toInvoice(raw);
+      if (invoice) return invoice;
+    }
+    return null;
+  }
+
+  async sendInvoiceEmail(invoiceId: string, email: string): Promise<void> {
+    await this.request<unknown>('POST', `/invoices/${invoiceId}/email`, {
+      json: { email },
+    });
+  }
+
+  async downloadInvoice(
+    invoiceId: string,
+    format: 'pdf' | 'xml',
+  ): Promise<InvoiceFile> {
+    const response = await this.fetchResponse(
+      'GET',
+      `/invoices/${invoiceId}/${format}`,
+      {},
+      '*/*',
+    );
+    if (!response.ok) throw await readHttpError(response);
+    return {
+      content: Buffer.from(await response.arrayBuffer()),
+      contentType:
+        response.headers.get('content-type') ??
+        (format === 'pdf' ? 'application/pdf' : 'application/xml'),
+    };
+  }
+
   private async requestKey(
     method: 'GET' | 'PUT',
     path: string,
@@ -146,13 +251,37 @@ export class FacturapiClient implements FacturapiApi {
     path: string,
     body: { json?: object; form?: FormData } = {},
   ): Promise<T> {
-    let response: Response;
+    const response = await this.fetchResponse(method, path, body);
+    const text = await response.text();
+    let json: unknown;
     try {
-      response = await this.options.fetch(`${this.options.baseUrl}${path}`, {
+      json = text ? JSON.parse(text) : {};
+    } catch {
+      json = undefined;
+    }
+
+    if (!response.ok) throw httpError(response, json ?? {});
+    if (json === undefined) {
+      throw new FacturapiError('Facturapi respondió algo que no es JSON', {
+        type: 'INVALID_RESPONSE',
+        status: response.status,
+      });
+    }
+    return json as T;
+  }
+
+  private async fetchResponse(
+    method: 'GET' | 'POST' | 'PUT',
+    path: string,
+    body: { json?: object; form?: FormData },
+    accept = 'application/json',
+  ): Promise<Response> {
+    try {
+      return await this.options.fetch(`${this.options.baseUrl}${path}`, {
         method,
         headers: {
           Authorization: `Bearer ${this.options.userKey}`,
-          Accept: 'application/json',
+          Accept: accept,
           // Los mensajes de error de Facturapi llegan en español.
           'Accept-Language': 'es',
           ...(body.json ? { 'Content-Type': 'application/json' } : {}),
@@ -169,30 +298,37 @@ export class FacturapiClient implements FacturapiApi {
         { type: timeout ? 'TIMEOUT' : 'NETWORK_ERROR', cause },
       );
     }
-
-    const text = await response.text();
-    let json: unknown;
-    try {
-      json = text ? JSON.parse(text) : {};
-    } catch {
-      json = undefined;
-    }
-
-    if (!response.ok) {
-      const error = (json as FacturapiErrorEnvelope | undefined) ?? {};
-      throw new FacturapiError(
-        error.message ?? `Facturapi respondió HTTP ${response.status}`,
-        { type: 'HTTP_ERROR', status: response.status, code: error.code },
-      );
-    }
-    if (json === undefined) {
-      throw new FacturapiError('Facturapi respondió algo que no es JSON', {
-        type: 'INVALID_RESPONSE',
-        status: response.status,
-      });
-    }
-    return json as T;
   }
+}
+
+/** El error HTTP de Facturapi, con su mensaje y código si los mandó. */
+function httpError(response: Response, parsed: unknown): FacturapiError {
+  const error = (parsed as FacturapiErrorEnvelope | undefined) ?? {};
+  return new FacturapiError(
+    error.message ?? `Facturapi respondió HTTP ${response.status}`,
+    { type: 'HTTP_ERROR', status: response.status, code: error.code },
+  );
+}
+
+/** Lo mismo, leyendo el cuerpo (que puede no ser JSON) de la respuesta. */
+async function readHttpError(response: Response): Promise<FacturapiError> {
+  const text = await response.text();
+  try {
+    return httpError(response, text ? JSON.parse(text) : {});
+  } catch {
+    return httpError(response, {});
+  }
+}
+
+/** Una factura timbrada; null si aún no tiene folio fiscal. */
+function toInvoice(raw: RawInvoice): FacturapiInvoice | null {
+  if (!raw.id || !raw.uuid) return null;
+  return {
+    id: raw.id,
+    uuid: raw.uuid,
+    total: raw.total ?? 0,
+    ...(raw.date ? { date: raw.date } : {}),
+  };
 }
 
 function toOrganization(

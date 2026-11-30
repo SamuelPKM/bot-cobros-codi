@@ -8,6 +8,29 @@ import { AppModule } from './app.module';
 import { Env } from './config/env.validation';
 import { forwardedClientIp } from './shared/http/client-ip.policy';
 
+/**
+ * CORS de /public/invoicing para los orígenes del portal: GET y POST con
+ * Content-Type. Un origen que no está en la lista pasa al CORS general (que no
+ * le da permiso salvo que esté en CORS_ORIGINS).
+ */
+export function publicInvoicingCors(origins: string[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const origin = req.headers.origin;
+    if (typeof origin === 'string' && origins.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.vary('Origin');
+      if (req.method === 'OPTIONS') {
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Max-Age', '600');
+        res.status(204).end();
+        return;
+      }
+    }
+    next();
+  };
+}
+
 /** Configuración común a producción y a las pruebas e2e. */
 export function configureApp(app: INestApplication): void {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
@@ -30,6 +53,12 @@ export function configureApp(app: INestApplication): void {
       next();
     });
   }
+
+  // Portal externo de facturación: sus orígenes se suman SOLO para /public/invoicing
+  // (GET y POST). Va antes del CORS general para atender primero el preflight.
+  const portalOrigins = config.get('PUBLIC_INVOICING_ORIGINS', { infer: true });
+  if (portalOrigins.length > 0)
+    app.use('/public/invoicing', publicInvoicingCors(portalOrigins));
 
   // Solo los orígenes configurados (la demo de Expo web). La app nativa no usa CORS.
   const origins = config.get('CORS_ORIGINS', { infer: true });

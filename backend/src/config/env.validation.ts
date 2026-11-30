@@ -38,6 +38,11 @@ export interface Env {
   /** Orígenes que pueden llamar la API desde un navegador (la demo de Expo web). */
   CORS_ORIGINS: string[];
   /**
+   * Orígenes del portal externo de facturación: se SUMAN a los permitidos solo
+   * para /public/invoicing/* (GET y POST). Opcional.
+   */
+  PUBLIC_INVOICING_ORIGINS: string[];
+  /**
    * Secreto compartido con la web (Next). Con él, la API confía en la IP del
    * visitante que la web manda en X-Cobrale-Client-Ip (sus llamadas salen del servidor de Next).
    */
@@ -142,6 +147,18 @@ export function validateEnv(raw: Record<string, unknown>): Env {
       `CORS_ORIGINS solo acepta orígenes como https://mi-demo.app (sin ruta ni *): ${badOrigins.join(', ')}`,
     );
 
+  const invoicingOrigins = (text(raw.PUBLIC_INVOICING_ORIGINS) ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const badInvoicingOrigins = invoicingOrigins.filter(
+    (origin) => !ORIGIN.test(origin),
+  );
+  if (badInvoicingOrigins.length > 0)
+    errors.push(
+      `PUBLIC_INVOICING_ORIGINS solo acepta orígenes como https://facturas.mi-negocio.com (sin ruta ni *): ${badInvoicingOrigins.join(', ')}`,
+    );
+
   // WhatsApp: opcional, pero completo o nada.
   const whatsappPresent = WHATSAPP_VARS.filter((name) => text(raw[name]));
   const whatsappMissing = WHATSAPP_VARS.filter((name) => !text(raw[name]));
@@ -206,6 +223,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     SWEEPER_ENABLED: text(raw.SWEEPER_ENABLED) !== 'false',
     TRUST_PROXY: text(raw.TRUST_PROXY) === 'true',
     CORS_ORIGINS: corsOrigins,
+    PUBLIC_INVOICING_ORIGINS: invoicingOrigins,
     FRONT_PROXY_SECRET: frontProxySecret,
     WHATSAPP:
       whatsappMissing.length === 0

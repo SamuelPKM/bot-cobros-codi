@@ -49,3 +49,35 @@ export interface UploadedBuffer {
   originalname: string;
   buffer: Buffer;
 }
+
+/** Factura que ve el cliente en la API pública. */
+export interface PublicInvoice {
+  uuid: string;
+  /** Pesos. */
+  total: number;
+  issuedAt: string;
+  pdfUrl: string;
+  xmlUrl: string;
+}
+
+/** Una compra pagada, tal como la ve quien pide su factura (sin datos personales). */
+export interface PublicPurchase {
+  code: string;
+  business: { name: string };
+  /** Cuándo se pagó (ISO). */
+  date: string;
+  concept: string;
+  /** Pesos, sin propina. */
+  subtotal: number;
+  status: 'available' | 'invoiced';
+  invoice: PublicInvoice | null;
+}
+
+export interface InvoicingCatalogs {
+  taxSystems: {
+    code: string;
+    name: string;
+    persona: 'fisica' | 'moral' | 'ambas';
+  }[];
+  uses: { code: string; name: string; taxSystems: string[] }[];
+}

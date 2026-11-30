@@ -29,3 +29,5 @@ process.env.DEMO_CHARGES_PER_HOUR = '5';
 // Cuenta de Facturapi de la plataforma (ficticia; el cliente de Facturapi se reemplaza por un fake).
 process.env.FACTURAPI_USER_KEY = 'sk_user_ficticia_de_pruebas';
 process.env.FACTURAPI_MODE = 'test';
+// Origen del portal externo de facturación (solo puede llamar a /public/invoicing).
+process.env.PUBLIC_INVOICING_ORIGINS = 'https://facturas.test';

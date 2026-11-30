@@ -1,4 +1,7 @@
-import type { FacturapiApi } from '../interfaces/facturapi-api.interface';
+import type {
+  FacturapiApi,
+  FacturapiInvoicesApi,
+} from '../interfaces/facturapi-api.interface';
 import { FacturapiClient } from './facturapi-client.service';
 
 /**
@@ -14,6 +17,15 @@ export class FacturapiClientFactory {
   create(userKey: string): FacturapiApi {
     return new FacturapiClient({
       userKey,
+      baseUrl: this.baseUrl,
+      fetch: this.fetch,
+    });
+  }
+
+  /** Cliente de facturas con la llave secreta de una organización (un negocio). */
+  createInvoices(orgKey: string): FacturapiInvoicesApi {
+    return new FacturapiClient({
+      userKey: orgKey,
       baseUrl: this.baseUrl,
       fetch: this.fetch,
     });

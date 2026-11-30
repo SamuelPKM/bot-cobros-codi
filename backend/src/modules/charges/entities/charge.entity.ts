@@ -88,6 +88,14 @@ export class Charge {
   @Column({ name: 'invoice_status', type: 'text', nullable: true })
   invoiceStatus!: string | null;
 
+  /** Desde cuándo se está timbrando (reserva corta; una vieja se puede retomar). */
+  @Column({ name: 'invoice_claimed_at', type: 'timestamptz', nullable: true })
+  invoiceClaimedAt!: Date | null;
+
+  /** Último problema que dejó la factura pendiente (sin datos personales). */
+  @Column({ name: 'invoice_error', type: 'text', nullable: true })
+  invoiceError!: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

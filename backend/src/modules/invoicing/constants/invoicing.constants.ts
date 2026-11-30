@@ -31,3 +31,35 @@ export const INVOICING_UNAVAILABLE =
 export const INVOICING_SERVICE_ERROR =
   'No pudimos comunicarnos con el servicio de facturación. Intenta de nuevo en un momento.';
 export const LEGAL_REQUIRED = 'Primero guarda tus datos fiscales.';
+
+/** Estados de facturación de un cobro (charges.invoice_status). */
+export const INVOICE_STATUS_INVOICING = 'invoicing';
+export const INVOICE_STATUS_INVOICED = 'invoiced';
+
+/** Una reserva de timbrado más vieja que esto se puede retomar. */
+export const INVOICE_CLAIM_TTL_SECONDS = 120;
+
+/** Límites de la API pública (ventana de 10 minutos). */
+export const PUBLIC_WINDOW_MS = 10 * 60 * 1000;
+export const PUBLIC_GET_LIMIT = 30;
+export const PUBLIC_POST_LIMIT = 10;
+/** Intentos fallidos por código antes de bloquearlo. */
+export const CODE_FAILURE_LIMIT = 5;
+
+export const PUBLIC_PAYMENT_FORM = '03';
+export const PUBLIC_PAYMENT_METHOD = 'PUE';
+
+export const PURCHASE_NOT_FOUND = 'No encontramos una compra con ese código.';
+export const ALREADY_INVOICED = 'Esta compra ya tiene factura.';
+export const INVOICE_IN_PROGRESS =
+  'Estamos generando tu factura, intenta en un momento.';
+export const BUSINESS_NOT_READY =
+  'Este negocio todavía no puede facturar. Pídele que active la facturación.';
+export const INVOICE_TEMPORARY_ERROR =
+  'No pudimos generar tu factura por ahora. Intenta de nuevo en unos minutos.';
+export const INVOICE_PENDING_RECONCILIATION =
+  'Tu factura está en proceso. Intenta más tarde.';
+export const PENDING_RECONCILIATION_NOTE = 'pendiente de conciliar';
+
+export const TOO_MANY_REQUESTS_MESSAGE =
+  'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
