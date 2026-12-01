@@ -21,6 +21,7 @@ import { PeyWebhookService } from '../services/pey-webhook.service';
 import {
   PeyWebhookVerifier,
   WebhookRejectedException,
+  type WebhookRejectionCode,
 } from '../services/pey-webhook-verifier.service';
 
 /**
@@ -84,8 +85,17 @@ export class PeyWebhookController {
       this.logger.warn(
         `aviso de pey rechazado (${status}) para el negocio ${target.businessId}: ${reason}. ${delivery(req)}`,
       );
+      await this.recordDelivery(
+        target.businessId,
+        error instanceof WebhookRejectedException
+          ? error.code
+          : status === 503
+            ? 'no_secret'
+            : 'malformed',
+      );
       throw error;
     }
+    await this.recordDelivery(target.businessId, null);
     try {
       return {
         ok: true,
@@ -98,6 +108,20 @@ export class PeyWebhookController {
       );
       res.status(500);
       return { ok: false };
+    }
+  }
+
+  /** Anotarlo es solo para el asistente: si falla, no cambia lo que se le responde a pey. */
+  private async recordDelivery(
+    businessId: number,
+    rejection: WebhookRejectionCode | null,
+  ): Promise<void> {
+    try {
+      await this.businesses.recordWebhookDelivery(businessId, rejection);
+    } catch (error) {
+      this.logger.warn(
+        `no se pudo anotar el aviso del negocio ${businessId}: ${(error as Error).message}`,
+      );
     }
   }
 }

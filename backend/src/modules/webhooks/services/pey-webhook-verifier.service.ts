@@ -10,12 +10,19 @@ import type {
 
 type Headers = Record<string, string | string[] | undefined>;
 
+/** Por qué se rechazó un aviso, en una palabra (se guarda en el negocio para el asistente). */
+export type WebhookRejectionCode =
+  'signature' | 'timestamp' | 'no_secret' | 'malformed';
+
 /**
  * Rechazo de un webhook: a pey le responde igual que antes ('Firma inválida'),
  * pero `reason` dice el motivo real, para los registros del servidor.
  */
 export class WebhookRejectedException extends UnauthorizedException {
-  constructor(readonly reason: string) {
+  constructor(
+    readonly reason: string,
+    readonly code: WebhookRejectionCode,
+  ) {
     super('Firma inválida');
   }
 }
@@ -40,9 +47,13 @@ export class PeyWebhookVerifier {
       );
     }
     const id = headers['webhook-id'];
-    if (!rawBody) throw new WebhookRejectedException('llegó sin cuerpo');
+    if (!rawBody)
+      throw new WebhookRejectedException('llegó sin cuerpo', 'malformed');
     if (typeof id !== 'string')
-      throw new WebhookRejectedException('llegó sin el header webhook-id');
+      throw new WebhookRejectedException(
+        'llegó sin el header webhook-id',
+        'malformed',
+      );
 
     try {
       const event = new Webhook(secret).verify(rawBody.toString('utf8'), {
@@ -53,8 +64,10 @@ export class PeyWebhookVerifier {
       return { id, event };
     } catch (error) {
       // La librería dice si fue la firma o el timestamp (más de 5 minutos).
+      const message = (error as Error).message;
       throw new WebhookRejectedException(
-        `no pasó la verificación: ${(error as Error).message}`,
+        `no pasó la verificación: ${message}`,
+        /timestamp/i.test(message) ? 'timestamp' : 'signature',
       );
     }
   }

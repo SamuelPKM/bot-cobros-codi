@@ -10,4 +10,11 @@ export interface PublicBusiness {
   logoVersion: string | null;
   /** false si el servidor no tiene dónde guardar logos. */
   logosEnabled: boolean;
+  /** Último aviso de pey con firma válida (ISO 8601); null si nunca llegó uno. */
+  lastWebhookAt: string | null;
+  /** Último aviso de pey rechazado y por qué; null si nunca se rechazó uno. */
+  lastWebhookRejection: { at: string; reason: WebhookRejectionReason } | null;
 }
+
+/** Por qué la API rechazó un aviso de pey. */
+export type WebhookRejectionReason = 'signature' | 'timestamp' | 'no_secret' | 'malformed';

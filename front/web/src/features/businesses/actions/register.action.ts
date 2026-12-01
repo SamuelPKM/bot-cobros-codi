@@ -38,6 +38,6 @@ export async function registerBusiness(
       values,
     };
   }
-  // En el panel se le recuerda registrar el webhook de pey.
-  redirect('/panel');
+  // Recién registrado: el asistente lo lleva a activar los avisos de pey y probarlos.
+  redirect('/panel/conectar');
 }

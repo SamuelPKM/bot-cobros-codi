@@ -14,6 +14,7 @@ import { SecretBox } from '../../../shared/security/secret-box';
 import { PeyError } from '../../pey/errors/pey.error';
 import type { PeyApi } from '../../pey/interfaces/pey-api.interface';
 import { PeyClientFactory } from '../../pey/services/pey-client.factory';
+import type { WebhookRejectionCode } from '../../webhooks/services/pey-webhook-verifier.service';
 import type { User } from '../../users/entities/user.entity';
 import { UsersService } from '../../users/services/users.service';
 import {
@@ -146,6 +147,26 @@ export class BusinessesService {
   }
 
   /** El negocio dueño de una URL de webhook, o null si el slug no existe. */
+  /**
+   * Anota cómo le fue al último aviso de pey de este negocio, para que el
+   * asistente de conexión diga si funciona. `null` = llegó bien.
+   */
+  async recordWebhookDelivery(
+    businessId: number,
+    rejection: WebhookRejectionCode | null,
+  ): Promise<void> {
+    const repo = this.dataSource.getRepository(Business);
+    await (rejection === null
+      ? repo.update({ id: businessId }, { lastWebhookAt: new Date() })
+      : repo.update(
+          { id: businessId },
+          {
+            lastWebhookRejectedAt: new Date(),
+            lastWebhookRejection: rejection,
+          },
+        ));
+  }
+
   async webhookTarget(slug: string): Promise<WebhookTarget | null> {
     const business = await this.query()
       .where('business.webhook_slug = :slug', { slug })

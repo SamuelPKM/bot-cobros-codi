@@ -16,5 +16,15 @@ export function toPublicBusiness(
     webhookUrl: `${publicBaseUrl ?? ''}/webhooks/pey/${business.webhookSlug}`,
     logoVersion: logoVersion(business.logoKey),
     logosEnabled,
+    lastWebhookAt: business.lastWebhookAt?.toISOString() ?? null,
+    lastWebhookRejection:
+      business.lastWebhookRejectedAt && business.lastWebhookRejection
+        ? {
+            at: business.lastWebhookRejectedAt.toISOString(),
+            reason: business.lastWebhookRejection as NonNullable<
+              PublicBusiness['lastWebhookRejection']
+            >['reason'],
+          }
+        : null,
   };
 }

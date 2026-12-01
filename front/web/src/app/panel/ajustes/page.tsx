@@ -76,6 +76,18 @@ async function Settings({ searchParams }: Pick<PageProps<'/panel/ajustes'>, 'sea
           </div>
         </nav>
       )}
+      {current === 'avisos' && (
+        <Link
+          href="/panel/conectar"
+          className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 px-5 py-4 text-sm text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-emerald-100"
+        >
+          <span>
+            <strong className="block">Asistente para conectar con pey</strong>
+            Te guía paso a paso y comprueba que los avisos de pago lleguen bien.
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
+      )}
       <div className="rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80 sm:p-8">{content}</div>
     </div>
   );

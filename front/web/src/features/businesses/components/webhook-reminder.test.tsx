@@ -11,6 +11,8 @@ const business = (webhookConfigured: boolean): PublicBusiness => ({
   webhookUrl: 'https://api.ejemplo.test/webhooks/pey/abc',
   logoVersion: null,
   logosEnabled: false,
+  lastWebhookAt: null,
+  lastWebhookRejection: null,
 });
 
 describe('WebhookReminder', () => {
@@ -22,7 +24,7 @@ describe('WebhookReminder', () => {
     expect(screen.getByText(/Toma 2 minutos y se hace una sola vez/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Configurar ahora' })).toHaveAttribute(
       'href',
-      '/panel/ajustes?seccion=avisos#avisos-de-pago',
+      '/panel/conectar',
     );
     expect(screen.getByText(/Mientras tanto puedes cobrar/)).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/webhook|https?:\/\//i);
@@ -31,5 +33,18 @@ describe('WebhookReminder', () => {
   it('no se muestra si los avisos ya están configurados', () => {
     const { container } = render(<WebhookReminder business={business(true)} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('si pey manda avisos pero la clave no coincide, avisa y lleva a revisar la conexión', () => {
+    render(
+      <WebhookReminder
+        business={{
+          ...business(true),
+          lastWebhookRejection: { at: '2026-12-01T10:00:00Z', reason: 'signature' },
+        }}
+      />,
+    );
+    expect(screen.getByText(/la clave secreta no coincide/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Revisar la conexión' })).toHaveAttribute('href', '/panel/conectar');
   });
 });

@@ -36,7 +36,7 @@ describe('registerBusiness (Server Action)', () => {
 
   it('registra el negocio, abre la sesión del admin y entra al panel', async () => {
     apiRequest.mockResolvedValue({ accessToken: 'jwt-admin', user: {}, business: {} });
-    await expect(registerBusiness({}, form())).rejects.toThrow('NEXT_REDIRECT:/panel');
+    await expect(registerBusiness({}, form())).rejects.toThrow('NEXT_REDIRECT:/panel/conectar');
     expect(apiRequest).toHaveBeenCalledWith('/businesses', { method: 'POST', body: fields });
     expect(startSession).toHaveBeenCalledWith('jwt-admin');
   });

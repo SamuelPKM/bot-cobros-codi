@@ -100,6 +100,46 @@ describe('Webhook de pey: pagos (e2e)', () => {
     return (res.body as { charge: PublicCharge }).charge;
   }
 
+  describe('salud de los avisos (para el asistente de conexión)', () => {
+    const business = async () => {
+      const admin = await loginAs(app, 'dueno', 'admin-12345');
+      const res = await http
+        .get('/businesses/me')
+        .set('Authorization', `Bearer ${admin}`)
+        .expect(200);
+      return res.body.business as {
+        lastWebhookAt: string | null;
+        lastWebhookRejection: { at: string; reason: string } | null;
+      };
+    };
+
+    it('al principio no hay avisos ni rechazos', async () => {
+      expect(await business()).toMatchObject({
+        lastWebhookAt: null,
+        lastWebhookRejection: null,
+      });
+    });
+
+    it('un aviso válido queda anotado', async () => {
+      await newCharge();
+      pey.pay('TX1');
+      await deliver(pushPaid('TX1')).expect(200);
+      const b = await business();
+      expect(Date.parse(b.lastWebhookAt!)).toBeGreaterThan(Date.now() - 60_000);
+      expect(b.lastWebhookRejection).toBeNull();
+    });
+
+    it('firmado con otro secreto: se anota como «signature» y a pey se le responde igual', async () => {
+      const res = await deliver(pushPaid('TX1'), {
+        secret: 'whsec_b3Ryb3NlY3JldG9kaXN0aW50bw==',
+      }).expect(401);
+      expect(res.body.message).toBe('Firma inválida');
+      const b = await business();
+      expect(b.lastWebhookAt).toBeNull();
+      expect(b.lastWebhookRejection).toMatchObject({ reason: 'signature' });
+    });
+  });
+
   describe('firma', () => {
     it('rechaza con 401 una firma inválida o un cuerpo alterado, sin tocar el cobro', async () => {
       await newCharge();

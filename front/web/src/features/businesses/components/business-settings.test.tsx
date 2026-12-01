@@ -20,6 +20,8 @@ const business = (webhookConfigured: boolean): PublicBusiness => ({
   webhookUrl: 'https://api.ejemplo.test/webhooks/pey/abc',
   logoVersion: null,
   logosEnabled: false,
+  lastWebhookAt: null,
+  lastWebhookRejection: null,
 });
 
 describe('BusinessSettings · Avisos de pago', () => {
