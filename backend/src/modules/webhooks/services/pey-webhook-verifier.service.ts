@@ -11,6 +11,16 @@ import type {
 type Headers = Record<string, string | string[] | undefined>;
 
 /**
+ * Rechazo de un webhook: a pey le responde igual que antes ('Firma inválida'),
+ * pero `reason` dice el motivo real, para los registros del servidor.
+ */
+export class WebhookRejectedException extends UnauthorizedException {
+  constructor(readonly reason: string) {
+    super('Firma inválida');
+  }
+}
+
+/**
  * Verifica la firma Standard Webhooks de pey sobre el cuerpo CRUDO (los bytes
  * exactos que llegaron), nunca sobre el JSON re-serializado. También rechaza
  * entregas con un timestamp de más de 5 minutos (anti-replay).
@@ -30,8 +40,9 @@ export class PeyWebhookVerifier {
       );
     }
     const id = headers['webhook-id'];
-    if (!rawBody || typeof id !== 'string')
-      throw new UnauthorizedException('Firma inválida');
+    if (!rawBody) throw new WebhookRejectedException('llegó sin cuerpo');
+    if (typeof id !== 'string')
+      throw new WebhookRejectedException('llegó sin el header webhook-id');
 
     try {
       const event = new Webhook(secret).verify(rawBody.toString('utf8'), {
@@ -40,8 +51,11 @@ export class PeyWebhookVerifier {
         'webhook-signature': String(headers['webhook-signature'] ?? ''),
       }) as PeyWebhookEvent;
       return { id, event };
-    } catch {
-      throw new UnauthorizedException('Firma inválida');
+    } catch (error) {
+      // La librería dice si fue la firma o el timestamp (más de 5 minutos).
+      throw new WebhookRejectedException(
+        `no pasó la verificación: ${(error as Error).message}`,
+      );
     }
   }
 }
