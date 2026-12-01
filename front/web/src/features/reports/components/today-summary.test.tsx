@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { DailySummary } from '../interfaces/daily-summary.interface';
-import { TodaySummary } from './today-summary';
+import { TeamToday } from './today-summary';
 
 const summary: DailySummary = {
   date: '2026-12-01',
@@ -14,40 +14,24 @@ const summary: DailySummary = {
   ],
 };
 
-describe('TodaySummary', () => {
-  it('muestra lo cobrado, lo pendiente y lo vencido de hoy', () => {
-    render(<TodaySummary summary={summary} />);
-    const paid = screen.getByRole('group', { name: 'Cobrado hoy' });
-    expect(within(paid).getByText('$450.00')).toBeInTheDocument();
-    expect(within(paid).getByText('3 cobros')).toBeInTheDocument();
-    expect(within(screen.getByRole('group', { name: 'Pendiente' })).getByText('$80.00')).toBeInTheDocument();
-    expect(within(screen.getByRole('group', { name: 'Vencidos' })).getByText('2')).toBeInTheDocument();
+describe('TeamToday', () => {
+  it('una fila por persona, con lo cobrado, pagados, pendientes y propina', () => {
+    render(<TeamToday summary={summary} />);
+    const rows = within(screen.getByRole('region', { name: 'Tu equipo hoy' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByText('Ana')).toBeInTheDocument();
+    expect(within(rows[0]).getByText('$300.00')).toBeInTheDocument();
+    expect(within(rows[0]).getByText(/2 pagados · 0 pendientes · \$45\.00 de propina/)).toBeInTheDocument();
+    expect(within(rows[1]).getByText(/1 pagado · 1 pendiente/)).toBeInTheDocument();
   });
 
-  it('el admin ve el desglose por persona', () => {
-    render(<TodaySummary summary={summary} />);
-    const rows = screen.getAllByRole('row').slice(1);
-    expect(within(rows[1]).getByText('Leo')).toBeInTheDocument();
-    expect(within(rows[1]).getByText('$150.00')).toBeInTheDocument();
+  it('marca a quien más cobró, solo si cobró algo', () => {
+    render(<TeamToday summary={summary} />);
+    expect(screen.getAllByText('Más cobró')).toHaveLength(1);
   });
 
-  it('con propinas, el detalle de lo cobrado las menciona', () => {
-    render(<TodaySummary summary={{ ...summary, paid: { count: 3, amount: 450, tips: 45 } }} />);
-    const paid = screen.getByRole('group', { name: 'Cobrado hoy' });
-    expect(within(paid).getByText('3 cobros · $45.00 de propina')).toBeInTheDocument();
-  });
-
-  it('la tabla por persona trae la columna Propinas', () => {
-    render(<TodaySummary summary={summary} />);
-    expect(screen.getByRole('columnheader', { name: 'Propinas' })).toBeInTheDocument();
-    const rows = screen.getAllByRole('row').slice(1);
-    expect(within(rows[0]).getByText('$45.00')).toBeInTheDocument();
-    expect(within(rows[1]).getByText('—')).toBeInTheDocument();
-  });
-
-  it('el vendedor no tiene desglose', () => {
-    render(<TodaySummary summary={{ ...summary, byPerson: null }} />);
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('group', { name: 'Cobrado hoy' })).getByText('3 cobros')).toBeInTheDocument();
+  it('el vendedor no tiene desglose: no se muestra la tarjeta', () => {
+    const { container } = render(<TeamToday summary={{ ...summary, byPerson: null }} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

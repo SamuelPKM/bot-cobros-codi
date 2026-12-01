@@ -22,7 +22,7 @@ describe('WebhookReminder', () => {
     expect(screen.getByText(/Toma 2 minutos y se hace una sola vez/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Configurar ahora' })).toHaveAttribute(
       'href',
-      '/panel/ajustes#avisos-de-pago',
+      '/panel/ajustes?seccion=avisos#avisos-de-pago',
     );
     expect(screen.getByText(/Mientras tanto puedes cobrar/)).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/webhook|https?:\/\//i);

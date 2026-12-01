@@ -5,18 +5,25 @@ import { getCurrentUser } from '@/features/auth/services/current-user.service';
 import { BusinessHeader } from '@/features/businesses/components/business-header';
 import { WebhookReminder } from '@/features/businesses/components/webhook-reminder';
 import { getMyBusiness } from '@/features/businesses/services/business.service';
-import { ChargesTable } from '@/features/charges/components/charges-table';
+import { RecentCharges } from '@/features/charges/components/recent-charges';
 import { listCharges } from '@/features/charges/services/charges.service';
-import { CsvDownloadForm } from '@/features/reports/components/csv-download-form';
-import { PeriodOverview } from '@/features/reports/components/period-overview';
-import { TodaySummary } from '@/features/reports/components/today-summary';
+import {
+  HomeKpis,
+  PaymentMethodsCard,
+  PeriodSelector,
+  SalesChartCard,
+} from '@/features/reports/components/period-overview';
+import { TeamToday } from '@/features/reports/components/today-summary';
 import {
   getOverview,
   getTodaySummary,
   parseOverviewDays,
 } from '@/features/reports/services/reports.service';
 
-export const metadata: Metadata = { title: 'Panel · Cóbrale' };
+export const metadata: Metadata = { title: 'Inicio · Cóbrale' };
+
+/** Cuántos cobros recientes caben en el inicio; el resto está en Cobros. */
+const RECENT = 6;
 
 export default function PanelPage({ searchParams }: PageProps<'/panel'>) {
   return (
@@ -36,9 +43,10 @@ async function PanelContent({ searchParams }: Pick<PageProps<'/panel'>, 'searchP
   const [summary, overview, charges, business] = await Promise.all([
     getTodaySummary(),
     getOverview(days),
-    listCharges(),
+    listCharges(RECENT),
     isAdmin ? getMyBusiness() : Promise.resolve(null),
   ]);
+  const team = isAdmin && <TeamToday summary={summary} />;
 
   return (
     <>
@@ -48,32 +56,43 @@ async function PanelContent({ searchParams }: Pick<PageProps<'/panel'>, 'searchP
         userName={user.name}
         role={user.role}
         now={now}
+        actions={<PeriodSelector days={days} />}
       />
       {business && <WebhookReminder business={business} />}
-      <TodaySummary summary={summary} />
-      <PeriodOverview overview={overview} />
-      <section aria-labelledby="charges-title" className="flex flex-col gap-3">
-        <h2 id="charges-title" className="text-lg font-semibold text-zinc-900">
-          {isAdmin ? 'Cobros del negocio' : 'Tus cobros'}
-        </h2>
-        <ChargesTable charges={charges} showSeller={isAdmin} />
-        <CsvDownloadForm />
-      </section>
+      <HomeKpis today={summary} overview={overview} />
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <SalesChartCard overview={overview} />
+        </div>
+        <PaymentMethodsCard overview={overview} />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className={team ? 'lg:col-span-2' : 'lg:col-span-3'}>
+          <RecentCharges charges={charges} showSeller={isAdmin} />
+        </div>
+        {team}
+      </div>
     </>
   );
 }
 
-/** Mientras carga: la forma del panel, sin datos. */
+/** Mientras carga: la forma del inicio, sin datos. */
 function PanelSkeleton() {
   return (
     <div aria-busy="true" aria-label="Cargando el panel" className="flex animate-pulse flex-col gap-6">
-      <div className="h-32 rounded-2xl bg-emerald-950/90" />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="h-24 rounded-xl bg-zinc-100" />
-        <div className="h-24 rounded-xl bg-zinc-100" />
-        <div className="h-24 rounded-xl bg-zinc-100" />
+      <div className="flex items-center gap-4">
+        <div className="h-13 w-13 rounded-full bg-zinc-200" />
+        <div className="h-8 w-64 rounded-lg bg-zinc-200" />
       </div>
-      <div className="h-64 rounded-xl bg-zinc-100" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-32 rounded-2xl bg-zinc-200/70" />
+        ))}
+      </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="h-72 rounded-2xl bg-zinc-200/70 lg:col-span-2" />
+        <div className="h-72 rounded-2xl bg-zinc-200/70" />
+      </div>
     </div>
   );
 }
