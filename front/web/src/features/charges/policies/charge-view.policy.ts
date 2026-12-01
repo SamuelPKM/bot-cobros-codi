@@ -39,7 +39,7 @@ export function activeLink(charge: PublicCharge): string | null {
 export function invoiceColumnLabel(charge: Pick<PublicCharge, 'invoicing'>): string {
   switch (charge.invoicing?.status) {
     case 'invoiced':
-      return 'Cliente';
+      return charge.invoicing?.creditNote ? 'Cliente (ajuste a global)' : 'Cliente';
     case 'in_global':
       return 'Global';
     case 'invoicing':

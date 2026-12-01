@@ -43,6 +43,8 @@ export interface PublicCharge {
     status: string;
     /** Últimos 5 envíos del código, el más reciente primero. */
     deliveries: PublicDeliveryRecord[];
+    /** Nota de crédito que disminuyó la global por esta venta; null si no hay. */
+    creditNote: { uuid: string } | null;
   } | null;
 }
 

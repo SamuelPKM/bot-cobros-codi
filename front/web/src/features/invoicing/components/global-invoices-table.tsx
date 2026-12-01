@@ -1,4 +1,4 @@
-import { formatMoney } from '@/shared/format/format';
+import { formatDateTime, formatMoney } from '@/shared/format/format';
 import type { GlobalInvoice, GlobalInvoiceStatus } from '../interfaces/global-invoice.interface';
 import { globalRowLabel, globalStatusLabel } from '../policies/global-invoice.policy';
 import { RetryGlobalButton } from './retry-global-button';
@@ -33,7 +33,37 @@ export function GlobalInvoicesTable({ globals }: { globals: GlobalInvoice[] }) {
             <tr key={g.id} className="border-b border-zinc-100 align-top">
               <td className="py-2 pr-3">{globalRowLabel(g)}</td>
               <td className="py-2 pr-3 tabular-nums">{g.salesCount}</td>
-              <td className="py-2 pr-3 font-medium tabular-nums">{formatMoney(g.total)}</td>
+              <td className="py-2 pr-3 font-medium tabular-nums">
+                {formatMoney(g.total)}
+                {g.creditNotes.length > 0 && (
+                  <div className="text-xs font-normal text-zinc-700">
+                    <p>
+                      {`Notas de crédito: ${g.creditNotes.length} (−${formatMoney(
+                        g.creditNotes.reduce((sum, n) => sum + n.total, 0),
+                      )})`}
+                    </p>
+                    <p className="font-medium">{`Total neto ${formatMoney(g.netTotal)}`}</p>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-emerald-800 underline">Ver notas de crédito</summary>
+                      <ul className="mt-1 flex flex-col gap-1">
+                        {g.creditNotes.map((n) => (
+                          <li key={n.id} className="flex flex-wrap items-center gap-x-3">
+                            <span>{n.issuedAt ? formatDateTime(n.issuedAt) : '—'}</span>
+                            <span className="font-mono">{n.code}</span>
+                            <span>{formatMoney(n.total)}</span>
+                            <a href={`/panel/facturas/documentos/${n.id}/pdf`} className="text-emerald-800 underline">
+                              PDF<span className="sr-only"> de la nota de crédito de la venta {n.code}</span>
+                            </a>
+                            <a href={`/panel/facturas/documentos/${n.id}/xml`} className="text-emerald-800 underline">
+                              XML<span className="sr-only"> de la nota de crédito de la venta {n.code}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </div>
+                )}
+              </td>
               <td className="py-2 pr-3">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${PILL[g.status]}`}>
                   {globalStatusLabel(g.status)}

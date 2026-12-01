@@ -2,8 +2,10 @@ import { FACTURAPI_TIMEOUT_MS } from '../constants/invoicing.constants';
 import { FacturapiError } from '../errors/facturapi.error';
 import type {
   CertificateInput,
+  CreateCreditNoteInput,
   CreateGlobalInvoiceInput,
   CreateInvoiceInput,
+  CustomerInput,
   FacturapiApi,
   FacturapiClientOptions,
   FacturapiInvoice,
@@ -74,11 +76,24 @@ interface RawOrganization {
  *   NoIdentificacion: el item acepta `product.sku` ("identificador de uso
  *   interno"); el OpenAPI no dice que se imprima como NoIdentificacion en el
  *   XML (no confirmado).
+ * - POST /customers {legal_name, tax_id, tax_system, email, address.zip}:
+ *   valida contra el SAT (en Live) y responde el cliente con su `id`, que
+ *   luego se manda como `customer` (string) al crear la factura. Los clientes
+ *   de Test no se comparten con Live.
+ * - Nota de crédito (mismo POST /invoices, schema InvoiceEgresoInput): requeridos
+ *   type 'E', customer, payment_form e items; payment_method opcional y solo
+ *   admite PUE; use por defecto G02 (Cóbrale manda S01); `related_documents` es
+ *   un ARREGLO de {relationship: '01', documents: [uuid]} (no un string); el
+ *   objeto `global` NO va en egresos (solo se exige en ingresos a público en
+ *   general); el concepto acepta product_key (84111506 por defecto en egresos) y
+ *   unit_key (ACT por defecto). No confirmado en el OpenAPI: si el SAT/PAC exige
+ *   algo más a una nota a XAXX010101000 (hay que probarlo en Test).
  * - GET  /invoices: NO filtra por idempotency_key; sí por external_id, uuid,
  *   folio_number, etc. Por eso la factura se manda con external_id igual a la
  *   idempotency_key y la conciliación busca por external_id.
  * - GET  /invoices/{id}/{pdf|xml|zip}: archivo binario.
- * - POST /invoices/{id}/email {email}: envía XML y PDF por correo.
+ * - POST /invoices/{id}/email {email}: envía XML y PDF por correo; sin email
+ *   (cuerpo {}) lo manda al correo del cliente.
  *
  * Un POST **nunca** se reintenta solo: si falla la red o vence el tiempo, el
  * error lo dice (`isOutcomeUnknown`) y quien llama decide.
@@ -164,16 +179,78 @@ export class FacturapiClient implements FacturapiApi, FacturapiInvoicesApi {
     return toOrganization(raw, organizationId);
   }
 
-  async createInvoice(input: CreateInvoiceInput): Promise<FacturapiInvoice> {
+  async createCustomer(input: CustomerInput): Promise<{ id: string }> {
+    const raw = await this.request<{ id?: string }>('POST', '/customers', {
+      json: {
+        legal_name: input.legalName,
+        tax_id: input.taxId,
+        tax_system: input.taxSystem,
+        email: input.email,
+        address: { zip: input.zip },
+      },
+    });
+    if (!raw.id)
+      throw new FacturapiError('Facturapi respondió sin el id del cliente', {
+        type: 'INVALID_RESPONSE',
+      });
+    return { id: raw.id };
+  }
+
+  async createCreditNote(
+    input: CreateCreditNoteInput,
+  ): Promise<FacturapiInvoice> {
     const raw = await this.request<RawInvoice>('POST', '/invoices', {
       json: {
+        type: 'E',
         customer: {
           legal_name: input.customer.legalName,
           tax_id: input.customer.taxId,
           tax_system: input.customer.taxSystem,
-          email: input.customer.email,
           address: { zip: input.customer.zip },
         },
+        use: input.use,
+        payment_form: input.paymentForm,
+        payment_method: input.paymentMethod,
+        related_documents: input.relatedDocuments,
+        items: [
+          {
+            quantity: 1,
+            product: {
+              description: input.item.description,
+              product_key: input.item.productKey,
+              unit_key: input.item.unitKey,
+              price: input.item.price,
+              tax_included: true,
+              taxes: [{ type: 'IVA', rate: input.item.taxRate }],
+            },
+          },
+        ],
+        idempotency_key: input.idempotencyKey,
+        external_id: input.externalId,
+      },
+    });
+    const invoice = toInvoice(raw);
+    if (!invoice)
+      throw new FacturapiError('Facturapi respondió sin el folio fiscal', {
+        type: 'INVALID_RESPONSE',
+      });
+    return invoice;
+  }
+
+  async createInvoice(input: CreateInvoiceInput): Promise<FacturapiInvoice> {
+    const { customer } = input;
+    const raw = await this.request<RawInvoice>('POST', '/invoices', {
+      json: {
+        customer:
+          'id' in customer
+            ? customer.id
+            : {
+                legal_name: customer.legalName,
+                tax_id: customer.taxId,
+                tax_system: customer.taxSystem,
+                email: customer.email,
+                address: { zip: customer.zip },
+              },
         use: input.use,
         payment_form: input.paymentForm,
         payment_method: input.paymentMethod,
@@ -255,9 +332,9 @@ export class FacturapiClient implements FacturapiApi, FacturapiInvoicesApi {
     return null;
   }
 
-  async sendInvoiceEmail(invoiceId: string, email: string): Promise<void> {
+  async sendInvoiceEmail(invoiceId: string, email?: string): Promise<void> {
     await this.request<unknown>('POST', `/invoices/${invoiceId}/email`, {
-      json: { email },
+      json: email ? { email } : {},
     });
   }
 

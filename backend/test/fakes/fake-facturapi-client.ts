@@ -1,8 +1,10 @@
 import { FacturapiError } from '../../src/modules/invoicing/errors/facturapi.error';
 import type {
   CertificateInput,
+  CreateCreditNoteInput,
   CreateGlobalInvoiceInput,
   CreateInvoiceInput,
+  CustomerInput,
   FacturapiInvoice,
   FacturapiInvoicesApi,
   InvoiceFile,
@@ -19,6 +21,8 @@ export type FakeMethod =
   | 'uploadCertificate'
   | 'getOrganization'
   | 'createInvoice'
+  | 'createCustomer'
+  | 'createCreditNote'
   | 'createGlobalInvoice'
   | 'findInvoiceByExternalId'
   | 'sendInvoiceEmail'
@@ -54,10 +58,24 @@ export interface FakeGlobalInvoice extends FacturapiInvoice {
   input: CreateGlobalInvoiceInput;
 }
 
+/** Una nota de crédito (egreso) que el fake "timbró". */
+export interface FakeCreditNote extends FacturapiInvoice {
+  orgKey: string;
+  input: CreateCreditNoteInput;
+}
+
+/** Un cliente que el fake "creó" (con la llave de la organización). */
+export interface FakeCustomer {
+  id: string;
+  orgKey: string;
+  input: CustomerInput;
+}
+
 export interface FakeEmail {
   orgKey: string;
   invoiceId: string;
-  email: string;
+  /** undefined = al correo del cliente registrado en Facturapi. */
+  email: string | undefined;
 }
 
 export interface FakeCertificateUpload {
@@ -90,8 +108,20 @@ export class FakeFacturapiClientFactory {
   }[] = [];
   /** Globales timbradas, por id. */
   readonly globalInvoices = new Map<string, FakeGlobalInvoice>();
+  /** Notas de crédito timbradas, por id. */
+  readonly creditNotes = new Map<string, FakeCreditNote>();
+  /** Cada intento de crear una nota (aunque falle). */
+  readonly creditNoteAttempts: {
+    orgKey: string;
+    input: CreateCreditNoteInput;
+  }[] = [];
+  /** Clientes creados, por id. */
+  readonly customers = new Map<string, FakeCustomer>();
   readonly emails: FakeEmail[] = [];
   private nextId = 1;
+  private nextCustomer = 1;
+  private loseNextCreditNoteResponse = false;
+  private creditNoteGate: Promise<void> | null = null;
   private nextInvoice = 1;
   private liveKeys = 0;
   private loseNextInvoiceResponse = false;
@@ -106,6 +136,21 @@ export class FakeFacturapiClientFactory {
   /** La siguiente factura se timbra pero la respuesta se pierde (timeout): el resultado queda desconocido. */
   timeoutAfterStampingNext(): void {
     this.loseNextInvoiceResponse = true;
+  }
+
+  /** La siguiente nota se timbra pero la respuesta se pierde (timeout). */
+  timeoutAfterStampingNextCreditNote(): void {
+    this.loseNextCreditNoteResponse = true;
+  }
+
+  /** Las creaciones de nota de crédito esperan hasta llamar a la función devuelta. */
+  holdCreditNotes(): () => void {
+    let release!: () => void;
+    this.creditNoteGate = new Promise<void>((resolve) => (release = resolve));
+    return () => {
+      release();
+      this.creditNoteGate = null;
+    };
   }
 
   /** Las creaciones de factura esperan hasta llamar a la función devuelta. */
@@ -150,6 +195,12 @@ export class FakeFacturapiClientFactory {
     this.invoiceAttempts.length = 0;
     this.globalAttempts.length = 0;
     this.globalInvoices.clear();
+    this.creditNotes.clear();
+    this.creditNoteAttempts.length = 0;
+    this.customers.clear();
+    this.nextCustomer = 1;
+    this.loseNextCreditNoteResponse = false;
+    this.creditNoteGate = null;
     this.emails.length = 0;
     this.nextInvoice = 1;
     this.loseNextInvoiceResponse = false;
@@ -205,6 +256,39 @@ export class FakeFacturapiClientFactory {
         }
         return toInvoice(invoice);
       },
+      createCustomer: (input) => {
+        enter('createCustomer');
+        const id = `cus_fake_${this.nextCustomer++}`;
+        this.customers.set(id, { id, orgKey, input });
+        return Promise.resolve({ id });
+      },
+      createCreditNote: async (input) => {
+        this.creditNoteAttempts.push({ orgKey, input });
+        if (this.creditNoteGate) await this.creditNoteGate;
+        enter('createCreditNote');
+        if (this.keyInUse(input.idempotencyKey))
+          throw new FacturapiError(
+            'La clave de idempotencia (idempotency_key) ya está siendo usada.',
+            { type: 'HTTP_ERROR', status: 409, code: 'idempotency_key_in_use' },
+          );
+        const n = this.nextInvoice++;
+        const note: FakeCreditNote = {
+          id: `inv_fake_n_${n}`,
+          uuid: `00000000-0000-4000-a000-${String(n).padStart(12, '0')}`,
+          total: input.item.price,
+          date: new Date().toISOString(),
+          orgKey,
+          input,
+        };
+        this.creditNotes.set(note.id, note);
+        if (this.loseNextCreditNoteResponse) {
+          this.loseNextCreditNoteResponse = false;
+          throw new FacturapiError('Facturapi tardó demasiado en responder', {
+            type: 'TIMEOUT',
+          });
+        }
+        return toInvoice(note);
+      },
       createGlobalInvoice: async (input) => {
         this.globalAttempts.push({ orgKey, input });
         if (this.invoiceGate) await this.invoiceGate;
@@ -243,6 +327,9 @@ export class FakeFacturapiClientFactory {
           ) ??
           [...this.globalInvoices.values()].find(
             (i) => i.input.externalId === externalId,
+          ) ??
+          [...this.creditNotes.values()].find(
+            (i) => i.input.externalId === externalId,
           );
         return Promise.resolve(found ? toInvoice(found) : null);
       },
@@ -254,7 +341,9 @@ export class FakeFacturapiClientFactory {
       downloadInvoice: (invoiceId, format): Promise<InvoiceFile> => {
         enter('downloadInvoice');
         const invoice =
-          this.invoices.get(invoiceId) ?? this.globalInvoices.get(invoiceId);
+          this.invoices.get(invoiceId) ??
+          this.globalInvoices.get(invoiceId) ??
+          this.creditNotes.get(invoiceId);
         if (!invoice)
           throw new FacturapiError('Factura no encontrada', {
             type: 'HTTP_ERROR',
@@ -348,7 +437,8 @@ export class FakeFacturapiClientFactory {
       [...this.invoices.values()].some((i) => i.input.idempotencyKey === key) ||
       [...this.globalInvoices.values()].some(
         (i) => i.input.idempotencyKey === key,
-      )
+      ) ||
+      [...this.creditNotes.values()].some((i) => i.input.idempotencyKey === key)
     );
   }
 

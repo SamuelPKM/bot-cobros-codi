@@ -123,17 +123,18 @@ export class GlobalInvoicingService {
     to: string,
   ): Promise<string[]> {
     const rows = await this.dataSource.query<{ day: string }[]>(
-      `SELECT DISTINCT to_char((c.paid_at AT TIME ZONE $2)::date, 'YYYY-MM-DD') AS day
+      `SELECT DISTINCT to_char(coalesce(c.global_due_date, (c.paid_at AT TIME ZONE $2)::date), 'YYYY-MM-DD') AS day
          FROM charges c
         WHERE c.business_id = $1 AND c.status = 'paid'
           AND (c.invoice_status IS NULL OR c.invoice_status = $3)
           AND c.paid_at >= $4
-          AND (c.paid_at AT TIME ZONE $2)::date BETWEEN $5::date AND $6::date
+          AND coalesce(c.global_due_date, (c.paid_at AT TIME ZONE $2)::date)
+              BETWEEN $5::date AND $6::date
           AND NOT EXISTS (
             SELECT 1 FROM invoices i
              WHERE i.business_id = c.business_id AND i.kind = 'global'
                AND i.status = 'failed'
-               AND i.period_date = (c.paid_at AT TIME ZONE $2)::date)
+               AND i.period_date = coalesce(c.global_due_date, (c.paid_at AT TIME ZONE $2)::date))
         ORDER BY 1`,
       [
         business.businessId,
@@ -194,8 +195,7 @@ export class GlobalInvoicingService {
                      WHERE business_id = $1 AND status = 'paid'
                        AND (invoice_status IS NULL OR invoice_status = $6)
                        AND paid_at >= $3
-                       AND paid_at >= (($2::date)::timestamp AT TIME ZONE $4)
-                       AND paid_at < ((($2::date + 1))::timestamp AT TIME ZONE $4)
+                       AND coalesce(global_due_date, (paid_at AT TIME ZONE $4)::date) = $2::date
                      ORDER BY paid_at, id
                      LIMIT $5
                        FOR UPDATE)
@@ -320,7 +320,7 @@ export class GlobalInvoicingService {
     try {
       api = this.apiFor(business);
       const stamped = await api.createGlobalInvoice(input);
-      await this.save(invoiceId, stamped);
+      await this.save(invoiceId, stamped, business.product.taxRate);
     } catch (error) {
       await this.handleFailure(error, {
         invoiceId,
@@ -328,6 +328,7 @@ export class GlobalInvoicingService {
         attempts: claimed.attempts,
         now,
         externalId: input.externalId,
+        taxRate: business.product.taxRate,
         api,
       });
     }
@@ -343,6 +344,7 @@ export class GlobalInvoicingService {
       attempts: number;
       now: Date;
       externalId: string;
+      taxRate: number;
       api: FacturapiInvoicesApi | undefined;
     },
   ): Promise<void> {
@@ -376,6 +378,7 @@ export class GlobalInvoicingService {
     attempts: number;
     now: Date;
     externalId: string;
+    taxRate: number;
     api: FacturapiInvoicesApi | undefined;
   }): Promise<void> {
     const { invoiceId, businessId, attempts, now, externalId, api } = ctx;
@@ -385,7 +388,7 @@ export class GlobalInvoicingService {
         this.logger.warn(
           `global ${invoiceId}: factura conciliada con Facturapi`,
         );
-        return await this.save(invoiceId, found);
+        return await this.save(invoiceId, found, ctx.taxRate);
       }
     } catch (error) {
       this.logger.warn(
@@ -402,12 +405,13 @@ export class GlobalInvoicingService {
   private async save(
     invoiceId: number,
     stamped: FacturapiInvoice,
+    taxRate: number,
   ): Promise<void> {
     await this.dataSource.transaction(async (m) => {
       await m.query(
         `UPDATE invoices
             SET status = 'valid', facturapi_id = $2, uuid = $3, total_cents = $4,
-                created_at = $5, error = NULL, retry_at = NULL
+                created_at = $5, error = NULL, retry_at = NULL, tax_rate = $6
           WHERE id = $1`,
         [
           invoiceId,
@@ -415,6 +419,7 @@ export class GlobalInvoicingService {
           stamped.uuid,
           pesosToCents(stamped.total),
           stamped.date ? new Date(stamped.date) : new Date(),
+          taxRate,
         ],
       );
       await m.query(

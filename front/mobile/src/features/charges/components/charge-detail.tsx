@@ -58,6 +58,7 @@ export function ChargeDetail({ charge, onFallback, onSendInvoiceCode }: ChargeDe
           status={charge.invoicing.status}
           payerPhone={charge.payerPhone}
           deliveries={charge.invoicing.deliveries}
+          creditNote={charge.invoicing.creditNote}
           onSend={onSendInvoiceCode}
         />
       ) : null}

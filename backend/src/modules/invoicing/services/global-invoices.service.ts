@@ -16,7 +16,10 @@ import {
 } from '../constants/invoicing.constants';
 import { FacturapiError } from '../errors/facturapi.error';
 import type { InvoiceFile } from '../interfaces/facturapi-api.interface';
-import type { PublicGlobalInvoice } from '../interfaces/invoicing.interfaces';
+import type {
+  PublicCreditNote,
+  PublicGlobalInvoice,
+} from '../interfaces/invoicing.interfaces';
 import {
   isRealDate,
   listRange,
@@ -120,16 +123,68 @@ export class GlobalInvoicesService {
         ORDER BY i.period_date, i.part, i.id`,
       [businessId, from, to],
     );
-    return rows.map((r) => ({
-      id: r.id,
-      date: r.date,
-      part: r.part,
-      status: r.status,
-      uuid: r.uuid,
-      total: centsToPesos(r.total_cents),
-      salesCount: r.sales,
-      error: r.error,
-      issuedAt: r.issued_at ? r.issued_at.toISOString() : null,
-    }));
+    const notes = await this.creditNotesOf(rows.map((r) => r.id));
+    return rows.map((r) => {
+      const own = notes.get(r.id) ?? [];
+      return {
+        id: r.id,
+        date: r.date,
+        part: r.part,
+        status: r.status,
+        uuid: r.uuid,
+        total: centsToPesos(r.total_cents),
+        salesCount: r.sales,
+        error: r.error,
+        issuedAt: r.issued_at ? r.issued_at.toISOString() : null,
+        creditNotes: own.map((n) => n.note),
+        netTotal: centsToPesos(
+          r.total_cents - own.reduce((sum, n) => sum + n.cents, 0),
+        ),
+      };
+    });
+  }
+
+  /** Las notas de crédito válidas de cada global (por id de la global). */
+  private async creditNotesOf(
+    globalIds: number[],
+  ): Promise<Map<number, { note: PublicCreditNote; cents: number }[]>> {
+    const byGlobal = new Map<
+      number,
+      { note: PublicCreditNote; cents: number }[]
+    >();
+    if (globalIds.length === 0) return byGlobal;
+    const rows = await this.dataSource.query<
+      {
+        id: number;
+        global_id: number;
+        uuid: string;
+        total_cents: number;
+        code: string | null;
+        issued_at: Date;
+      }[]
+    >(
+      `SELECT n.id, n.related_invoice_id AS global_id, n.uuid, n.total_cents,
+              c.invoice_code AS code, n.created_at AS issued_at
+         FROM invoices n LEFT JOIN charges c ON c.id = n.charge_id
+        WHERE n.kind = 'credit_note' AND n.status = 'valid'
+          AND n.related_invoice_id = ANY($1::int[])
+        ORDER BY n.id`,
+      [globalIds],
+    );
+    for (const r of rows) {
+      const list = byGlobal.get(r.global_id) ?? [];
+      list.push({
+        cents: r.total_cents,
+        note: {
+          id: r.id,
+          uuid: r.uuid,
+          total: centsToPesos(r.total_cents),
+          code: r.code,
+          issuedAt: r.issued_at.toISOString(),
+        },
+      });
+      byGlobal.set(r.global_id, list);
+    }
+    return byGlobal;
   }
 }

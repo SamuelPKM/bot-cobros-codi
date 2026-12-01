@@ -14,6 +14,7 @@ import {
 } from './constants/invoicing.constants';
 import { InvoiceCodeDeliveryController } from './controllers/invoice-code-delivery.controller';
 import { GlobalInvoicesController } from './controllers/global-invoices.controller';
+import { InvoiceFilesController } from './controllers/invoice-files.controller';
 import { InvoicingController } from './controllers/invoicing.controller';
 import { PublicInvoicingController } from './controllers/public-invoicing.controller';
 import type { FacturapiSettings } from './interfaces/facturapi-api.interface';
@@ -27,6 +28,8 @@ import { GlobalInvoicesService } from './services/global-invoices.service';
 import { GlobalInvoicingRunner } from './services/global-invoicing.runner';
 import { GlobalInvoicingScheduler } from './services/global-invoicing.scheduler';
 import { GlobalInvoicingService } from './services/global-invoicing.service';
+import { GlobalSaleInvoicingService } from './services/global-sale-invoicing.service';
+import { InvoiceFilesService } from './services/invoice-files.service';
 import { InvoiceCodeDeliveryService } from './services/invoice-code-delivery.service';
 import { InvoiceCodeService } from './services/invoice-code.service';
 import { InvoicingOrganizationService } from './services/invoicing-organization.service';
@@ -47,6 +50,7 @@ import { PublicInvoicingService } from './services/public-invoicing.service';
     PublicInvoicingController,
     InvoiceCodeDeliveryController,
     GlobalInvoicesController,
+    InvoiceFilesController,
   ],
   providers: [
     InvoiceCodeDeliveryService,
@@ -80,6 +84,8 @@ import { PublicInvoicingService } from './services/public-invoicing.service';
     GlobalInvoicingRunner,
     GlobalInvoicingScheduler,
     GlobalInvoicesService,
+    GlobalSaleInvoicingService,
+    InvoiceFilesService,
     PublicInvoicingThrottlerGuard,
     // Intentos fallidos por código (frena barridos aunque cambie la IP).
     {

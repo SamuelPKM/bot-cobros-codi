@@ -23,6 +23,8 @@ interface ChargeInvoiceCodeProps {
   /** Celular del cliente en cobros push, para prellenar WhatsApp. */
   payerPhone?: string | null;
   deliveries?: InvoiceDeliveryRecord[];
+  /** Nota de crédito que Cóbrale emitió a la factura global, si aplica. */
+  creditNote?: { uuid: string } | null;
   /** La pantalla hace el envío (y recarga el cobro); sin esto no hay botones de envío. */
   onSend?: (channel: InvoiceChannel, to: string) => Promise<InvoiceDelivery>;
 }
@@ -35,8 +37,9 @@ export function ChargeInvoiceCode({
   businessName,
   payerPhone,
   deliveries = [],
+  creditNote = null,
   onSend,
-}: ChargeInvoiceCodeProps) {
+}:ChargeInvoiceCodeProps) {
   const spelled = code.split('').join(' ');
   const message = `Para pedir tu factura${businessName ? ` de ${businessName}` : ''} usa este código: ${code}`;
   const [channel, setChannel] = useState<InvoiceChannel | null>(null);
@@ -85,14 +88,15 @@ export function ChargeInvoiceCode({
     }
   }
 
-  if (status === 'invoiced' || status === 'in_global') {
+  if (status === 'invoiced') {
     return (
       <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-        <Text style={[styles.line, { color: palette.text }]}>
-          {status === 'invoiced'
-            ? '✓ Tu cliente ya tiene su factura.'
-            : 'Esta venta ya va en la factura global del día (público en general). Si tu cliente necesita su propia factura, por ahora hay que hacerla aparte.'}
-        </Text>
+        <Text style={[styles.line, { color: palette.text }]}>✓ Tu cliente ya tiene su factura.</Text>
+        {creditNote ? (
+          <Text style={[styles.small, { color: palette.muted }]}>
+            (se descontó de la factura global con una nota de crédito)
+          </Text>
+        ) : null}
         {history ? <Text style={[styles.small, { color: palette.muted }]}>{history}</Text> : null}
       </View>
     );
@@ -100,6 +104,12 @@ export function ChargeInvoiceCode({
 
   return (
     <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+      {status === 'in_global' ? (
+        <Text style={[styles.small, { color: palette.muted }]}>
+          Esta venta va en la factura global del día. Si tu cliente pide su factura en los próximos 3 meses, Cóbrale ajusta la global
+          sola.
+        </Text>
+      ) : null}
       <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
         ¿Tu cliente quiere factura?
       </Text>

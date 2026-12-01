@@ -68,6 +68,9 @@ export function toPublicCharge(charge: Charge): PublicCharge {
           code: charge.invoiceCode,
           status: publicInvoiceStatus(charge.invoiceStatus),
           deliveries: toPublicDeliveries(charge.invoiceDeliveries),
+          creditNote: charge.creditNoteUuid
+            ? { uuid: charge.creditNoteUuid }
+            : null,
         }
       : null,
   };

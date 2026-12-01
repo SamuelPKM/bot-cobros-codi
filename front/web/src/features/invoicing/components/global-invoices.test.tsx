@@ -20,6 +20,8 @@ const global = (over: Partial<GlobalInvoice>): GlobalInvoice => ({
   salesCount: 8,
   error: null,
   issuedAt: '2026-12-05T09:00:00Z',
+  creditNotes: [],
+  netTotal: 1250.5,
   ...over,
 });
 
@@ -71,6 +73,40 @@ describe('GlobalInvoicesTable', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     const form = generateGlobal.mock.calls[0][1] as FormData;
     expect(form.get('date')).toBe('2026-12-03');
+  });
+
+  it('sin notas de crédito: no muestra el bloque', () => {
+    render(<GlobalInvoicesTable globals={[global({})]} />);
+    expect(screen.queryByText(/Notas de crédito/)).toBeNull();
+    expect(screen.queryByText(/Total neto/)).toBeNull();
+  });
+
+  it('con notas de crédito: conteo, total neto y enlaces por nota', () => {
+    render(
+      <GlobalInvoicesTable
+        globals={[
+          global({
+            total: 1000,
+            netTotal: 700,
+            creditNotes: [
+              { id: 21, uuid: 'N-1', total: 100, code: 'FAC-AAA1', issuedAt: '2026-12-06T10:00:00Z' },
+              { id: 22, uuid: 'N-2', total: 200, code: 'FAC-BBB2', issuedAt: '2026-12-07T10:00:00Z' },
+            ],
+          }),
+        ]}
+      />,
+    );
+    const row = screen.getAllByRole('row')[1];
+    expect(within(row).getByText('Notas de crédito: 2 (−$300.00)')).toBeInTheDocument();
+    expect(within(row).getByText('Total neto $700.00')).toBeInTheDocument();
+    expect(within(row).getByText('Ver notas de crédito')).toBeInTheDocument();
+    expect(within(row).getByText('FAC-AAA1')).toBeInTheDocument();
+    expect(within(row).getByText('FAC-BBB2')).toBeInTheDocument();
+    const pdfs = within(row).getAllByRole('link', { name: /PDF/ }).map((a) => a.getAttribute('href'));
+    expect(pdfs).toContain('/panel/facturas/documentos/21/pdf');
+    expect(pdfs).toContain('/panel/facturas/documentos/22/pdf');
+    const xmls = within(row).getAllByRole('link', { name: /XML/ }).map((a) => a.getAttribute('href'));
+    expect(xmls).toContain('/panel/facturas/documentos/21/xml');
   });
 
   it('varias partes del mismo día: una fila por parte', () => {

@@ -300,4 +300,140 @@ describe('FacturapiClient (facturas)', () => {
       external_id: 'cobrale-global-7-2026-11-29-1',
     });
   });
+
+  it('createCustomer: POST /customers con los datos fiscales (Facturapi los valida contra el SAT) y devuelve su id', async () => {
+    fetch.mockResolvedValue(
+      json(200, { id: 'cus_1', tax_id: 'PELA800101AB1' }),
+    );
+    await expect(
+      client().createCustomer({
+        legalName: 'Ana Pérez López',
+        taxId: 'PELA800101AB1',
+        taxSystem: '612',
+        zip: '44940',
+        email: 'ana@example.com',
+      }),
+    ).resolves.toEqual({ id: 'cus_1' });
+    const [url, init] = lastCall();
+    expect(url).toBe(`${BASE}/customers`);
+    expect(init.method).toBe('POST');
+    expect(headersOf(init).Authorization).toBe(`Bearer ${ORG_KEY}`);
+    expect(JSON.parse(init.body as string)).toEqual({
+      legal_name: 'Ana Pérez López',
+      tax_id: 'PELA800101AB1',
+      tax_system: '612',
+      email: 'ana@example.com',
+      address: { zip: '44940' },
+    });
+  });
+
+  it('createCustomer: sin id en la respuesta es INVALID_RESPONSE; un 4xx conserva el mensaje y no reintenta', async () => {
+    fetch.mockResolvedValueOnce(json(200, {}));
+    await expect(
+      client().createCustomer({
+        legalName: 'A',
+        taxId: 'PELA800101AB1',
+        taxSystem: '612',
+        zip: '44940',
+        email: 'a@example.com',
+      }),
+    ).rejects.toMatchObject({ type: 'INVALID_RESPONSE' });
+    fetch.mockResolvedValueOnce(
+      json(400, { message: 'El nombre no coincide con el SAT' }),
+    );
+    await expect(
+      client().createCustomer({
+        legalName: 'A',
+        taxId: 'PELA800101AB1',
+        taxSystem: '612',
+        zip: '44940',
+        email: 'a@example.com',
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      message: 'El nombre no coincide con el SAT',
+    });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('createInvoice con un cliente ya creado: manda solo su id', async () => {
+    fetch.mockResolvedValue(
+      json(200, { id: 'inv_9', uuid: 'uuid-9', total: 150 }),
+    );
+    await client().createInvoice({ ...input, customer: { id: 'cus_1' } });
+    const body = JSON.parse(lastCall()[1].body as string) as {
+      customer: unknown;
+      use: string;
+    };
+    expect(body.customer).toBe('cus_1');
+    expect(body.use).toBe('G03');
+  });
+
+  it('createCreditNote: POST /invoices tipo E, a público en general, con related_documents (arreglo de {relationship, documents[]}), S01, 03 y PUE', async () => {
+    fetch.mockResolvedValue(
+      json(200, { id: 'inv_n1', uuid: 'uuid-n1', total: 116 }),
+    );
+    await expect(
+      client().createCreditNote({
+        customer: {
+          legalName: 'PUBLICO EN GENERAL',
+          taxId: 'XAXX010101000',
+          taxSystem: '616',
+          zip: '44100',
+        },
+        use: 'S01',
+        paymentForm: '03',
+        paymentMethod: 'PUE',
+        relatedDocuments: [{ relationship: '01', documents: ['uuid-global'] }],
+        item: {
+          description: 'Venta facturada al cliente (código ABCD2345)',
+          productKey: '84111506',
+          unitKey: 'ACT',
+          price: 116,
+          taxRate: 0.16,
+        },
+        idempotencyKey: 'cobrale-credit-7',
+        externalId: 'cobrale-credit-7',
+      }),
+    ).resolves.toEqual({ id: 'inv_n1', uuid: 'uuid-n1', total: 116 });
+    const [url, init] = lastCall();
+    expect(url).toBe(`${BASE}/invoices`);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({
+      type: 'E',
+      customer: {
+        legal_name: 'PUBLICO EN GENERAL',
+        tax_id: 'XAXX010101000',
+        tax_system: '616',
+        address: { zip: '44100' },
+      },
+      use: 'S01',
+      payment_form: '03',
+      payment_method: 'PUE',
+      related_documents: [{ relationship: '01', documents: ['uuid-global'] }],
+      items: [
+        {
+          quantity: 1,
+          product: {
+            description: 'Venta facturada al cliente (código ABCD2345)',
+            product_key: '84111506',
+            unit_key: 'ACT',
+            price: 116,
+            tax_included: true,
+            taxes: [{ type: 'IVA', rate: 0.16 }],
+          },
+        },
+      ],
+      idempotency_key: 'cobrale-credit-7',
+      external_id: 'cobrale-credit-7',
+    });
+  });
+
+  it('sendInvoiceEmail sin correo: Facturapi lo manda al correo del cliente', async () => {
+    fetch.mockResolvedValue(json(200, {}));
+    await client().sendInvoiceEmail('inv_1');
+    const [url, init] = lastCall();
+    expect(url).toBe(`${BASE}/invoices/inv_1/email`);
+    expect(JSON.parse(init.body as string)).toEqual({});
+  });
 });

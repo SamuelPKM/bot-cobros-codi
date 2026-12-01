@@ -58,6 +58,24 @@ export class Invoice {
   @Column({ type: 'smallint', default: 1 })
   part!: number;
 
+  /** Tasa de IVA con la que se timbró (0.16 o 0); la nota de crédito usa la de su global. */
+  @Column({
+    name: 'tax_rate',
+    type: 'numeric',
+    precision: 3,
+    scale: 2,
+    nullable: true,
+    transformer: {
+      to: (v: number | null) => v,
+      from: (v: string | null) => (v === null ? null : Number(v)),
+    },
+  })
+  taxRate!: number | null;
+
+  /** La global que disminuye una nota de crédito. */
+  @Column({ name: 'related_invoice_id', type: 'integer', nullable: true })
+  relatedInvoiceId!: number | null;
+
   /** Cuándo reintentar el timbrado de una global pendiente. */
   @Column({ name: 'retry_at', type: 'timestamptz', nullable: true })
   retryAt!: Date | null;

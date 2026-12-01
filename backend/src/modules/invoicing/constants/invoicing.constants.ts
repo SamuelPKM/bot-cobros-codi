@@ -91,9 +91,6 @@ export const DELIVERY_BAD_EMAIL = 'Escribe un correo válido.';
 export const INVOICE_STATUS_IN_GLOBAL_PENDING = 'in_global_pending';
 export const INVOICE_STATUS_IN_GLOBAL = 'in_global';
 
-export const ALREADY_IN_GLOBAL =
-  'Esta compra ya se incluyó en la factura global del día. Pide tu factura directamente al negocio.';
-
 /** Factura global diaria al público en general. */
 export const GLOBAL_TIME_ZONE = 'America/Mexico_City';
 export const GLOBAL_CUSTOMER = {
@@ -122,3 +119,32 @@ export const GLOBAL_NOT_READY = 'Primero termina de configurar tu facturación.'
 export const GLOBAL_NOT_FOUND = 'No encontramos esa factura global.';
 export const GLOBAL_TEMPORARY_ERROR =
   'No pudimos comunicarnos con el servicio de facturación. Se reintentará en un momento.';
+
+/**
+ * Nota de crédito (CFDI de egreso) con la que se disminuye la factura global
+ * cuando el cliente pide su factura de una venta que ya iba en ella.
+ */
+export const INVOICE_STATUS_CREDITING = 'crediting';
+export const INVOICE_STATUS_CREDITED = 'credited';
+export const CREDIT_NOTE_PRODUCT_KEY = '84111506';
+export const CREDIT_NOTE_UNIT_KEY = 'ACT';
+/** c_TipoRelacion 01: nota de crédito de los documentos relacionados. */
+export const CREDIT_NOTE_RELATIONSHIP = '01';
+
+/**
+ * Plazo para pedir la factura de una venta que ya está en la global: hasta el
+ * mismo día, N meses después de la venta (fechas de la Ciudad de México). Lo
+ * pidió el usuario: 3 meses. Cámbialo aquí.
+ */
+export const GLOBAL_INVOICE_WINDOW_MONTHS = 3;
+
+/** Días tras la nota de crédito sin factura del cliente para devolver la venta a la siguiente global. */
+export const CREDIT_ABANDON_DAYS = 3;
+/** Espera para reintentar la factura del cliente tras un fallo temporal, en minutos. */
+export const CREDITED_RETRY_MINUTES = 1;
+
+export const INVOICE_WINDOW_EXPIRED =
+  'Ya pasó el plazo para facturar esta compra. Pide tu factura directamente al negocio.';
+export const GLOBAL_CLOSING =
+  'Estamos cerrando la factura del día. Intenta de nuevo en unos minutos.';
+export const INVOICE_FILE_NOT_FOUND = 'No encontramos esa factura.';

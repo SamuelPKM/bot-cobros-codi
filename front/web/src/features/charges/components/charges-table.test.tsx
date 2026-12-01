@@ -63,7 +63,12 @@ describe('ChargesTable', () => {
   });
 
   it('columna Factura: Cliente, Global, En proceso o guion', () => {
-    const inv = (status: string) => ({ code: 'FAC-1', status, deliveries: [] });
+    const inv = (status: string, creditNote: { uuid: string } | null = null) => ({
+      code: 'FAC-1',
+      status,
+      deliveries: [],
+      creditNote,
+    });
     render(
       <ChargesTable
         charges={[
@@ -72,6 +77,7 @@ describe('ChargesTable', () => {
           charge({ id: 3, status: 'paid', invoicing: inv('invoicing') }),
           charge({ id: 4, status: 'paid', invoicing: inv('available') }),
           charge({ id: 5 }),
+          charge({ id: 6, status: 'paid', invoicing: inv('invoiced', { uuid: 'N-1' }) }),
         ]}
         showSeller={false}
       />,
@@ -84,6 +90,7 @@ describe('ChargesTable', () => {
     expect(cell(2)).toBe('En proceso');
     expect(cell(3)).toBe('—');
     expect(cell(4)).toBe('—');
+    expect(cell(5)).toBe('Cliente (ajuste a global)');
   });
 
   it('sin cobros invita a hacer el primero', () => {

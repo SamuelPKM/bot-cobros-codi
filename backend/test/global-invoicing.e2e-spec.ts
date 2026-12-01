@@ -33,8 +33,8 @@ const CUSTOMER = {
   email: 'ana.cliente@example.com',
   use: 'G03',
 };
-const IN_GLOBAL_MESSAGE =
-  'Esta compra ya se incluyó en la factura global del día. Pide tu factura directamente al negocio.';
+const CLOSING_MESSAGE =
+  'Estamos cerrando la factura del día. Intenta de nuevo en unos minutos.';
 
 const rejection = (message: string) =>
   new FacturapiError(message, { type: 'HTTP_ERROR', status: 400 });
@@ -348,34 +348,34 @@ describe('Factura global diaria (e2e)', () => {
       expect(facturapi.globalInvoices.size).toBe(1);
     });
 
-    it('una venta ya incluida en la global no se puede facturar al cliente (409) y se ve in_global', async () => {
-      const id = await seedSale({ code: 'ABCD2345' });
-      await runner.runDaily(new Date());
+    it('una venta incluida en la global se ve available en el portal (se puede pedir su factura) y in_global en el panel', async () => {
+      const id = await seedSale({ code: 'ABCD2345', paidAt: new Date() });
+      await runner.runDaily(new Date(Date.now() + 86_400_000));
       expect(await statusOf(id)).toBe('in_global');
 
       const view = await http.get('/public/invoicing/ABCD2345').expect(200);
       expect(
         (view.body as { purchase: { status: string } }).purchase.status,
-      ).toBe('in_global');
-      const res = await http
-        .post('/public/invoicing/ABCD2345')
-        .send(CUSTOMER)
-        .expect(409);
-      expect((res.body as { message: string }).message).toBe(IN_GLOBAL_MESSAGE);
-      expect(facturapi.invoiceAttempts).toHaveLength(0);
+      ).toBe('available');
     });
 
-    it('una venta reservada (in_global_pending) también responde 409 al cliente y se ve in_global', async () => {
-      await seedSale({ code: 'ABCD2345', invoiceStatus: 'in_global_pending' });
+    it('una venta reservada (in_global_pending): el portal la ve available pero pedir la factura responde 409 "estamos cerrando la factura del día"', async () => {
+      await seedSale({
+        code: 'ABCD2345',
+        invoiceStatus: 'in_global_pending',
+        paidAt: new Date(),
+      });
       const view = await http.get('/public/invoicing/ABCD2345').expect(200);
       expect(
         (view.body as { purchase: { status: string } }).purchase.status,
-      ).toBe('in_global');
+      ).toBe('available');
       const res = await http
         .post('/public/invoicing/ABCD2345')
         .send(CUSTOMER)
         .expect(409);
-      expect((res.body as { message: string }).message).toBe(IN_GLOBAL_MESSAGE);
+      expect((res.body as { message: string }).message).toBe(CLOSING_MESSAGE);
+      expect(facturapi.invoiceAttempts).toHaveLength(0);
+      expect(facturapi.callsTo('createCustomer')).toHaveLength(0);
     });
 
     it('si la factura del cliente reserva una venta justo antes, la global no la toma', async () => {
