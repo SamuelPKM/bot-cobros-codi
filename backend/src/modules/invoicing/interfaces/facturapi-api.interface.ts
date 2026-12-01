@@ -125,6 +125,10 @@ export interface InvoiceFile {
 export interface FacturapiInvoicesApi {
   /** POST /invoices. Nunca se reintenta: podría timbrar dos veces. */
   createInvoice(input: CreateInvoiceInput): Promise<FacturapiInvoice>;
+  /** POST /invoices (global al público en general). Nunca se reintenta con otra clave. */
+  createGlobalInvoice(
+    input: CreateGlobalInvoiceInput,
+  ): Promise<FacturapiInvoice>;
   /** GET /invoices?external_id=: la factura timbrada con ese identificador, o null. */
   findInvoiceByExternalId(externalId: string): Promise<FacturapiInvoice | null>;
   /** POST /invoices/{id}/email. */
@@ -134,4 +138,34 @@ export interface FacturapiInvoicesApi {
     invoiceId: string,
     format: 'pdf' | 'xml',
   ): Promise<InvoiceFile>;
+}
+
+/** Un concepto de la factura global: una venta. */
+export interface GlobalInvoiceItem {
+  description: string;
+  productKey: string;
+  /** Pesos con IVA incluido. */
+  price: number;
+  /** 0.16 o 0. */
+  taxRate: number;
+  /** NoIdentificacion: el código de facturación de la venta (o CB-<id>). */
+  sku: string;
+}
+
+/** Factura global al público en general. */
+export interface CreateGlobalInvoiceInput {
+  customer: {
+    legalName: string;
+    taxId: string;
+    taxSystem: string;
+    zip: string;
+  };
+  use: string;
+  paymentForm: string;
+  paymentMethod: 'PUE' | 'PPD';
+  /** Periodo que ampara: siempre diario. */
+  global: { periodicity: 'day'; months: string; year: number };
+  items: GlobalInvoiceItem[];
+  idempotencyKey: string;
+  externalId: string;
 }

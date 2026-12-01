@@ -19,4 +19,5 @@ export const CSV_HEADERS = [
   'estado',
   'pagado_por',
   'pagado_el',
+  'factura',
 ];

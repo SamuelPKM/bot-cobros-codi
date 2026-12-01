@@ -13,6 +13,7 @@ import {
   PUBLIC_WINDOW_MS,
 } from './constants/invoicing.constants';
 import { InvoiceCodeDeliveryController } from './controllers/invoice-code-delivery.controller';
+import { GlobalInvoicesController } from './controllers/global-invoices.controller';
 import { InvoicingController } from './controllers/invoicing.controller';
 import { PublicInvoicingController } from './controllers/public-invoicing.controller';
 import type { FacturapiSettings } from './interfaces/facturapi-api.interface';
@@ -22,6 +23,10 @@ import { PublicInvoicingThrottlerGuard } from './guards/public-invoicing-throttl
 import { AttemptLimiter } from './policies/attempt-limiter.policy';
 import { FacturapiClientFactory } from './services/facturapi-client.factory';
 import { FacturapiPlatform } from './services/facturapi-platform.service';
+import { GlobalInvoicesService } from './services/global-invoices.service';
+import { GlobalInvoicingRunner } from './services/global-invoicing.runner';
+import { GlobalInvoicingScheduler } from './services/global-invoicing.scheduler';
+import { GlobalInvoicingService } from './services/global-invoicing.service';
 import { InvoiceCodeDeliveryService } from './services/invoice-code-delivery.service';
 import { InvoiceCodeService } from './services/invoice-code.service';
 import { InvoicingOrganizationService } from './services/invoicing-organization.service';
@@ -41,6 +46,7 @@ import { PublicInvoicingService } from './services/public-invoicing.service';
     InvoicingController,
     PublicInvoicingController,
     InvoiceCodeDeliveryController,
+    GlobalInvoicesController,
   ],
   providers: [
     InvoiceCodeDeliveryService,
@@ -70,6 +76,10 @@ import { PublicInvoicingService } from './services/public-invoicing.service';
     InvoiceCodeService,
     FacturapiPlatform,
     PublicInvoicingService,
+    GlobalInvoicingService,
+    GlobalInvoicingRunner,
+    GlobalInvoicingScheduler,
+    GlobalInvoicesService,
     PublicInvoicingThrottlerGuard,
     // Intentos fallidos por código (frena barridos aunque cambie la IP).
     {

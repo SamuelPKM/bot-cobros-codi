@@ -2,6 +2,7 @@ import { FACTURAPI_TIMEOUT_MS } from '../constants/invoicing.constants';
 import { FacturapiError } from '../errors/facturapi.error';
 import type {
   CertificateInput,
+  CreateGlobalInvoiceInput,
   CreateInvoiceInput,
   FacturapiApi,
   FacturapiClientOptions,
@@ -65,6 +66,14 @@ interface RawOrganization {
  *   idempotency_key (máx. 100; si ya se usó responde 409
  *   code=idempotency_key_in_use y NO reproduce la respuesta original) y
  *   external_id (máx. 100, sin validar unicidad). En Live timbra al momento.
+ * - Factura global (mismo POST /invoices): customer {legal_name: 'PUBLICO EN
+ *   GENERAL', tax_id: 'XAXX010101000', tax_system: '616', address.zip} y el
+ *   objeto `global` {periodicity: day|week|fortnight|month|two_months,
+ *   months: '01'-'12' (mes) o '13'-'18' (bimestre), year: entero}, obligatorio
+ *   con ese receptor. Máximo 5000 items por factura (Cóbrale parte a 1000).
+ *   NoIdentificacion: el item acepta `product.sku` ("identificador de uso
+ *   interno"); el OpenAPI no dice que se imprima como NoIdentificacion en el
+ *   XML (no confirmado).
  * - GET  /invoices: NO filtra por idempotency_key; sí por external_id, uuid,
  *   folio_number, etc. Por eso la factura se manda con external_id igual a la
  *   idempotency_key y la conciliación busca por external_id.
@@ -187,6 +196,44 @@ export class FacturapiClient implements FacturapiApi, FacturapiInvoicesApi {
     const invoice = toInvoice(raw);
     if (!invoice)
       // Sin uuid el CFDI no está timbrado (p. ej. intermitencia del SAT): el resultado no es definitivo.
+      throw new FacturapiError('Facturapi respondió sin el folio fiscal', {
+        type: 'INVALID_RESPONSE',
+      });
+    return invoice;
+  }
+
+  async createGlobalInvoice(
+    input: CreateGlobalInvoiceInput,
+  ): Promise<FacturapiInvoice> {
+    const raw = await this.request<RawInvoice>('POST', '/invoices', {
+      json: {
+        customer: {
+          legal_name: input.customer.legalName,
+          tax_id: input.customer.taxId,
+          tax_system: input.customer.taxSystem,
+          address: { zip: input.customer.zip },
+        },
+        use: input.use,
+        payment_form: input.paymentForm,
+        payment_method: input.paymentMethod,
+        global: input.global,
+        items: input.items.map((item) => ({
+          quantity: 1,
+          product: {
+            description: item.description,
+            product_key: item.productKey,
+            price: item.price,
+            sku: item.sku,
+            tax_included: true,
+            taxes: [{ type: 'IVA', rate: item.taxRate }],
+          },
+        })),
+        idempotency_key: input.idempotencyKey,
+        external_id: input.externalId,
+      },
+    });
+    const invoice = toInvoice(raw);
+    if (!invoice)
       throw new FacturapiError('Facturapi respondió sin el folio fiscal', {
         type: 'INVALID_RESPONSE',
       });

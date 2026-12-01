@@ -9,12 +9,15 @@ import type {
   InvoiceChannel,
   InvoiceDelivery,
   InvoiceDeliveryRecord,
+  InvoicingStatus,
 } from '../interfaces/public-charge.interface';
 import { deliveryLine, parseInvoiceTarget } from '../policies/invoice-delivery.policy';
 import { formatPhone } from '../policies/new-charge-form.policy';
 
 interface ChargeInvoiceCodeProps {
   code: string;
+  /** Estado de la facturación; sin él se asume 'available'. */
+  status?: InvoicingStatus;
   /** Nombre del negocio, si la pantalla lo tiene. */
   businessName?: string | null;
   /** Celular del cliente en cobros push, para prellenar WhatsApp. */
@@ -28,6 +31,7 @@ const FIELD: Record<InvoiceChannel, string> = { whatsapp: 'Celular del cliente',
 
 export function ChargeInvoiceCode({
   code,
+  status = 'available',
   businessName,
   payerPhone,
   deliveries = [],
@@ -79,6 +83,19 @@ export function ChargeInvoiceCode({
       sending.current = false;
       setBusy(false);
     }
+  }
+
+  if (status === 'invoiced' || status === 'in_global') {
+    return (
+      <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+        <Text style={[styles.line, { color: palette.text }]}>
+          {status === 'invoiced'
+            ? '✓ Tu cliente ya tiene su factura.'
+            : 'Esta venta ya va en la factura global del día (público en general). Si tu cliente necesita su propia factura, por ahora hay que hacerla aparte.'}
+        </Text>
+        {history ? <Text style={[styles.small, { color: palette.muted }]}>{history}</Text> : null}
+      </View>
+    );
   }
 
   return (

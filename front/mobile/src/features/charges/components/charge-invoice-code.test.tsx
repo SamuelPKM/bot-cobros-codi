@@ -11,7 +11,7 @@ jest.mock('expo-haptics', () => ({
 }));
 
 const paid = (over = {}) =>
-  aCharge({ status: 'paid', invoicing: { code: 'AB12CD', status: 'open', deliveries: [] }, ...over });
+  aCharge({ status: 'paid', invoicing: { code: 'AB12CD', status: 'available', deliveries: [] }, ...over });
 
 describe('ChargeInvoiceCode', () => {
   it('muestra el código y su etiqueta deletreada', async () => {
@@ -36,6 +36,42 @@ describe('ChargeInvoiceCode', () => {
     await render(<ChargeInvoiceCode code="AB12CD" />);
     await userEvent.press(screen.getByText('Compartir código'));
     expect(share).toHaveBeenCalledWith({ message: 'Para pedir tu factura usa este código: AB12CD' });
+  });
+});
+
+describe('ChargeInvoiceCode: estados', () => {
+  const send = jest.fn();
+  it.each(['available', 'invoicing'] as const)('%s: muestra código y botones', async (status) => {
+    await render(<ChargeInvoiceCode code="AB12CD" status={status} onSend={send} />);
+    expect(screen.getByText('AB12CD')).toBeOnTheScreen();
+    expect(screen.getByText('Compartir código')).toBeOnTheScreen();
+    expect(screen.getByText('Mandar por WhatsApp')).toBeOnTheScreen();
+  });
+
+  it('invoiced: solo el texto, sin código ni botones', async () => {
+    await render(<ChargeInvoiceCode code="AB12CD" status="invoiced" onSend={send} />);
+    expect(screen.getByText('✓ Tu cliente ya tiene su factura.')).toBeOnTheScreen();
+    expect(screen.queryByText('AB12CD')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Compartir código')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Mandar por WhatsApp')).not.toBeOnTheScreen();
+  });
+
+  it('in_global: solo el texto, sin código ni botones', async () => {
+    await render(<ChargeInvoiceCode code="AB12CD" status="in_global" onSend={send} />);
+    expect(
+      screen.getByText(
+        'Esta venta ya va en la factura global del día (público en general). Si tu cliente necesita su propia factura, por ahora hay que hacerla aparte.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText('AB12CD')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Mandar por correo')).not.toBeOnTheScreen();
+  });
+
+  it('ChargeDetail pasa el estado', async () => {
+    const charge = aCharge({ status: 'paid', invoicing: { code: 'AB12CD', status: 'invoiced', deliveries: [] } });
+    await render(<ChargeDetail charge={charge} onFallback={jest.fn()} />);
+    expect(screen.getByText('✓ Tu cliente ya tiene su factura.')).toBeOnTheScreen();
+    expect(screen.queryByText('AB12CD')).not.toBeOnTheScreen();
   });
 });
 

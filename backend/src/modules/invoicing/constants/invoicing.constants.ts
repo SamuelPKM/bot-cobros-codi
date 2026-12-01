@@ -86,3 +86,39 @@ export const DELIVERY_TOO_MANY =
   'Ya mandaste este código varias veces. Espera un poco.';
 export const DELIVERY_BAD_PHONE = 'Escribe un celular de 10 dígitos.';
 export const DELIVERY_BAD_EMAIL = 'Escribe un correo válido.';
+
+/** Cobro reservado por una factura global que aún no se timbra / ya incluido en una. */
+export const INVOICE_STATUS_IN_GLOBAL_PENDING = 'in_global_pending';
+export const INVOICE_STATUS_IN_GLOBAL = 'in_global';
+
+export const ALREADY_IN_GLOBAL =
+  'Esta compra ya se incluyó en la factura global del día. Pide tu factura directamente al negocio.';
+
+/** Factura global diaria al público en general. */
+export const GLOBAL_TIME_ZONE = 'America/Mexico_City';
+export const GLOBAL_CUSTOMER = {
+  legalName: 'PUBLICO EN GENERAL',
+  taxId: 'XAXX010101000',
+  taxSystem: '616',
+} as const;
+export const GLOBAL_USE = 'S01';
+/** Conceptos máximos por factura global; si hay más, se parte en varias. */
+export const GLOBAL_MAX_ITEMS = 1000;
+/** Cuántos días atrás busca ventas sin global (por si el servidor estuvo caído). */
+export const GLOBAL_RECOVERY_DAYS = 7;
+/** Espera entre reintentos tras un fallo temporal, en minutos; después, cada hora. */
+export const GLOBAL_RETRY_MINUTES = [1, 5, 15, 60] as const;
+/** Reserva de una global mientras se timbra; pasado este tiempo se puede retomar. */
+export const GLOBAL_LEASE_MINUTES = 2;
+/** Llave del advisory lock del proceso de globales. */
+export const GLOBAL_LOCK_KEY = 727_002;
+export const GLOBAL_DEFAULT_LIST_DAYS = 30;
+export const GLOBAL_MAX_LIST_DAYS = 93;
+
+export const GLOBAL_DAY_NOT_FINISHED =
+  'Solo puedes generar la global de días que ya terminaron.';
+export const GLOBAL_NO_SALES = 'No hubo ventas sin factura ese día.';
+export const GLOBAL_NOT_READY = 'Primero termina de configurar tu facturación.';
+export const GLOBAL_NOT_FOUND = 'No encontramos esa factura global.';
+export const GLOBAL_TEMPORARY_ERROR =
+  'No pudimos comunicarnos con el servicio de facturación. Se reintentará en un momento.';

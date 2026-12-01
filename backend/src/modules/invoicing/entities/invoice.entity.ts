@@ -17,19 +17,20 @@ export class Invoice {
   @Column({ name: 'business_id', type: 'integer' })
   businessId!: number;
 
-  /** Cobro facturado; null en las futuras facturas globales. */
+  /** Cobro facturado; null en las facturas globales. */
   @Column({ name: 'charge_id', type: 'integer', nullable: true })
   chargeId!: number | null;
 
   @Column({ type: 'varchar', length: 12, default: 'customer' })
   kind!: InvoiceKind;
 
-  @Column({ name: 'facturapi_id', type: 'text' })
-  facturapiId!: string;
+  /** null mientras una global está reservada y aún no se timbra. */
+  @Column({ name: 'facturapi_id', type: 'text', nullable: true })
+  facturapiId!: string | null;
 
   /** Folio fiscal (UUID del SAT). */
-  @Column({ type: 'text' })
-  uuid!: string;
+  @Column({ type: 'text', nullable: true })
+  uuid!: string | null;
 
   @Column({ name: 'total_cents', type: 'integer' })
   totalCents!: number;
@@ -45,9 +46,28 @@ export class Invoice {
   @Column({ name: 'customer_legal_name', type: 'text', nullable: true })
   customerLegalName!: string | null;
 
-  /** valid | cancelled. */
+  /** pending | issuing | valid | failed | cancelled. */
   @Column({ type: 'varchar', length: 10, default: 'valid' })
   status!: string;
+
+  /** Día (CDMX) que ampara una factura global. */
+  @Column({ name: 'period_date', type: 'date', nullable: true })
+  periodDate!: string | null;
+
+  /** Parte del día (1, 2, … si hubo más de 1000 ventas). */
+  @Column({ type: 'smallint', default: 1 })
+  part!: number;
+
+  /** Cuándo reintentar el timbrado de una global pendiente. */
+  @Column({ name: 'retry_at', type: 'timestamptz', nullable: true })
+  retryAt!: Date | null;
+
+  @Column({ type: 'integer', default: 0 })
+  attempts!: number;
+
+  /** Último problema, en texto corto. */
+  @Column({ type: 'text', nullable: true })
+  error!: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

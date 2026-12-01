@@ -43,9 +43,14 @@ async function AdminLinks() {
   const user = await getCurrentUser();
   if (user.role !== 'admin') return null;
   return (
-    <Link href="/panel/equipo" className="font-medium text-emerald-800">
-      Equipo
-    </Link>
+    <>
+      <Link href="/panel/facturas" className="font-medium text-emerald-800">
+        Facturas
+      </Link>
+      <Link href="/panel/equipo" className="font-medium text-emerald-800">
+        Equipo
+      </Link>
+    </>
   );
 }
 

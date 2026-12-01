@@ -48,7 +48,18 @@ export async function ChargeDetail({ charge }: { charge: PublicCharge }) {
         )}
       </div>
 
-      {charge.status === 'paid' && charge.invoicing && (
+      {charge.status === 'paid' && charge.invoicing?.status === 'in_global' && (
+        <p className="text-sm text-zinc-700">
+          Esta venta ya va en la factura global del día (público en general). Si tu cliente necesita su propia
+          factura, por ahora hay que hacerla aparte.
+        </p>
+      )}
+
+      {charge.status === 'paid' && charge.invoicing?.status === 'invoiced' && (
+        <p className="text-sm text-zinc-700">Tu cliente ya tiene su factura.</p>
+      )}
+
+      {charge.status === 'paid' && charge.invoicing && !['in_global', 'invoiced'].includes(charge.invoicing.status) && (
         <section className="flex flex-col gap-2">
           <h2 className="font-semibold">¿Tu cliente quiere factura?</h2>
           <p className="text-sm text-zinc-700">Dale este código para que la pida:</p>

@@ -69,7 +69,7 @@ export interface PublicPurchase {
   concept: string;
   /** Pesos, sin propina. */
   subtotal: number;
-  status: 'available' | 'invoiced';
+  status: 'available' | 'invoiced' | 'in_global';
   invoice: PublicInvoice | null;
 }
 
@@ -80,4 +80,21 @@ export interface InvoicingCatalogs {
     persona: 'fisica' | 'moral' | 'ambas';
   }[];
   uses: { code: string; name: string; taxSystems: string[] }[];
+}
+
+/** Una factura global diaria como la ve el admin. */
+export interface PublicGlobalInvoice {
+  id: number;
+  /** Día que ampara (YYYY-MM-DD, Ciudad de México). */
+  date: string;
+  part: number;
+  /** pending | issuing | valid | failed. */
+  status: string;
+  uuid: string | null;
+  /** Pesos, sin propina. */
+  total: number;
+  salesCount: number;
+  error: string | null;
+  /** Cuándo se timbró (ISO); null si aún no. */
+  issuedAt: string | null;
 }

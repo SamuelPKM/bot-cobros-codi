@@ -14,6 +14,7 @@ import { centsToPesos, pesosToCents } from '../../../shared/money/money';
 import { SecretBox } from '../../../shared/security/secret-box';
 import { Charge } from '../../charges/entities/charge.entity';
 import {
+  ALREADY_IN_GLOBAL,
   ALREADY_INVOICED,
   BUSINESS_NOT_READY,
   DEFAULT_PRODUCT_DESCRIPTION,
@@ -23,6 +24,8 @@ import {
   INVOICE_IN_PROGRESS,
   INVOICE_PENDING_RECONCILIATION,
   INVOICE_STATUS_AVAILABLE,
+  INVOICE_STATUS_IN_GLOBAL,
+  INVOICE_STATUS_IN_GLOBAL_PENDING,
   INVOICE_STATUS_INVOICED,
   INVOICE_STATUS_INVOICING,
   INVOICE_TEMPORARY_ERROR,
@@ -47,6 +50,7 @@ import type {
 } from '../interfaces/invoicing.interfaces';
 import { AttemptLimiter } from '../policies/attempt-limiter.policy';
 import { validateCustomerFiscal } from '../policies/customer-fiscal.policy';
+import { publicInvoiceStatus } from '../policies/invoice-status.policy';
 import { normalizeInvoiceCode } from '../policies/invoice-code.policy';
 import {
   INVOICE_USE_CATALOG,
@@ -120,10 +124,7 @@ export class PublicInvoicingService {
         date: purchase.row.paid_at.toISOString(),
         concept: purchase.concept,
         subtotal: centsToPesos(purchase.subtotalCents),
-        status:
-          purchase.row.invoice_status === INVOICE_STATUS_INVOICED
-            ? 'invoiced'
-            : 'available',
+        status: this.publicStatus(purchase.row.invoice_status),
         invoice,
       },
     };
@@ -141,6 +142,7 @@ export class PublicInvoicingService {
     const purchase = await this.findOrFail(rawCode);
     const already = this.invoiceOf(purchase);
     if (already) throw this.alreadyInvoiced(already);
+    this.assertNotInGlobal(purchase);
 
     const checked = validateCustomerFiscal(body);
     if (!checked.ok) {
@@ -160,6 +162,7 @@ export class PublicInvoicingService {
       const current = await this.findOrFail(rawCode);
       const invoice = this.invoiceOf(current);
       if (invoice) throw this.alreadyInvoiced(invoice);
+      this.assertNotInGlobal(current);
       throw new ConflictException({
         statusCode: HttpStatus.CONFLICT,
         message: INVOICE_IN_PROGRESS,
@@ -325,12 +328,14 @@ export class PublicInvoicingService {
          LEFT JOIN business_invoicing bi ON bi.business_id = c.business_id
          LEFT JOIN invoices i ON i.charge_id = c.id AND i.kind = 'customer' AND i.status = 'valid'
         WHERE c.invoice_code = $1 AND c.status = 'paid'
-          AND c.invoice_status IN ($2, $3, $4)`,
+          AND c.invoice_status IN ($2, $3, $4, $5, $6)`,
       [
         code,
         INVOICE_STATUS_AVAILABLE,
         INVOICE_STATUS_INVOICING,
         INVOICE_STATUS_INVOICED,
+        INVOICE_STATUS_IN_GLOBAL_PENDING,
+        INVOICE_STATUS_IN_GLOBAL,
       ],
     );
     if (!row) throw new NotFoundException(PURCHASE_NOT_FOUND);
@@ -462,6 +467,25 @@ export class PublicInvoicingService {
         `cobro ${chargeId}: no se pudo enviar el correo de la factura (${error instanceof FacturapiError ? `${error.type} ${error.status ?? ''}` : (error as Error).name})`,
       );
     }
+  }
+
+  /** La compra quedó en la factura global del día (o reservada para ella): ya no se factura aparte. */
+  private assertNotInGlobal(purchase: Purchase): void {
+    if (
+      this.publicStatus(purchase.row.invoice_status) ===
+      INVOICE_STATUS_IN_GLOBAL
+    )
+      throw new ConflictException({
+        statusCode: HttpStatus.CONFLICT,
+        message: ALREADY_IN_GLOBAL,
+      });
+  }
+
+  private publicStatus(status: string): 'available' | 'invoiced' | 'in_global' {
+    if (status === INVOICE_STATUS_INVOICED) return 'invoiced';
+    return publicInvoiceStatus(status) === INVOICE_STATUS_IN_GLOBAL
+      ? 'in_global'
+      : 'available';
   }
 
   private alreadyInvoiced(invoice: PublicInvoice): HttpException {

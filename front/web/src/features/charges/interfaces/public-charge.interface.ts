@@ -32,6 +32,7 @@ export interface PublicCharge {
   /** Código para que el cliente pida su factura; null si el negocio no factura o aún no se paga. */
   invoicing: {
     code: string;
+    /** 'available' | 'invoicing' | 'invoiced' | 'in_global' (otros valores se tratan como disponible). */
     status: string;
     /** Últimos envíos del código al cliente, el más reciente primero. */
     deliveries: InvoiceDelivery[];

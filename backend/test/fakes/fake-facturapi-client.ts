@@ -1,6 +1,7 @@
 import { FacturapiError } from '../../src/modules/invoicing/errors/facturapi.error';
 import type {
   CertificateInput,
+  CreateGlobalInvoiceInput,
   CreateInvoiceInput,
   FacturapiInvoice,
   FacturapiInvoicesApi,
@@ -18,6 +19,7 @@ export type FakeMethod =
   | 'uploadCertificate'
   | 'getOrganization'
   | 'createInvoice'
+  | 'createGlobalInvoice'
   | 'findInvoiceByExternalId'
   | 'sendInvoiceEmail'
   | 'downloadInvoice';
@@ -44,6 +46,12 @@ export interface FakeInvoice extends FacturapiInvoice {
   /** Llave de la organización con la que se creó. */
   orgKey: string;
   input: CreateInvoiceInput;
+}
+
+/** Una factura global que el fake "timbró". */
+export interface FakeGlobalInvoice extends FacturapiInvoice {
+  orgKey: string;
+  input: CreateGlobalInvoiceInput;
 }
 
 export interface FakeEmail {
@@ -75,6 +83,13 @@ export class FakeFacturapiClientFactory {
   /** Cada intento de crear factura (aunque falle), con la llave usada. */
   readonly invoiceAttempts: { orgKey: string; input: CreateInvoiceInput }[] =
     [];
+  /** Cada intento de crear una global (aunque falle). */
+  readonly globalAttempts: {
+    orgKey: string;
+    input: CreateGlobalInvoiceInput;
+  }[] = [];
+  /** Globales timbradas, por id. */
+  readonly globalInvoices = new Map<string, FakeGlobalInvoice>();
   readonly emails: FakeEmail[] = [];
   private nextId = 1;
   private nextInvoice = 1;
@@ -133,6 +148,8 @@ export class FakeFacturapiClientFactory {
     this.certificateUploads.length = 0;
     this.invoices.clear();
     this.invoiceAttempts.length = 0;
+    this.globalAttempts.length = 0;
+    this.globalInvoices.clear();
     this.emails.length = 0;
     this.nextInvoice = 1;
     this.loseNextInvoiceResponse = false;
@@ -153,7 +170,7 @@ export class FakeFacturapiClientFactory {
         throw error;
       }
     };
-    const toInvoice = (i: FakeInvoice): FacturapiInvoice => ({
+    const toInvoice = (i: FacturapiInvoice): FacturapiInvoice => ({
       id: i.id,
       uuid: i.uuid,
       total: i.total,
@@ -164,9 +181,7 @@ export class FakeFacturapiClientFactory {
         this.invoiceAttempts.push({ orgKey, input });
         if (this.invoiceGate) await this.invoiceGate;
         enter('createInvoice');
-        const duplicate = [...this.invoices.values()].some(
-          (i) => i.input.idempotencyKey === input.idempotencyKey,
-        );
+        const duplicate = this.keyInUse(input.idempotencyKey);
         if (duplicate)
           throw new FacturapiError(
             'La clave de idempotencia (idempotency_key) ya está siendo usada.',
@@ -190,11 +205,45 @@ export class FakeFacturapiClientFactory {
         }
         return toInvoice(invoice);
       },
+      createGlobalInvoice: async (input) => {
+        this.globalAttempts.push({ orgKey, input });
+        if (this.invoiceGate) await this.invoiceGate;
+        enter('createGlobalInvoice');
+        if (this.keyInUse(input.idempotencyKey))
+          throw new FacturapiError(
+            'La clave de idempotencia (idempotency_key) ya está siendo usada.',
+            { type: 'HTTP_ERROR', status: 409, code: 'idempotency_key_in_use' },
+          );
+        const n = this.nextInvoice++;
+        const invoice: FakeGlobalInvoice = {
+          id: `inv_fake_g_${n}`,
+          uuid: `00000000-0000-4000-9000-${String(n).padStart(12, '0')}`,
+          total:
+            Math.round(
+              input.items.reduce((sum, item) => sum + item.price * 100, 0),
+            ) / 100,
+          date: new Date().toISOString(),
+          orgKey,
+          input,
+        };
+        this.globalInvoices.set(invoice.id, invoice);
+        if (this.loseNextInvoiceResponse) {
+          this.loseNextInvoiceResponse = false;
+          throw new FacturapiError('Facturapi tardó demasiado en responder', {
+            type: 'TIMEOUT',
+          });
+        }
+        return toInvoice(invoice);
+      },
       findInvoiceByExternalId: (externalId) => {
         enter('findInvoiceByExternalId');
-        const found = [...this.invoices.values()].find(
-          (i) => i.input.externalId === externalId,
-        );
+        const found =
+          [...this.invoices.values()].find(
+            (i) => i.input.externalId === externalId,
+          ) ??
+          [...this.globalInvoices.values()].find(
+            (i) => i.input.externalId === externalId,
+          );
         return Promise.resolve(found ? toInvoice(found) : null);
       },
       sendInvoiceEmail: (invoiceId, email) => {
@@ -204,7 +253,8 @@ export class FakeFacturapiClientFactory {
       },
       downloadInvoice: (invoiceId, format): Promise<InvoiceFile> => {
         enter('downloadInvoice');
-        const invoice = this.invoices.get(invoiceId);
+        const invoice =
+          this.invoices.get(invoiceId) ?? this.globalInvoices.get(invoiceId);
         if (!invoice)
           throw new FacturapiError('Factura no encontrada', {
             type: 'HTTP_ERROR',
@@ -291,6 +341,15 @@ export class FakeFacturapiClientFactory {
         return Promise.resolve(this.view(organizationId));
       },
     };
+  }
+
+  private keyInUse(key: string): boolean {
+    return (
+      [...this.invoices.values()].some((i) => i.input.idempotencyKey === key) ||
+      [...this.globalInvoices.values()].some(
+        (i) => i.input.idempotencyKey === key,
+      )
+    );
   }
 
   private organization(id: string): FakeOrganization {

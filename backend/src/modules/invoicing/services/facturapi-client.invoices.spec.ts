@@ -221,4 +221,83 @@ describe('FacturapiClient (facturas)', () => {
       client().downloadInvoice('inv_x', 'pdf'),
     ).rejects.toMatchObject({ type: 'HTTP_ERROR', status: 404 });
   });
+
+  it('createGlobalInvoice: POST /invoices a público en general con el objeto global diario y NoIdentificacion en product.sku', async () => {
+    fetch.mockResolvedValue(
+      json(200, { id: 'inv_g1', uuid: 'uuid-g1', total: 200.5 }),
+    );
+    await expect(
+      client().createGlobalInvoice({
+        customer: {
+          legalName: 'PUBLICO EN GENERAL',
+          taxId: 'XAXX010101000',
+          taxSystem: '616',
+          zip: '44100',
+        },
+        use: 'S01',
+        paymentForm: '03',
+        paymentMethod: 'PUE',
+        global: { periodicity: 'day', months: '11', year: 2026 },
+        items: [
+          {
+            description: 'Tacos',
+            productKey: '90101501',
+            price: 150,
+            taxRate: 0.16,
+            sku: 'ABCD2345',
+          },
+          {
+            description: 'Consumo',
+            productKey: '90101501',
+            price: 50.5,
+            taxRate: 0,
+            sku: 'CB-11',
+          },
+        ],
+        idempotencyKey: 'cobrale-global-7-2026-11-29-1',
+        externalId: 'cobrale-global-7-2026-11-29-1',
+      }),
+    ).resolves.toEqual({ id: 'inv_g1', uuid: 'uuid-g1', total: 200.5 });
+    const [url, init] = lastCall();
+    expect(url).toBe(`${BASE}/invoices`);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({
+      customer: {
+        legal_name: 'PUBLICO EN GENERAL',
+        tax_id: 'XAXX010101000',
+        tax_system: '616',
+        address: { zip: '44100' },
+      },
+      use: 'S01',
+      payment_form: '03',
+      payment_method: 'PUE',
+      global: { periodicity: 'day', months: '11', year: 2026 },
+      items: [
+        {
+          quantity: 1,
+          product: {
+            description: 'Tacos',
+            product_key: '90101501',
+            price: 150,
+            sku: 'ABCD2345',
+            tax_included: true,
+            taxes: [{ type: 'IVA', rate: 0.16 }],
+          },
+        },
+        {
+          quantity: 1,
+          product: {
+            description: 'Consumo',
+            product_key: '90101501',
+            price: 50.5,
+            sku: 'CB-11',
+            tax_included: true,
+            taxes: [{ type: 'IVA', rate: 0 }],
+          },
+        },
+      ],
+      idempotency_key: 'cobrale-global-7-2026-11-29-1',
+      external_id: 'cobrale-global-7-2026-11-29-1',
+    });
+  });
 });

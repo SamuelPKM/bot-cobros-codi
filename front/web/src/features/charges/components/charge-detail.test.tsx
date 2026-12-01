@@ -54,6 +54,25 @@ describe('ChargeDetail · facturación', () => {
     expect(screen.getByRole('button', { name: 'Mandar por correo' })).toBeInTheDocument();
   });
 
+  it('en la global: avisa y no ofrece código ni envío', async () => {
+    render(await ChargeDetail({ charge: charge({ invoicing: { code: 'FAC-7K2M', status: 'in_global', deliveries: [] } }) }));
+    expect(
+      screen.getByText(
+        'Esta venta ya va en la factura global del día (público en general). Si tu cliente necesita su propia factura, por ahora hay que hacerla aparte.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('¿Tu cliente quiere factura?')).toBeNull();
+    expect(screen.queryByText('FAC-7K2M')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mandar por WhatsApp' })).toBeNull();
+  });
+
+  it('ya facturada: avisa y no ofrece envío', async () => {
+    render(await ChargeDetail({ charge: charge({ invoicing: { code: 'FAC-7K2M', status: 'invoiced', deliveries: [] } }) }));
+    expect(screen.getByText('Tu cliente ya tiene su factura.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mandar por WhatsApp' })).toBeNull();
+    expect(screen.queryByText('FAC-7K2M')).toBeNull();
+  });
+
   it('pendiente: no hay bloque', async () => {
     render(
       await ChargeDetail({

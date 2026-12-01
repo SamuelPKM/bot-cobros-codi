@@ -16,6 +16,7 @@ import type {
 } from '../interfaces/report.interfaces';
 import { logoVersion } from '../../businesses/policies/logo-image.policy';
 import { toCsv } from '../policies/csv.policy';
+import { invoiceColumn } from '../policies/invoice-column.policy';
 import {
   byMethod,
   change,
@@ -180,12 +181,21 @@ export class ReportsService {
         status: string;
         paid_via: string | null;
         paid_at: string | null;
+        customer_uuid: string | null;
+        global_uuid: string | null;
       }[]
     >(
       `SELECT c.id,
               to_char(c.created_at AT TIME ZONE $3, 'YYYY-MM-DD HH24:MI') AS fecha,
               u.name AS vendedor, c.payer_phone, c.amount_cents, c.tip_cents, c.concept, c.status, c.paid_via,
-              to_char(c.paid_at AT TIME ZONE $3, 'YYYY-MM-DD HH24:MI') AS paid_at
+              to_char(c.paid_at AT TIME ZONE $3, 'YYYY-MM-DD HH24:MI') AS paid_at,
+              (SELECT i.uuid FROM invoices i
+                WHERE i.charge_id = c.id AND i.kind = 'customer' AND i.status = 'valid'
+                LIMIT 1) AS customer_uuid,
+              (SELECT CASE WHEN i.status = 'valid' THEN i.uuid ELSE '' END
+                 FROM invoice_charges ic JOIN invoices i ON i.id = ic.invoice_id
+                WHERE ic.charge_id = c.id AND i.status IN ('pending', 'issuing', 'valid')
+                LIMIT 1) AS global_uuid
          FROM charges c JOIN users u ON u.id = c.seller_id
         WHERE c.business_id = $1
           AND ($2::int IS NULL OR c.seller_id = $2)
@@ -214,6 +224,7 @@ export class ReportsService {
         r.status,
         r.paid_via,
         r.paid_at,
+        invoiceColumn(r.customer_uuid, r.global_uuid),
       ]),
     );
     return { filename: `cobros-${range.from}_${range.to}.csv`, csv };
