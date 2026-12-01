@@ -40,6 +40,22 @@ export class Business {
   @Column({ name: 'webhook_slug', type: 'text', unique: true })
   webhookSlug!: string;
 
+  /** Cuándo llegó el último aviso de pey con firma válida. */
+  @Column({ name: 'last_webhook_at', type: 'timestamptz', nullable: true })
+  lastWebhookAt!: Date | null;
+
+  /** Cuándo se rechazó el último aviso de pey dirigido a este negocio. */
+  @Column({
+    name: 'last_webhook_rejected_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  lastWebhookRejectedAt!: Date | null;
+
+  /** Motivo de ese rechazo (WebhookRejectionCode). */
+  @Column({ name: 'last_webhook_rejection', type: 'text', nullable: true })
+  lastWebhookRejection!: string | null;
+
   /** Llave del logo en S3 (logos/<id>/<aleatorio>.<ext>); null sin logo. */
   @Column({ name: 'logo_key', type: 'text', nullable: true })
   logoKey!: string | null;

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddGlobalInvoices1765100000000 implements MigrationInterface {
-  name = 'AddGlobalInvoices1765100000000';
+export class AddGlobalInvoices1765150000000 implements MigrationInterface {
+  name = 'AddGlobalInvoices1765150000000';
 
   async up(queryRunner: QueryRunner): Promise<void> {
     // La global se reserva (pending) antes de llamar a Facturapi: aún no tiene

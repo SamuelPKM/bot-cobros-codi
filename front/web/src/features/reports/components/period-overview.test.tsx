@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { initials } from '@/shared/ui/avatar';
 import { greeting } from '@/features/businesses/components/business-header';
 import type { ReportOverview } from '../interfaces/report-overview.interface';
-import { hourRange, PeriodOverview } from './period-overview';
+import type { DailySummary } from '../interfaces/daily-summary.interface';
+import {
+  HomeKpis,
+  hourRange,
+  PaymentMethodsCard,
+  PeriodSelector,
+  SalesChartCard,
+} from './period-overview';
 
 const day = (date: string, amount: number, count: number) => ({ date, amount, count });
 
@@ -35,57 +42,82 @@ const overview: ReportOverview = {
   peakHour: 14,
 };
 
-describe('PeriodOverview', () => {
-  it('muestra los indicadores del periodo, con el cambio en texto y no solo en color', () => {
-    render(<PeriodOverview overview={overview} />);
-    const paid = screen.getByRole('group', { name: 'Cobrado' });
-    expect(within(paid).getByText('$400.00')).toBeInTheDocument();
-    expect(within(paid).getByText(/\+25\s?% vs\. 7 días anteriores/)).toBeInTheDocument();
+const today: DailySummary = {
+  date: '2026-11-24',
+  paid: { count: 2, amount: 175, tips: 0 },
+  pending: { count: 3, amount: 410 },
+  expired: { count: 1 },
+  byPerson: null,
+};
+const empty: ReportOverview = {
+  ...overview,
+  paid: { count: 0, amount: 0, tips: 0 },
+  paidChange: null,
+  averageTicket: null,
+  paymentRate: null,
+  peakHour: null,
+  daily: overview.daily.map((d) => ({ ...d, amount: 0, count: 0 })),
+  byMethod: overview.byMethod.map((m) => ({ ...m, amount: 0, count: 0 })),
+};
+
+describe('HomeKpis', () => {
+  it('una sola fila: hoy, el periodo con su cambio en texto, ticket y tasa de pago', () => {
+    render(<HomeKpis today={today} overview={overview} />);
+    expect(screen.getAllByRole('group')).toHaveLength(4);
+    const hoy = screen.getByRole('group', { name: 'Cobrado hoy' });
+    expect(within(hoy).getByText('$175.00')).toBeInTheDocument();
+    expect(within(hoy).getByText('2 cobros · $410.00 pendiente')).toBeInTheDocument();
+    const period = screen.getByRole('group', { name: 'Últimos 7 días' });
+    expect(within(period).getByText('$400.00')).toBeInTheDocument();
+    expect(within(period).getByText(/\+25\s?% vs\. 7 días anteriores/)).toBeInTheDocument();
     expect(within(screen.getByRole('group', { name: 'Ticket promedio' })).getByText('$100.00')).toBeInTheDocument();
-    expect(within(screen.getByRole('group', { name: 'Tasa de pago' })).getByText(/80\s?%/)).toBeInTheDocument();
+    const rate = screen.getByRole('group', { name: 'Tasa de pago' });
+    expect(within(rate).getByText(/80\s?%/)).toBeInTheDocument();
+    expect(within(rate).getByText('1 cobro vencido hoy')).toBeInTheDocument();
   });
 
-  it('con propinas, la tarjeta Cobrado dice cuánto incluye', () => {
-    render(<PeriodOverview overview={{ ...overview, paid: { count: 4, amount: 400, tips: 30 } }} />);
-    expect(within(screen.getByRole('group', { name: 'Cobrado' })).getByText('Incluye $30.00 de propina')).toBeInTheDocument();
+  it('pluraliza bien y dice cuánto de propina incluye', () => {
+    render(<HomeKpis today={today} overview={{ ...overview, paid: { count: 4, amount: 400, tips: 30 } }} />);
+    expect(
+      within(screen.getByRole('group', { name: 'Ticket promedio' })).getByText('4 cobros pagados · $30.00 de propina'),
+    ).toBeInTheDocument();
   });
 
+  it('sin cobros pendientes ni periodo anterior, lo dice en palabras', () => {
+    render(<HomeKpis today={{ ...today, pending: { count: 0, amount: 0 } }} overview={empty} />);
+    expect(screen.getByText(/Nada pendiente/)).toBeInTheDocument();
+    expect(screen.getByText('Sin cobros en los 7 días anteriores')).toBeInTheDocument();
+  });
+});
+
+describe('PeriodSelector', () => {
   it('marca el periodo elegido y enlaza los otros', () => {
-    render(<PeriodOverview overview={overview} />);
+    render(<PeriodSelector days={7} />);
     expect(screen.getByRole('link', { name: '7 días' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: '30 días' })).toHaveAttribute('href', '/panel?dias=30');
   });
+});
 
+describe('PaymentMethodsCard', () => {
   it('reparte lo cobrado por medio de pago', () => {
-    render(<PeriodOverview overview={overview} />);
+    render(<PaymentMethodsCard overview={overview} />);
     expect(screen.getByText('QR')).toBeInTheDocument();
     expect(screen.getByText(/\$300\.00 · 75\s?%/)).toBeInTheDocument();
   });
+});
 
-  it('trae una tabla con los días para lectores de pantalla', () => {
-    render(<PeriodOverview overview={overview} />);
+describe('SalesChartCard', () => {
+  it('trae la hora pico y una tabla con los días para lectores de pantalla', () => {
+    render(<SalesChartCard overview={overview} />);
+    expect(screen.getByText(/Hora pico: 2–3 p\.m\./)).toBeInTheDocument();
     const table = screen.getByRole('table', { name: 'Cobrado por día' });
     expect(within(table).getAllByRole('row')).toHaveLength(8);
   });
 
   it('sin cobros pagados, explica en lugar de dibujar un gráfico vacío', () => {
-    render(
-      <PeriodOverview
-        overview={{
-          ...overview,
-          paid: { count: 0, amount: 0, tips: 0 },
-          paidChange: null,
-          averageTicket: null,
-          paymentRate: null,
-          peakHour: null,
-          daily: overview.daily.map((d) => ({ ...d, amount: 0, count: 0 })),
-          byMethod: overview.byMethod.map((m) => ({ ...m, amount: 0, count: 0 })),
-        }}
-      />,
-    );
+    render(<SalesChartCard overview={empty} />);
     expect(screen.getByText('Todavía no hay cobros pagados en este periodo.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(screen.getByText('Sin cobros en los 7 días anteriores')).toBeInTheDocument();
   });
 });
 

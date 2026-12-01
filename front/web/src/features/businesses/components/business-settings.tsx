@@ -12,6 +12,16 @@ export function BusinessSettings({ business }: { business: PublicBusiness }) {
       <h2 id="business-title" className="text-lg font-semibold text-zinc-900">
         Negocio
       </h2>
+      <BusinessProfile business={business} />
+      <PaymentNotices business={business} />
+    </section>
+  );
+}
+
+/** Logo, nombre y API key de pey. En Ajustes va en su propia pestaña. */
+export function BusinessProfile({ business }: { business: PublicBusiness }) {
+  return (
+    <div className="flex flex-col gap-8">
 
       <LogoSettings
         businessName={business.name}
@@ -36,9 +46,7 @@ export function BusinessSettings({ business }: { business: PublicBusiness }) {
         hint="Solo si la cambiaste en pey. La revisamos con pey antes de guardarla."
         submitLabel="Reemplazar API key"
       />
-
-      <PaymentNotices business={business} />
-    </section>
+    </div>
   );
 }
 
@@ -67,7 +75,7 @@ function secretForm() {
 }
 
 /** Avisos de pago: guía paso a paso para conectar Cóbrale con pey. */
-function PaymentNotices({ business }: { business: PublicBusiness }) {
+export function PaymentNotices({ business }: { business: PublicBusiness }) {
   const ready = business.webhookConfigured;
   const steps: { title: string; body: ReactNode }[] = [
     {
