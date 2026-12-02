@@ -48,6 +48,42 @@ export class ChargeLifecycleService {
     }));
   }
 
+  /**
+   * Intentos todavía vigentes (sin vencer) de todos los cobros pendientes,
+   * para preguntarle a pey si ya se pagaron. Los vencidos los revisa
+   * listDueAttempts.
+   */
+  async listOpenAttempts(): Promise<DueAttempt[]> {
+    const rows = await this.dataSource.query<
+      {
+        id: number;
+        charge_id: number;
+        business_id: number;
+        kind: DueAttempt['kind'];
+        transaction_id: string | null;
+        qr_id: string | null;
+        link_id: string | null;
+      }[]
+    >(
+      `SELECT a.id, a.charge_id, c.business_id, a.kind, a.transaction_id, a.qr_id, a.link_id
+         FROM payment_attempts a JOIN charges c ON c.id = a.charge_id
+        WHERE c.status = 'pending'
+          AND a.status IN ('pending', 'unknown')
+          AND (a.expires_at IS NULL OR a.expires_at > now() - make_interval(secs => $1))
+        ORDER BY a.id`,
+      [EXPIRATION_GRACE_SECONDS],
+    );
+    return rows.map((r) => ({
+      attemptId: r.id,
+      chargeId: r.charge_id,
+      businessId: r.business_id,
+      kind: r.kind,
+      transactionId: r.transaction_id,
+      qrId: r.qr_id,
+      linkId: r.link_id,
+    }));
+  }
+
   /** Vence el intento solo si sigue vigente. Devuelve true si lo cambió. */
   async expireAttempt(attemptId: number): Promise<boolean> {
     const [, affected] = await this.dataSource.query<[unknown, number]>(

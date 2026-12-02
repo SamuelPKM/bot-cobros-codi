@@ -148,7 +148,11 @@ describe('Webhook de pey: pagos (e2e)', () => {
         secret: 'whsec_b3Ryb3NlY3JldG9kaXN0aW50bw==',
       }).expect(401);
       await http.post(webhookPath).send(pushPaid('TX1')).expect(401);
-      expect((await getCharge()).status).toBe('pending');
+      // Directo en la base: abrir el cobro ya le preguntaría a pey y lo vería pagado.
+      const [row] = await app
+        .get(DataSource)
+        .query<{ status: string }[]>('SELECT status FROM charges WHERE id = 1');
+      expect(row.status).toBe('pending');
     });
 
     it('es pública: no exige Bearer token (la autentica la firma)', async () => {
