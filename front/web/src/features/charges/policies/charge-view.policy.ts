@@ -34,3 +34,17 @@ export function activeQr(charge: PublicCharge): { qrString: string; expiresAt: s
 export function activeLink(charge: PublicCharge): string | null {
   return latestPending(charge, 'link')?.linkUrl ?? null;
 }
+
+/** Columna "Factura" de la tabla de cobros. */
+export function invoiceColumnLabel(charge: Pick<PublicCharge, 'invoicing'>): string {
+  switch (charge.invoicing?.status) {
+    case 'invoiced':
+      return charge.invoicing?.creditNote ? 'Cliente (ajuste a global)' : 'Cliente';
+    case 'in_global':
+      return 'Global';
+    case 'invoicing':
+      return 'En proceso';
+    default:
+      return '—';
+  }
+}

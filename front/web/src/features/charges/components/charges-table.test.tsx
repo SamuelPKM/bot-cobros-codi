@@ -62,6 +62,37 @@ describe('ChargesTable', () => {
     expect(screen.queryByRole('columnheader', { name: 'Cobró' })).not.toBeInTheDocument();
   });
 
+  it('columna Factura: Cliente, Global, En proceso o guion', () => {
+    const inv = (status: string, creditNote: { uuid: string } | null = null) => ({
+      code: 'FAC-1',
+      status,
+      deliveries: [],
+      creditNote,
+    });
+    render(
+      <ChargesTable
+        charges={[
+          charge({ id: 1, status: 'paid', invoicing: inv('invoiced') }),
+          charge({ id: 2, status: 'paid', invoicing: inv('in_global') }),
+          charge({ id: 3, status: 'paid', invoicing: inv('invoicing') }),
+          charge({ id: 4, status: 'paid', invoicing: inv('available') }),
+          charge({ id: 5 }),
+          charge({ id: 6, status: 'paid', invoicing: inv('invoiced', { uuid: 'N-1' }) }),
+        ]}
+        showSeller={false}
+      />,
+    );
+    expect(screen.getByRole('columnheader', { name: 'Factura' })).toBeInTheDocument();
+    const rows = screen.getAllByRole('row').slice(1);
+    const cell = (i: number) => rows[i].querySelector('[data-col="factura"]')?.textContent;
+    expect(cell(0)).toBe('Cliente');
+    expect(cell(1)).toBe('Global');
+    expect(cell(2)).toBe('En proceso');
+    expect(cell(3)).toBe('—');
+    expect(cell(4)).toBe('—');
+    expect(cell(5)).toBe('Cliente (ajuste a global)');
+  });
+
   it('sin cobros invita a hacer el primero', () => {
     render(<ChargesTable charges={[]} showSeller />);
     expect(screen.getByText(/Aún no hay cobros/)).toBeInTheDocument();

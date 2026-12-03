@@ -435,6 +435,7 @@ describe('Envío del código de facturación (e2e)', () => {
             at: expect.any(String) as string,
           },
         ],
+        creditNote: null,
       });
     });
 
@@ -454,6 +455,7 @@ describe('Envío del código de facturación (e2e)', () => {
         code: 'ABCDEFGH',
         status: 'available',
         deliveries: [],
+        creditNote: null,
       });
     });
 

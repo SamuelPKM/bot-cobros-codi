@@ -132,7 +132,7 @@ describe('Reportes: resumen del día y CSV (e2e)', () => {
         .trim()
         .split('\r\n');
       expect(lines[0]).toBe(
-        'id,fecha,vendedor,celular,cobro,propina,total,concepto,estado,pagado_por,pagado_el',
+        'id,fecha,vendedor,celular,cobro,propina,total,concepto,estado,pagado_por,pagado_el,factura',
       );
       expect(lines[1]).toMatch(/,Ana,,100\.00,15\.00,115\.00,,paid,qr,/);
       expect(lines[2]).toMatch(/,Leo,,30\.00,0\.00,30\.00,,paid,qr,/);
@@ -320,7 +320,7 @@ describe('Reportes: resumen del día y CSV (e2e)', () => {
         .trim()
         .split('\r\n');
       expect(lines[0]).toBe(
-        'id,fecha,vendedor,celular,cobro,propina,total,concepto,estado,pagado_por,pagado_el',
+        'id,fecha,vendedor,celular,cobro,propina,total,concepto,estado,pagado_por,pagado_el,factura',
       );
       expect(lines.slice(1).map((l) => l.split(',')[0])).toEqual([
         '1',

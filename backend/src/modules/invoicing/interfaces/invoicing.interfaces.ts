@@ -69,7 +69,12 @@ export interface PublicPurchase {
   concept: string;
   /** Pesos, sin propina. */
   subtotal: number;
-  status: 'available' | 'invoiced';
+  /**
+   * available: se puede pedir la factura (incluye lo que va en la global dentro
+   * del plazo y lo que está en proceso); invoiced: ya tiene factura; expired:
+   * ya pasó el plazo para pedirla.
+   */
+  status: 'available' | 'invoiced' | 'expired';
   invoice: PublicInvoice | null;
 }
 
@@ -80,4 +85,36 @@ export interface InvoicingCatalogs {
     persona: 'fisica' | 'moral' | 'ambas';
   }[];
   uses: { code: string; name: string; taxSystems: string[] }[];
+}
+
+/** Una factura global diaria como la ve el admin. */
+export interface PublicGlobalInvoice {
+  id: number;
+  /** Día que ampara (YYYY-MM-DD, Ciudad de México). */
+  date: string;
+  part: number;
+  /** pending | issuing | valid | failed. */
+  status: string;
+  uuid: string | null;
+  /** Pesos, sin propina. */
+  total: number;
+  salesCount: number;
+  error: string | null;
+  /** Cuándo se timbró (ISO); null si aún no. */
+  issuedAt: string | null;
+  /** Notas de crédito válidas que la disminuyen (ventas que el cliente facturó). */
+  creditNotes: PublicCreditNote[];
+  /** Pesos: total menos las notas de crédito válidas. */
+  netTotal: number;
+}
+
+/** Nota de crédito que disminuyó una global por una venta facturada al cliente. */
+export interface PublicCreditNote {
+  id: number;
+  uuid: string;
+  /** Pesos. */
+  total: number;
+  /** Código de facturación de la venta. */
+  code: string | null;
+  issuedAt: string;
 }
