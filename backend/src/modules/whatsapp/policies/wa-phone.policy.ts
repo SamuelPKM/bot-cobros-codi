@@ -9,3 +9,13 @@ export function phoneFromWaId(waId: string): string | null {
   if (waId.length === 12 && waId.startsWith('52')) return waId.slice(2);
   return null;
 }
+
+/**
+ * Número al que se le manda un mensaje. Meta entrega los celulares mexicanos
+ * como 521 + 10 dígitos, pero los guarda (y los compara, p. ej. en la lista
+ * de números permitidos del número de prueba) como 52 + 10 dígitos: se manda
+ * siempre al formato actual. Cualquier otro número pasa igual.
+ */
+export function recipientFromWaId(waId: string): string {
+  return /^521\d{10}$/.test(waId) ? `52${waId.slice(3)}` : waId;
+}
