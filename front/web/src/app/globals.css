@@ -20,6 +20,33 @@
   }
 }
 
+/*
+ * Colores y tipografías de la página de inicio (la landing). Cada color apunta a una
+ * variable que define src/features/landing/landing.css para el tema claro y el oscuro,
+ * así que una clase como `bg-paper` cambia sola con el tema. Solo existen dentro de `.landing`.
+ */
+@theme inline {
+  --color-paper: var(--l-paper);
+  --color-card: var(--l-card);
+  --color-ink: var(--l-ink);
+  --color-muted: var(--l-muted);
+  --color-line: var(--l-line);
+  --color-pine: var(--l-pine);
+  --color-pine-soft: var(--l-pine-soft);
+  --color-band: var(--l-band);
+  --color-lime: var(--l-lime);
+  --color-lime-dot: var(--l-lime-dot);
+  --color-lime-soft: var(--l-lime-soft);
+  --color-bubble: var(--l-bubble);
+  --color-paid: var(--l-paid);
+  --color-pending: var(--l-pending);
+  --color-expired: var(--l-expired);
+
+  --font-display: var(--font-bricolage), "Segoe UI", system-ui, sans-serif;
+  --font-text: var(--font-instrument), "Segoe UI", system-ui, sans-serif;
+  --font-tech: var(--font-jetbrains), ui-monospace, Consolas, monospace;
+}
+
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }

@@ -7,7 +7,10 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 # El build solo necesita que API_URL exista; la de verdad llega al arrancar.
 ARG API_URL=http://cobrale-api:3000
-RUN API_URL="$API_URL" npm run build && npm prune --omit=dev
+# Dirección pública de la web: la imagen al compartir, sitemap.xml y robots.txt se
+# generan al construir con ella (ver src/shared/config/site-url.ts).
+ARG SITE_URL=
+RUN API_URL="$API_URL" SITE_URL="$SITE_URL" npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3001 HOSTNAME=0.0.0.0
