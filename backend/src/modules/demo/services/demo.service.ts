@@ -28,7 +28,7 @@ import {
 import { DemoMessage } from '../entities/demo-message.entity';
 import type { DemoInfo, DemoMessageView } from '../interfaces/demo.interfaces';
 import { toDemoMessageView } from '../mappers/demo-message.mapper';
-import { demoTexts } from '../policies/demo-texts';
+import { demoTexts, maskPhone } from '../policies/demo-texts';
 import type { DemoSender } from '../types/demo.types';
 
 const sha256 = (value: string) =>
@@ -136,13 +136,26 @@ export class DemoService {
   }
 
   private async reply(user: User, text: string): Promise<ConversationReply[]> {
-    const { config } = await this.demo();
+    const { config, businessName } = await this.demo();
     try {
-      // Sin push en la demo pública: cualquiera podría mandar una solicitud de
-      // pago al celular de otra persona (cobro no solicitado, regla 7 del
-      // hackatón). QR y liga solo los ve quien los pide.
-      if (parseMessage(text).type === 'charge')
-        return [{ text: demoTexts.pushDisabled() }];
+      // Push SIMULADO en la demo pública: no se llama a pey ni se le manda nada
+      // a ese celular (cualquiera podría mandarle un cobro a otra persona,
+      // regla 7 del hackatón). La web dibuja la solicitud como en el banco.
+      const command = parseMessage(text);
+      if (command.type === 'charge') {
+        const phoneMasked = maskPhone(command.payerPhone);
+        return [
+          {
+            text: demoTexts.pushSimulated(command.amountCents, phoneMasked),
+            simulatedPush: {
+              businessName,
+              amount: command.amountCents / 100,
+              concept: command.concept,
+              phoneMasked,
+            },
+          },
+        ];
+      }
       if (
         CREATES_CHARGE.has(parseMessage(text).type) &&
         (await this.chargesLastHour(user.id)) >= config.chargesPerHour
@@ -247,12 +260,19 @@ export class DemoService {
   private async add(
     sessionHash: string,
     sender: DemoSender,
-    { text, qrString, url }: ConversationReply,
+    { text, qrString, url, simulatedPush }: ConversationReply,
   ): Promise<number> {
     const [{ id }] = await this.dataSource.query<{ id: number }[]>(
-      `INSERT INTO demo_messages (session_hash, sender, text, qr_string, url)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [sessionHash, sender, text, qrString ?? null, url ?? null],
+      `INSERT INTO demo_messages (session_hash, sender, text, qr_string, url, simulated_push)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [
+        sessionHash,
+        sender,
+        text,
+        qrString ?? null,
+        url ?? null,
+        simulatedPush ? JSON.stringify(simulatedPush) : null,
+      ],
     );
     return id;
   }

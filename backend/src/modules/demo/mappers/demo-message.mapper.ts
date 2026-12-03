@@ -8,6 +8,7 @@ export function toDemoMessageView(message: DemoMessage): DemoMessageView {
     text: message.text,
     ...(message.qrString ? { qrString: message.qrString } : {}),
     ...(message.url ? { url: message.url } : {}),
+    ...(message.simulatedPush ? { simulatedPush: message.simulatedPush } : {}),
     createdAt: message.createdAt.toISOString(),
   };
 }

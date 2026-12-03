@@ -5,6 +5,7 @@ import { FormAlert } from '@/shared/ui/form-alert';
 import { primaryButton } from '@/shared/ui/styles';
 import type { ChatMessage } from '../interfaces/demo.interface';
 import { chatSegments } from '../policies/chat-text.policy';
+import { SimulatedPush } from './simulated-push';
 
 const POLL_MS = 3_000;
 
@@ -139,6 +140,7 @@ export function DemoChat() {
                 Abrir la liga de pago
               </a>
             )}
+            {message.simulatedPush && <SimulatedPush push={message.simulatedPush} />}
           </li>
         ))}
       </ol>

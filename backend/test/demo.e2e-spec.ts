@@ -19,6 +19,12 @@ interface DemoMessage {
   text: string;
   qrString?: string;
   url?: string;
+  simulatedPush?: {
+    businessName: string;
+    amount: number;
+    concept: string | null;
+    phoneMasked: string;
+  };
 }
 
 describe('Demo pública (e2e)', () => {
@@ -117,15 +123,34 @@ describe('Demo pública (e2e)', () => {
     expect(messages[0].text).toMatch(/Tacos Demo[\s\S]*\$1\.00/);
   });
 
-  it('no manda cobros push: nadie puede cobrarle al celular de otra persona', async () => {
+  it('el push es una simulación: no llama a pey ni guarda el celular completo', async () => {
     const { sessionId } = await newSession();
     const reply = await say(sessionId, 'cobra 1 a 5598765432 prueba');
     expect(reply.map((m) => m.sender)).toEqual(['visitor', 'bot']);
-    expect(botText(reply)).toMatch(/no se mandan cobros al celular/);
+    expect(botText(reply)).toMatch(/Simulación/);
+    expect(reply[1].simulatedPush).toEqual({
+      businessName: 'Tacos Demo',
+      amount: 1,
+      concept: 'prueba',
+      phoneMasked: '55 •••• 5432',
+    });
     expect(botText(await say(sessionId, 'sí'))).toMatch(
       /No tienes ningún cobro por confirmar/,
     );
     expect(pey.pushes).toHaveLength(0);
+    // Ni un cobro en la base: es solo una simulación en pantalla.
+    const [{ count }] = await app
+      .get(DataSource)
+      .query<{ count: number }[]>('SELECT count(*)::int AS count FROM charges');
+    expect(count).toBe(0);
+    // Al volver a pedir los mensajes, la simulación sigue ahí (se guarda).
+    const all = await http
+      .get('/demo/messages')
+      .set('X-Demo-Session', sessionId)
+      .expect(200);
+    expect(
+      (all.body.messages as DemoMessage[]).some((m) => m.simulatedPush),
+    ).toBe(true);
   });
 
   it('cobro por QR completo: QR, pago y "✅ Pagado" al consultar', async () => {
