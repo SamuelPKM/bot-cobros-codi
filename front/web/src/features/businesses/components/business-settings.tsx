@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { CopyButton } from '@/shared/ui/copy-button';
 import type { PublicBusiness } from '../interfaces/public-business.interface';
 import { BusinessSettingForm } from './business-setting-form';
+import { BusinessTypeForm } from './business-type-form';
 import { LogoSettings } from './logo-settings';
 import { ScrollToSection } from './scroll-to-section';
 
@@ -37,6 +38,8 @@ export function BusinessProfile({ business }: { business: PublicBusiness }) {
         hint="Es lo que ve tu cliente en la solicitud de pago de su banco."
         submitLabel="Guardar nombre"
       />
+
+      <BusinessTypeForm businessType={business.businessType} />
 
       <BusinessSettingForm
         section="apiKey"

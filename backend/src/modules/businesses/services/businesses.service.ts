@@ -65,6 +65,7 @@ export class BusinessesService {
       const business = await manager.save(
         manager.create(Business, {
           name: input.businessName.trim(),
+          businessType: input.businessType,
           ...this.sealApiKey(input.peyApiKey),
           peyWebhookSecretSealed: null,
           webhookSlug: randomBytes(WEBHOOK_SLUG_BYTES).toString('base64url'),
@@ -93,6 +94,8 @@ export class BusinessesService {
   ): Promise<Business> {
     const changes: Partial<Business> = {};
     if (input.name !== undefined) changes.name = input.name.trim();
+    if (input.businessType !== undefined)
+      changes.businessType = input.businessType;
     if (input.peyApiKey !== undefined) {
       // Los cobros en espera se crearon con la key actual: pey solo los
       // reconoce con ella (barrido) y avisa sus pagos firmando con el secreto
@@ -138,7 +141,11 @@ export class BusinessesService {
   /** Nombre y cliente de pey del negocio, para cobrar con SUS credenciales. */
   async paymentContext(businessId: number): Promise<BusinessPaymentContext> {
     const business = await this.getWithSecrets(businessId);
-    return { businessName: business.name, pey: this.clientFor(business) };
+    return {
+      businessName: business.name,
+      businessType: business.businessType,
+      pey: this.clientFor(business),
+    };
   }
 
   /** Cliente de pey del negocio (webhooks y barrido). */

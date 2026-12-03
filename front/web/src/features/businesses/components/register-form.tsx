@@ -5,6 +5,7 @@ import { FormAlert } from '@/shared/ui/form-alert';
 import { primaryButton } from '@/shared/ui/styles';
 import { TextField } from '@/shared/ui/text-field';
 import { registerBusiness, type RegisterState } from '../actions/register.action';
+import { BUSINESS_TYPE_OPTIONS } from '../constants/business-type.constants';
 
 const initialState: RegisterState = {};
 
@@ -24,6 +25,28 @@ export function RegisterForm() {
         error={errors.businessName}
         required
       />
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-medium text-zinc-800">Giro del negocio</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {BUSINESS_TYPE_OPTIONS.map((option) => (
+            <label
+              key={option.value}
+              className="flex cursor-pointer flex-col gap-0.5 rounded-xl border border-zinc-200 p-3 transition hover:border-zinc-300 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/60 has-[:checked]:ring-1 has-[:checked]:ring-emerald-600 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-600"
+            >
+              <input
+                type="radio"
+                name="businessType"
+                value={option.value}
+                defaultChecked={values.businessType === option.value}
+                className="sr-only"
+              />
+              <span className="font-medium text-zinc-900">{option.label}</span>
+              <span className="text-xs text-zinc-500">{option.hint}</span>
+            </label>
+          ))}
+        </div>
+        {errors.businessType && <p className="text-sm text-red-700">{errors.businessType}</p>}
+      </fieldset>
       <TextField
         label="Tu nombre"
         name="adminName"

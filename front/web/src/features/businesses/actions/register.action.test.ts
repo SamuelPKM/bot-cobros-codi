@@ -17,6 +17,7 @@ const { registerBusiness } = await import('./register.action');
 
 const fields = {
   businessName: 'Tacos Ana',
+  businessType: 'abarrotes',
   adminName: 'Ana',
   username: 'ana',
   password: 'segura-123',
@@ -44,7 +45,7 @@ describe('registerBusiness (Server Action)', () => {
   it('con errores no llama a la API y nunca regresa la contraseña ni la API key', async () => {
     const state = await registerBusiness({}, form({ username: 'a' }));
     expect(state.fieldErrors?.username).toBeDefined();
-    expect(state.values).toEqual({ businessName: 'Tacos Ana', adminName: 'Ana', username: 'a' });
+    expect(state.values).toEqual({ businessName: 'Tacos Ana', businessType: 'abarrotes', adminName: 'Ana', username: 'a' });
     expect(apiRequest).not.toHaveBeenCalled();
   });
 

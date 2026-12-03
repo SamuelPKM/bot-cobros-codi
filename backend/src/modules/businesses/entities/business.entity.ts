@@ -4,6 +4,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { BusinessType } from '../types/business-type';
 
 /**
  * Un negocio con sus propias credenciales de pey. Los cobros de su equipo se
@@ -18,6 +19,10 @@ export class Business {
   /** Va al inicio del concepto que ve quien paga (máx. 30). */
   @Column({ type: 'varchar', length: 30 })
   name!: string;
+
+  /** Giro: abarrotes o restaurante (solo el restaurante cobra propina). */
+  @Column({ name: 'business_type', type: 'text', default: 'abarrotes' })
+  businessType!: BusinessType;
 
   /** API key de pey cifrada con SecretBox. Nunca sale de la API. */
   @Column({ name: 'pey_api_key_sealed', type: 'text', select: false })

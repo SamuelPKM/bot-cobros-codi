@@ -15,6 +15,7 @@ const { BusinessSettings } = await import('./business-settings');
 const business = (webhookConfigured: boolean): PublicBusiness => ({
   id: 1,
   name: 'Tacos Ana',
+  businessType: 'abarrotes',
   peyApiKeyLast4: '4321',
   webhookConfigured,
   webhookUrl: 'https://api.ejemplo.test/webhooks/pey/abc',

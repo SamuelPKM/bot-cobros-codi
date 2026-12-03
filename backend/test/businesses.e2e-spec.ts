@@ -20,6 +20,7 @@ const registration = (overrides: object = {}) => ({
   username: 'ana',
   password: 'ana-12345',
   peyApiKey: 'pey_live_ana_1234',
+  businessType: 'abarrotes',
   ...overrides,
 });
 
@@ -155,6 +156,80 @@ describe('Negocios con su propia API key de pey (e2e)', () => {
           registration({ username: 'user9', peyApiKey: 'pey_live_key_9000' }),
         )
         .expect(429);
+    });
+  });
+
+  describe('giro del negocio', () => {
+    it('el registro exige un giro válido y lo guarda', async () => {
+      const sinGiro = await http
+        .post('/businesses')
+        .send(registration({ businessType: undefined }))
+        .expect(400);
+      expect(JSON.stringify(sinGiro.body)).toMatch(/abarrotes o restaurante/);
+      // No se ofrece multinivel ni "piramidal" (reglas del hackatón, sección 7).
+      await http
+        .post('/businesses')
+        .send(registration({ businessType: 'piramidal' }))
+        .expect(400);
+
+      const res = await http
+        .post('/businesses')
+        .send(registration({ businessType: 'restaurante' }))
+        .expect(201);
+      expect(res.body.business.businessType).toBe('restaurante');
+    });
+
+    it('todo el equipo ve el giro en /businesses/me/profile; solo el admin lo cambia', async () => {
+      const business = await seedBusiness(app, { businessType: 'abarrotes' });
+      await seedUser(app, business.id, {
+        username: 'leo',
+        password: 'leo-12345',
+      });
+      const admin = await loginAs(app, 'dueno', 'admin-12345');
+      const seller = await loginAs(app, 'leo', 'leo-12345');
+
+      const profile = await http
+        .get('/businesses/me/profile')
+        .set('Authorization', `Bearer ${seller}`)
+        .expect(200);
+      expect(profile.body).toEqual({
+        business: {
+          name: 'Tacos Ana',
+          businessType: 'abarrotes',
+          logoVersion: null,
+        },
+      });
+
+      await http
+        .patch('/businesses/me')
+        .set('Authorization', `Bearer ${seller}`)
+        .send({ businessType: 'restaurante' })
+        .expect(403);
+      const changed = await http
+        .patch('/businesses/me')
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ businessType: 'restaurante' })
+        .expect(200);
+      expect(changed.body.business.businessType).toBe('restaurante');
+    });
+
+    it('solo los restaurantes cobran propina', async () => {
+      await seedBusiness(app, { businessType: 'abarrotes' });
+      const admin = await loginAs(app, 'dueno', 'admin-12345');
+      const res = await http
+        .post('/charges')
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ method: 'qr', amount: 110, tip: 10 })
+        .expect(422);
+      expect(res.body.message).toBe(
+        'Este negocio no cobra propina: solo los restaurantes',
+      );
+      // Sin propina se cobra igual.
+      await http
+        .post('/charges')
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ method: 'qr', amount: 110 })
+        .expect(201);
     });
   });
 

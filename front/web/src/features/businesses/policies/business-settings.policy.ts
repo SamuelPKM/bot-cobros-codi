@@ -1,10 +1,12 @@
 import { field, type Parsed } from '@/shared/forms/form-state.type';
+import { isBusinessType, type BusinessType } from '../constants/business-type.constants';
 
-export type BusinessSettingsField = 'name' | 'peyApiKey' | 'peyWebhookSecret';
+export type BusinessSettingsField = 'name' | 'businessType' | 'peyApiKey' | 'peyWebhookSecret';
 
 /** Cuerpo de PATCH /businesses/me: solo el campo de la sección que se guardó. */
 export type BusinessSettingsInput =
   | { name: string }
+  | { businessType: BusinessType }
   | { peyApiKey: string }
   | { peyWebhookSecret: string };
 
@@ -21,6 +23,12 @@ export function parseBusinessSettings(
             ok: false,
             fieldErrors: { name: 'El nombre del negocio debe tener de 1 a 30 caracteres' },
           };
+    }
+    case 'businessType': {
+      const businessType = field(form, 'businessType');
+      return isBusinessType(businessType)
+        ? { ok: true, data: { businessType } }
+        : { ok: false, fieldErrors: { businessType: 'Elige el giro de tu negocio' } };
     }
     case 'apiKey': {
       const peyApiKey = field(form, 'peyApiKey');

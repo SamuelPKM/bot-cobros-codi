@@ -11,6 +11,7 @@ export function toPublicBusiness(
   return {
     id: business.id,
     name: business.name,
+    businessType: business.businessType,
     peyApiKeyLast4: business.peyApiKeyLast4,
     webhookConfigured: Boolean(business.peyWebhookSecretSealed),
     webhookUrl: `${publicBaseUrl ?? ''}/webhooks/pey/${business.webhookSlug}`,

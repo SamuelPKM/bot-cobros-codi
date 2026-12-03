@@ -1,4 +1,9 @@
-import { IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsIn, IsOptional, IsString, Length, Matches } from 'class-validator';
+import {
+  BUSINESS_TYPE_MESSAGE,
+  BUSINESS_TYPES,
+  type BusinessType,
+} from '../types/business-type';
 import {
   API_KEY_MESSAGE,
   BUSINESS_NAME_MAX,
@@ -13,6 +18,10 @@ export class UpdateBusinessDto {
   @Length(1, BUSINESS_NAME_MAX, { message: BUSINESS_NAME_MESSAGE })
   @Matches(/\S/, { message: BUSINESS_NAME_MESSAGE })
   name?: string;
+
+  @IsOptional()
+  @IsIn([...BUSINESS_TYPES], { message: BUSINESS_TYPE_MESSAGE })
+  businessType?: BusinessType;
 
   /** Se valida con pey antes de guardarla. */
   @IsOptional()
