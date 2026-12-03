@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/panel', '/invitacion', '/pago', '/api'],
+      // /facturar/ (con diagonal) son las descargas de facturas; /facturar sí se indexa.
+      disallow: ['/panel', '/invitacion', '/pago', '/api', '/facturar/'],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

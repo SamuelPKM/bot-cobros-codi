@@ -3,6 +3,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** El cuerpo de la respuesta, por si trae más datos (p. ej. `field` o `invoice`). */
+    readonly data?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -21,6 +23,8 @@ export interface ApiRequestOptions {
    * imagen: { body, contentType }. Por defecto JSON.
    */
   responseType?: 'json' | 'text' | 'binary';
+  /** Header Accept de una llamada binaria que no es imagen (p. ej. 'application/pdf'). */
+  accept?: string;
 }
 
 /** Respuesta de una llamada con responseType 'binary'. */
@@ -51,7 +55,7 @@ export function createApiClient({ baseUrl, fetch, headers: fixed = {} }: ApiClie
     const headers = new Headers({
       ...fixed,
       ...options.headers,
-      accept: asText ? 'text/csv' : asBinary ? 'image/*' : 'application/json',
+      accept: options.accept ?? (asText ? 'text/csv' : asBinary ? 'image/*' : 'application/json'),
     });
     if (options.body !== undefined && !isForm) headers.set('content-type', 'application/json');
     if (options.token) headers.set('authorization', `Bearer ${options.token}`);
@@ -83,7 +87,7 @@ export function createApiClient({ baseUrl, fetch, headers: fixed = {} }: ApiClie
       // TextDecoder con ignoreBOM conserva el BOM, que Excel necesita para leer los acentos.
       return new TextDecoder('utf-8', { ignoreBOM: true }).decode(await response.arrayBuffer()) as T;
     const data: unknown = await response.json().catch(() => null);
-    if (!response.ok) throw new ApiError(response.status, messageOf(data));
+    if (!response.ok) throw new ApiError(response.status, messageOf(data), data);
     return data as T;
   }
 

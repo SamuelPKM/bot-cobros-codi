@@ -45,6 +45,8 @@ export const routes = {
   login: '/entrar',
   demo: '/demo',
   privacy: '/privacidad',
+  /** Portal donde el cliente final saca su factura con el código de su compra. */
+  invoicePortal: '/facturar',
   peyPortal: 'https://portal.mipey.mx',
 } as const;
 
@@ -156,12 +158,14 @@ export const tipAndInvoice = {
     sampleCode: 'K7Q2M9XP',
     sampleNote: 'Código de ejemplo. Uno por cada pago confirmado.',
     steps: [
-      'Tu cliente entra al portal de facturación con su código.',
+      'Tu cliente entra a [la página de facturación](/facturar) con su código.',
       'Captura su RFC, régimen fiscal, uso del CFDI, código postal y correo.',
       'Descarga su factura timbrada.',
     ],
     files: ['PDF', 'XML'],
     note: 'Configuras tus datos fiscales y tu CSD una sola vez desde Ajustes. No necesitas contratar otro servicio de facturación. La propina no se factura.',
+    /** Llamado para quien llega con un código de compra. */
+    portalCta: '¿Te dieron un código? Factura tu compra',
   },
 };
 
@@ -293,7 +297,12 @@ export const faqs: Faq[] = [
   {
     question: '¿Puedo darle factura a mi cliente?',
     answer:
-      'Sí. Cada pago confirmado tiene un código de factura. Tu cliente lo usa en el portal de facturación, captura sus datos fiscales y descarga su PDF y XML. Tú sólo configuras tus datos fiscales y tu CSD una vez.',
+      'Sí. Cada pago confirmado tiene un código de factura. Tu cliente lo usa en [la página de facturación](/facturar), captura sus datos fiscales y descarga su PDF y XML. Tú sólo configuras tus datos fiscales y tu CSD una vez.',
+  },
+  {
+    question: 'Compré en un negocio que usa Cóbrale. ¿Cómo saco mi factura?',
+    answer:
+      'Entra a [la página de facturación](/facturar) y escribe el código que te dio el negocio (8 caracteres, por ejemplo ABCD-2345). Revisas la compra, capturas tu RFC, régimen, uso del CFDI, código postal y correo, y descargas tu factura en PDF y XML.',
   },
   {
     question: '¿Cómo funciona la propina?',
@@ -336,8 +345,9 @@ export const footer = {
 export const navLinks = [
   { href: '#metodos', label: 'Formas de cobro' },
   { href: '#factura', label: 'Propina y factura' },
-  { href: '#canales', label: 'App, web y WhatsApp' },
+  { href: '#canales', label: 'Canales' },
   { href: '#equipo', label: 'Equipo y reportes' },
   { href: '#precio', label: 'Precio' },
   { href: '#preguntas', label: 'Preguntas' },
+  { href: routes.invoicePortal, label: 'Facturar' },
 ];

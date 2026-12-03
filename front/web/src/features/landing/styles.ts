@@ -28,5 +28,15 @@ export const smallPrimaryButton = `${button} border-transparent bg-pine px-4 py-
 /** Tarjeta con borde. */
 export const card = 'min-w-0 rounded-[14px] border border-line bg-card';
 
+/** Campo de formulario (texto o lista). */
+export const input =
+  'w-full min-w-0 rounded-xl border border-line bg-card px-3.5 py-3 text-base text-ink placeholder:text-muted focus:border-pine focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-expired';
+
+export const label = 'grid gap-1.5 text-[0.9375rem] font-semibold';
+
+export const fieldHint = 'text-sm font-normal text-muted';
+
+export const fieldError = 'text-sm font-semibold text-expired';
+
 /** Cuadro del ícono de una tarjeta. */
 export const iconBox = 'grid size-11 place-items-center rounded-xl bg-pine-soft text-pine';

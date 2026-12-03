@@ -99,6 +99,8 @@ put web/FRONT_PROXY_SECRET "$(aws ssm get-parameter --name "$PREFIX/api/FRONT_PR
 put api/DATABASE_SSL true String
 put api/PUBLIC_BASE_URL "https://$API_DOMAIN" String
 put api/FRONTEND_URL "https://$SITE_DOMAIN" String
+# El portal de facturación vive en la web (/facturar); {code} lo llena la API.
+put api/INVOICE_PORTAL_URL "https://$SITE_DOMAIN/facturar?codigo={code}" String
 put api/TRUST_PROXY true String
 put api/DEMO_MAX_AMOUNT 1 String
 # La web llama a la API por la red interna de Docker, sin salir a internet.

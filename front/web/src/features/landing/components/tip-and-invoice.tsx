@@ -1,5 +1,7 @@
-import { tipAndInvoice } from '../content';
-import { card, h3, wrap } from '../styles';
+import Link from 'next/link';
+import { routes, tipAndInvoice } from '../content';
+import { card, ghostButton, h3, wrap } from '../styles';
+import { RichText } from './rich-text';
 import { SectionHead } from './section-head';
 
 /** Propina en el mismo pago y factura con código. */
@@ -53,7 +55,9 @@ export function TipAndInvoice() {
             </div>
             <ol className="grid list-decimal gap-2 pl-5 marker:font-tech marker:font-semibold marker:text-pine">
               {invoice.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>
+                  <RichText text={step} />
+                </li>
               ))}
             </ol>
             <div aria-label="Formatos de la factura" className="flex gap-2">
@@ -67,6 +71,9 @@ export function TipAndInvoice() {
               ))}
             </div>
             <p className="text-muted">{invoice.note}</p>
+            <Link href={routes.invoicePortal} className={`${ghostButton} justify-self-start`}>
+              {invoice.portalCta}
+            </Link>
           </article>
         </div>
       </div>

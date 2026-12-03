@@ -34,6 +34,10 @@ export function Closing() {
           </span>
           <p className="max-w-[40rem]">
             {footer.disclaimer} ·{' '}
+            <Link href={routes.invoicePortal} className="text-ink underline underline-offset-2">
+              Facturar una compra
+            </Link>{' '}
+            ·{' '}
             <Link href={routes.privacy} className="text-ink underline underline-offset-2">
               Aviso de privacidad
             </Link>

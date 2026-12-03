@@ -13,7 +13,7 @@ export function LandingHeader({ links }: { links: { href: string; label: string 
           <LogoMark size={32} />
           Cóbrale
         </a>
-        <nav aria-label="Secciones" className="ml-auto hidden gap-5 text-[0.9375rem] min-[1120px]:flex">
+        <nav aria-label="Secciones" className="ml-auto hidden gap-4 text-[0.9375rem] whitespace-nowrap min-[1120px]:flex">
           {links.map((link) => (
             <a key={link.href} href={link.href} className="text-muted hover:text-ink">
               {link.label}
