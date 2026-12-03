@@ -41,6 +41,9 @@
   --color-paid: var(--l-paid);
   --color-pending: var(--l-pending);
   --color-expired: var(--l-expired);
+  --color-deep: var(--l-deep);
+  --color-on-deep: var(--l-on-deep);
+  --color-on-deep-muted: var(--l-on-deep-muted);
 
   --font-display: var(--font-bricolage), "Segoe UI", system-ui, sans-serif;
   --font-text: var(--font-instrument), "Segoe UI", system-ui, sans-serif;

@@ -12,13 +12,13 @@ import { SectionHead } from './section-head';
 export function Pricing({ plan, showPending }: { plan: Plan | null; showPending: boolean }) {
   if (!plan && !showPending) return null;
   return (
-    <section id="precio" className="pb-14 md:pb-20">
+    <section id="precio" className="py-14 md:py-20">
       <div className={wrap}>
-        <SectionHead label="Precio" title="Un precio claro, sin letras chiquitas." />
+        <SectionHead title="Un precio claro, sin letras chiquitas." />
         <div className="grid items-start gap-4 md:grid-cols-2">
           {plan ? (
             <article className="grid min-w-0 gap-4 rounded-[14px] border border-pine bg-card p-6 ring-1 ring-pine ring-inset md:p-8">
-              <span className="font-tech text-xs font-semibold uppercase tracking-[0.1em] text-muted">{plan.name}</span>
+              <span className="text-[0.9375rem] font-semibold text-pine">{plan.name}</span>
               <p className="font-display text-[clamp(2.25rem,5vw,3.25rem)] font-extrabold leading-none tracking-[-0.03em]">
                 {plan.price}
                 <small className="ml-2 font-text text-base font-medium tracking-normal text-muted">{plan.period}</small>

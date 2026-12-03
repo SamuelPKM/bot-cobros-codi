@@ -51,7 +51,6 @@ export const routes = {
 } as const;
 
 export const hero = {
-  eyebrow: 'Cobros con CoDi · México',
   titleStart: 'Cobra con un mensaje.',
   titleMark: 'Te pagan',
   titleEnd: 'desde su banco.',
@@ -86,7 +85,6 @@ export const chat: ChatMessage[] = [
 ];
 
 export const audience = {
-  eyebrow: 'Para quien vive de su oficio',
   title: 'Deja de revisar transferencias a mano.',
   lede:
     'Si cobras en efectivo o pides que te transfieran y luego revisas el banco para confirmar, Cóbrale te avisa en cuanto entra el pago. Sin rentar terminal y sin que tu cliente instale nada: paga desde la app de su banco.',
@@ -112,7 +110,6 @@ export const audience = {
 export type MethodIcon = 'push' | 'qr' | 'link';
 
 export const methods = {
-  eyebrow: 'Tres formas de cobrar el mismo pedido',
   title: 'Si el plan A falla, el cobro sigue vivo.',
   lede:
     'Un cobro no se pierde porque el cliente cambió de celular o no vio la notificación. Desde el mismo cobro generas un QR o una liga, sin volver a capturar nada.',
@@ -139,7 +136,6 @@ export const methods = {
 };
 
 export const tipAndInvoice = {
-  eyebrow: 'Propina y factura',
   title: 'Lo que pasa después del cobro, también resuelto.',
   tip: {
     title: 'Propina en el mismo pago',
@@ -170,7 +166,6 @@ export const tipAndInvoice = {
 };
 
 export const steps = {
-  eyebrow: 'Cómo funciona',
   title: 'De cero a tu primer cobro en una tarde.',
   lede:
     'Cóbrale se conecta con tu propia cuenta de pey, el proveedor que procesa los pagos CoDi. El dinero llega a tu cuenta, no pasa por nosotros.',
@@ -194,7 +189,6 @@ export const steps = {
 export type ChannelIcon = 'whatsapp' | 'phone' | 'web';
 
 export const channels = {
-  eyebrow: 'App, web y WhatsApp',
   title: 'Cobra desde donde ya estás.',
   lede: 'Los tres usan la misma cuenta y los mismos cobros. Lo que cobras por WhatsApp aparece en la app y en la web.',
   items: [
@@ -212,7 +206,7 @@ export const channels = {
     {
       icon: 'phone' as ChannelIcon,
       title: 'App para tu equipo',
-      text: 'Para quien cobra en el negocio. Nuevo cobro en segundos y el estado cambia a "✅ Pagado" en vivo.',
+      text: 'Para quien cobra en el negocio. Nuevo cobro en segundos y el estado cambia a "Pagado" en vivo.',
       points: [
         'Aviso "Pago recibido" en el celular',
         'Plan B con QR o liga del mismo cobro',
@@ -229,7 +223,6 @@ export const channels = {
 };
 
 export const team = {
-  eyebrow: 'Equipo y reportes',
   title: 'Tú ves todo. Cada vendedor ve lo suyo.',
   features: [
     {
@@ -260,7 +253,6 @@ export const team = {
 };
 
 export const trust = {
-  eyebrow: 'Confianza',
   title: 'Diseñado para no cobrar dos veces.',
   main: {
     title: 'Un cobro se envía una vez. Nunca se reintenta solo.',
@@ -332,7 +324,6 @@ export const faqs: Faq[] = [
 ];
 
 export const closing = {
-  eyebrow: 'Empieza hoy',
   title: 'Tu próximo cobro puede llegar en un mensaje.',
 };
 

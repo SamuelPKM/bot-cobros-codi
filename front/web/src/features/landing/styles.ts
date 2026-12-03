@@ -8,8 +8,6 @@ export const wrap =
 /** Espacio vertical de una sección. */
 export const section = 'py-14 md:py-20';
 
-export const eyebrow = 'font-tech text-xs font-semibold uppercase tracking-[0.12em] text-pine';
-
 export const h2 = 'font-display text-[clamp(2rem,4.2vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-balance';
 
 export const h3 = 'font-display text-xl font-bold leading-tight tracking-[-0.01em] text-balance';
@@ -23,7 +21,12 @@ export const primaryButton = `${button} border-transparent bg-pine px-5 py-3.5 t
 
 export const ghostButton = `${button} border-line bg-card px-5 py-3.5 text-ink hover:border-ink`;
 
-export const smallPrimaryButton = `${button} border-transparent bg-pine px-4 py-2.5 text-[0.9375rem] text-paper hover:brightness-110`;
+/** Botones sobre la banda oscura (bg-deep): verde lima para que destaque en los dos temas. */
+export const deepPrimaryButton = `${button} border-transparent bg-lime-dot px-5 py-3.5 text-[#0f241d] hover:brightness-105`;
+
+export const deepGhostButton = `${button} border-on-deep/30 bg-transparent px-5 py-3.5 text-on-deep hover:border-on-deep`;
+
+export const smallPrimaryButton = `${button} min-h-11 border-transparent bg-pine px-4 py-2.5 text-[0.9375rem] text-paper hover:brightness-110`;
 
 /** Tarjeta con borde. */
 export const card = 'min-w-0 rounded-[14px] border border-line bg-card';

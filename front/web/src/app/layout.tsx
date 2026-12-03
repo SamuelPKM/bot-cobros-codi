@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
 import './globals.css';
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
+// Geist es la letra del panel; la landing usa las suyas. Sin precarga, la landing no la
+// descarga (no la usa) y el panel la pide al pintar.
+const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'], preload: false });
 
 export const metadata: Metadata = {
   title: 'Cóbrale',

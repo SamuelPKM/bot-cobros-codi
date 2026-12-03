@@ -29,10 +29,9 @@ export function ContactSection({ contact, showPending }: { contact: Contact | nu
   const hasData = Boolean(contact?.whatsapp || contact?.email);
   if (!hasData && !showPending) return null;
   return (
-    <section id="contacto" className="pb-14 md:pb-20">
+    <section id="contacto" className="py-14 md:py-20">
       <div className={wrap}>
         <SectionHead
-          label="Contacto"
           title="¿Tienes dudas antes de registrarte?"
           lede="Escríbenos y te ayudamos a conectar tu cuenta de pey o a hacer tu primer cobro."
         />

@@ -1,16 +1,15 @@
 import { team } from '../content';
-import { eyebrow, h2, wrap } from '../styles';
+import { h2, wrap } from '../styles';
 import { CheckIcon } from './icons';
 
 /** Roles, topes, corte y reportes, con un recibo de ejemplo del día. */
 export function TeamAndReports() {
   const { receipt } = team;
   return (
-    <section id="equipo" className="pb-14 md:pb-20">
-      <div className={`${wrap} grid items-center gap-12 lg:grid-cols-2`}>
+    <section id="equipo" className="border-y border-line bg-band">
+      <div className={`${wrap} grid items-center gap-12 py-14 md:py-24 lg:grid-cols-2`}>
         <div className="min-w-0">
-          <p className={eyebrow}>{team.eyebrow}</p>
-          <h2 className={`${h2} mt-4`}>{team.title}</h2>
+          <h2 className={h2}>{team.title}</h2>
           <ul className="mt-6 grid gap-4">
             {team.features.map((feature) => (
               <li key={feature.title} className="grid grid-cols-[28px_minmax(0,1fr)] gap-3">

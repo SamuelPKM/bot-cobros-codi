@@ -8,9 +8,9 @@ import { SectionHead } from './section-head';
 export function TipAndInvoice() {
   const { tip, invoice } = tipAndInvoice;
   return (
-    <section id="factura" className="pb-14 md:pb-20">
+    <section id="factura" className="py-14 md:py-24">
       <div className={wrap}>
-        <SectionHead label={tipAndInvoice.eyebrow} title={tipAndInvoice.title} />
+        <SectionHead title={tipAndInvoice.title} />
         <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <article aria-label="Ejemplo de cobro con propina" className={`${card} grid content-start gap-4 p-6 md:p-8`}>
             <h3 className={h3}>{tip.title}</h3>
@@ -53,7 +53,7 @@ export function TipAndInvoice() {
               </span>
               <small className="max-w-[16rem] text-[0.8125rem] text-muted">{invoice.sampleNote}</small>
             </div>
-            <ol className="grid list-decimal gap-2 pl-5 marker:font-tech marker:font-semibold marker:text-pine">
+            <ol className="grid list-decimal gap-2 pl-5 marker:font-display marker:font-bold marker:text-pine">
               {invoice.steps.map((step) => (
                 <li key={step}>
                   <RichText text={step} />

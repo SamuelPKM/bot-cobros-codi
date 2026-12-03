@@ -22,6 +22,10 @@
   --l-paid: #047857;
   --l-pending: #a16207;
   --l-expired: #9f3a2c;
+  /* Banda oscura (Cómo funciona y el cierre): el punto fuerte de la página en los dos temas. */
+  --l-deep: #0f2a21;
+  --l-on-deep: #eef7f2;
+  --l-on-deep-muted: #a9c6b8;
   color-scheme: light;
 }
 
@@ -41,6 +45,9 @@
     --l-paid: #4ade80;
     --l-pending: #facc15;
     --l-expired: #f0907f;
+    --l-deep: #133b2e;
+    --l-on-deep: #eef7f2;
+    --l-on-deep-muted: #b0cdbf;
     color-scheme: dark;
   }
 }
@@ -60,6 +67,9 @@
   --l-paid: #4ade80;
   --l-pending: #facc15;
   --l-expired: #f0907f;
+  --l-deep: #133b2e;
+  --l-on-deep: #eef7f2;
+  --l-on-deep-muted: #b0cdbf;
   color-scheme: dark;
 }
 
@@ -88,9 +98,28 @@
 }
 
 .landing :focus-visible {
-  outline: 3px solid #10b981;
+  outline: 3px solid var(--l-pine);
   outline-offset: 3px;
   border-radius: 6px;
+}
+/* Lo que pinta el navegador también lleva la paleta: selección, cursor y barra de scroll. */
+.landing ::selection {
+  background: var(--l-lime-dot);
+  color: #0f241d;
+}
+.landing {
+  caret-color: var(--l-pine);
+}
+:root:has(.landing) {
+  scrollbar-color: #9fb5ab #fcfdfc;
+}
+:root:has(.landing[data-theme='dark']) {
+  scrollbar-color: #2f4a3f #0b1612;
+}
+@media (prefers-color-scheme: dark) {
+  :root:has(.landing:not([data-theme='light'])) {
+    scrollbar-color: #2f4a3f #0b1612;
+  }
 }
 
 /* Resaltado tipo marcador en el título principal. */
@@ -104,21 +133,106 @@
   padding-inline: 0.05em;
 }
 
-/* Mensajes del chat de la portada. */
+/*
+ * Chat de la portada: se reproduce como conversación. Cada mensaje entra en su turno
+ * (los retrasos los pone hero.tsx) y antes de cada respuesta salen los puntos de
+ * "escribiendo…". El aviso de pagado destella una vez. Los mensajes ya ocupan su lugar
+ * desde el inicio, así que la caja no salta.
+ */
 .landing .chat-msg {
-  animation: landing-rise 0.5s ease both;
+  transform-origin: bottom left;
+  animation: chat-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
-@keyframes landing-rise {
+.landing .chat-out {
+  transform-origin: bottom right;
+}
+.landing .chat-paid {
+  animation:
+    chat-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) both,
+    chat-paid 1.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes chat-in {
   from {
-    opacity: 0.25;
-    transform: translateY(6px);
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes chat-paid {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--l-paid) 45%, transparent);
   }
   to {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--l-paid) 0%, transparent);
+  }
+}
+.landing .chat-typing {
+  opacity: 0;
+  transform-origin: bottom left;
+  animation: chat-typing var(--typing, 0.8s) linear both;
+}
+@keyframes chat-typing {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  15%,
+  85% {
     opacity: 1;
     transform: none;
   }
+  100% {
+    opacity: 0;
+  }
 }
-
+.landing .chat-typing i {
+  animation: chat-dot 0.8s ease-in-out infinite;
+}
+.landing .chat-typing i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.landing .chat-typing i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+/*
+ * Pasos de "Cómo funciona": entran escalonados conforme llegan al scroll. Solo donde el
+ * navegador sabe atar una animación al scroll; en los demás se ven quietos, como siempre.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing .step-in {
+      animation: step-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .landing .step-in:nth-child(2) {
+      animation-range: entry 10% entry 80%;
+    }
+    .landing .step-in:nth-child(3) {
+      animation-range: entry 20% entry 90%;
+    }
+    .landing .step-in:nth-child(4) {
+      animation-range: entry 30% entry 100%;
+    }
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
 /* Borde dentado del recibo de "Corte de hoy". */
 .landing .receipt::after {
   content: '';
@@ -129,28 +243,29 @@
     repeat-x;
 }
 
-/* Preguntas frecuentes: + que gira al abrir. */
+/* Preguntas frecuentes: el + (un SVG) gira al abrir. */
 .landing .faq summary {
   list-style: none;
 }
 .landing .faq summary::-webkit-details-marker {
   display: none;
 }
-.landing .faq summary::after {
-  content: '+';
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  color: var(--l-pine);
-  transition: transform 0.2s ease;
+.landing .faq .faq-icon {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.landing .faq details[open] summary::after {
+.landing .faq details[open] .faq-icon {
   transform: rotate(45deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing .chat-msg {
+  .landing .chat-msg,
+  .landing .chat-paid {
     animation: none;
   }
-  .landing .faq summary::after {
+  .landing .chat-typing {
+    display: none;
+  }
+  .landing .faq .faq-icon {
     transition: none;
   }
 }

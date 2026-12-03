@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { MoonIcon, SunIcon } from './icons';
 
 const STORAGE_KEY = 'cobrale-tema';
+/** Aviso entre botones de tema (el del encabezado y el del menú) para que su etiqueta coincida. */
+const THEME_EVENT = 'cobrale-tema';
 type Theme = 'light' | 'dark';
 
 function landingRoot(): HTMLElement | null {
@@ -35,14 +37,18 @@ export function ThemeToggle() {
   const [label, setLabel] = useState('Cambiar tema');
 
   useEffect(() => {
+    // El script del layout ya aplicó el tema guardado antes de pintar; esto lo cubre al
+    // llegar con una navegación del lado del cliente (ahí ese script no corre).
     const saved = savedTheme();
     if (saved) {
       const root = landingRoot();
       if (root) root.dataset.theme = saved;
     }
     // Sincroniza la etiqueta con el tema que ya está en pantalla (se resolvió por CSS).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLabel(currentTheme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+    const sync = () => setLabel(currentTheme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+    sync();
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
   }, []);
 
   function toggle() {
@@ -54,7 +60,7 @@ export function ThemeToggle() {
     } catch {
       // Sin almacenamiento (modo privado): el cambio dura mientras la página esté abierta.
     }
-    setLabel(next === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+    window.dispatchEvent(new Event(THEME_EVENT));
   }
 
   return (
@@ -63,7 +69,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title="Cambiar tema"
-      className="grid size-10 flex-none place-items-center rounded-full border border-line bg-card text-ink transition hover:border-ink active:scale-95 motion-reduce:transition-none"
+      className="grid size-11 flex-none place-items-center rounded-full border border-line bg-card text-ink transition hover:border-ink active:scale-95 motion-reduce:transition-none"
     >
       <span className="theme-moon">
         <MoonIcon />

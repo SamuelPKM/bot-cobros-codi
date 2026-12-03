@@ -9,7 +9,7 @@ import { cleanCode } from '@/features/invoice-portal/policies/invoice-form.polic
 import { getCatalogs, getPurchase } from '@/features/invoice-portal/services/invoice-portal.service';
 import { ThemeToggle } from '@/features/landing/components/theme-toggle';
 import { footer, routes } from '@/features/landing/content';
-import { eyebrow, lede, wrap } from '@/features/landing/styles';
+import { lede, wrap } from '@/features/landing/styles';
 import { ApiError } from '@/shared/api/api-client';
 import { LogoMark } from '@/shared/ui/logo';
 
@@ -46,7 +46,6 @@ export default function FacturarPage({ searchParams }: PageProps<'/facturar'>) {
 
       <main className={`${wrap} grid max-w-[44rem] gap-8 py-12 md:py-16`}>
         <div className="grid gap-4">
-          <p className={eyebrow}>Facturación</p>
           <h1 className="font-display text-[clamp(2.25rem,5vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-balance">
             Factura tu compra
           </h1>

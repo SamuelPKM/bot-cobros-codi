@@ -1,7 +1,7 @@
 import { contact as defaultContact, navLinks, pricing as defaultPricing, type Contact, type Plan } from './content';
 import { Audience } from './components/audience';
 import { Channels } from './components/channels';
-import { Closing } from './components/closing';
+import { Closing, Footer } from './components/closing';
 import { ContactSection } from './components/contact-section';
 import { Faq } from './components/faq';
 import { Hero } from './components/hero';
@@ -35,7 +35,7 @@ export function LandingPage({
   return (
     <>
       <LandingHeader links={links} />
-      <main>
+      <main id="contenido">
         <Hero />
         <Audience />
         <Methods />
@@ -47,8 +47,9 @@ export function LandingPage({
         <Pricing plan={pricing} showPending={showPending} />
         <Faq />
         <ContactSection contact={contact} showPending={showPending} />
+        <Closing />
       </main>
-      <Closing />
+      <Footer />
     </>
   );
 }
