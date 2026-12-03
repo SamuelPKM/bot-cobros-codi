@@ -1,5 +1,6 @@
 import { centsToPesos } from '../../../shared/money/money';
 import { DELIVERIES_SHOWN } from '../../invoicing/constants/invoicing.constants';
+import { publicInvoiceStatus } from '../../invoicing/policies/invoice-status.policy';
 import type { InvoiceCodeDelivery } from '../../invoicing/entities/invoice-code-delivery.entity';
 import type { PublicDeliveryRecord } from '../../invoicing/interfaces/invoice-delivery.interfaces';
 import type { Charge } from '../entities/charge.entity';
@@ -65,8 +66,11 @@ export function toPublicCharge(charge: Charge): PublicCharge {
     invoicing: charge.invoiceCode
       ? {
           code: charge.invoiceCode,
-          status: charge.invoiceStatus ?? 'available',
+          status: publicInvoiceStatus(charge.invoiceStatus),
           deliveries: toPublicDeliveries(charge.invoiceDeliveries),
+          creditNote: charge.creditNoteUuid
+            ? { uuid: charge.creditNoteUuid }
+            : null,
         }
       : null,
   };

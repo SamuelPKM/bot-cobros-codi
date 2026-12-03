@@ -20,7 +20,7 @@ export interface Purchase {
   concept: string | null;
   /** Pesos, sin propina: es lo que se factura. */
   subtotal: number;
-  status: 'available' | 'invoiced';
+  status: 'available' | 'invoiced' | 'expired';
   invoice: IssuedInvoice | null;
 }
 

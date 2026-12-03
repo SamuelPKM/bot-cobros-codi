@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentType, SVGProps } from 'react';
-import { HomeIcon, PlusIcon, ReceiptIcon, SettingsIcon, TeamIcon } from './icons';
+import { HomeIcon, InvoiceIcon, PlusIcon, ReceiptIcon, SettingsIcon, TeamIcon } from './icons';
 
 interface NavItem {
   href: string;
@@ -15,6 +15,7 @@ interface NavItem {
 const ITEMS: NavItem[] = [
   { href: '/panel', label: 'Inicio', icon: HomeIcon },
   { href: '/panel/cobros', label: 'Cobros', icon: ReceiptIcon },
+  { href: '/panel/facturas', label: 'Facturas', icon: InvoiceIcon, adminOnly: true },
   { href: '/panel/equipo', label: 'Equipo', icon: TeamIcon, adminOnly: true },
   { href: '/panel/ajustes', label: 'Ajustes', icon: SettingsIcon },
 ];

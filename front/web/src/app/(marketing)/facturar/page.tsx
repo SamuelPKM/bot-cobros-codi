@@ -99,6 +99,17 @@ async function Portal({ searchParams }: { searchParams: PageProps<'/facturar'>['
       </div>
     );
 
+  if (purchase.status === 'expired')
+    return (
+      <div className="grid gap-6">
+        <PurchaseSummary purchase={purchase} />
+        <p role="alert" className="rounded-xl border border-expired/40 bg-card p-4 font-semibold text-expired">
+          Ya pasó el plazo para facturar esta compra (3 meses desde la compra). Pide tu factura directamente al
+          negocio.
+        </p>
+      </div>
+    );
+
   const catalogs = await getCatalogs().catch((error: unknown) => {
     if (error instanceof ApiError) return error;
     throw error;

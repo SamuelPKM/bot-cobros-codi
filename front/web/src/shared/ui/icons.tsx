@@ -34,6 +34,13 @@ export const ReceiptIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const InvoiceIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M11.5 2.5H5.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-10l-4-4Z" />
+    <path d="M11.5 2.5v4h4M7.5 10.5h5M7.5 13.5h5" />
+  </Icon>
+);
+
 export const TeamIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="7.5" cy="7" r="2.75" />

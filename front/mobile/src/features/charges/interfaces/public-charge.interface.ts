@@ -29,9 +29,15 @@ export interface PublicCharge {
   createdAt: string;
   attempts: PublicAttempt[];
   /** Código de facturación: solo existe si está pagado y el negocio factura. */
-  invoicing: { code: string; status: string; deliveries: InvoiceDeliveryRecord[] } | null;
+  invoicing: {
+    code: string;
+    status: InvoicingStatus;
+    deliveries: InvoiceDeliveryRecord[];
+    creditNote: { uuid: string } | null;
+  } | null;
 }
 
+export type InvoicingStatus = 'available' | 'invoicing' | 'invoiced' | 'in_global';
 export type InvoiceChannel = 'whatsapp' | 'email';
 
 export interface InvoiceDeliveryRecord {

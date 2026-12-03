@@ -75,14 +75,18 @@ export interface FacturapiClientOptions {
   timeoutMs?: number;
 }
 
+/** Datos fiscales de un cliente (Facturapi los valida contra el SAT). */
+export interface CustomerInput {
+  legalName: string;
+  taxId: string;
+  taxSystem: string;
+  zip: string;
+  email: string;
+}
+
 export interface CreateInvoiceInput {
-  customer: {
-    legalName: string;
-    taxId: string;
-    taxSystem: string;
-    zip: string;
-    email: string;
-  };
+  /** Los datos del cliente, o el id de un cliente ya creado en Facturapi. */
+  customer: CustomerInput | { id: string };
   /** c_UsoCFDI. */
   use: string;
   /** c_FormaPago (03 = transferencia). */
@@ -125,13 +129,85 @@ export interface InvoiceFile {
 export interface FacturapiInvoicesApi {
   /** POST /invoices. Nunca se reintenta: podría timbrar dos veces. */
   createInvoice(input: CreateInvoiceInput): Promise<FacturapiInvoice>;
+  /** POST /customers: crea el cliente (valida contra el SAT) y devuelve su id. Nunca se reintenta. */
+  createCustomer(input: CustomerInput): Promise<{ id: string }>;
+  /** POST /invoices tipo E (nota de crédito a público en general). Nunca se reintenta con otra clave. */
+  createCreditNote(input: CreateCreditNoteInput): Promise<FacturapiInvoice>;
+  /** POST /invoices (global al público en general). Nunca se reintenta con otra clave. */
+  createGlobalInvoice(
+    input: CreateGlobalInvoiceInput,
+  ): Promise<FacturapiInvoice>;
   /** GET /invoices?external_id=: la factura timbrada con ese identificador, o null. */
   findInvoiceByExternalId(externalId: string): Promise<FacturapiInvoice | null>;
-  /** POST /invoices/{id}/email. */
-  sendInvoiceEmail(invoiceId: string, email: string): Promise<void>;
+  /** POST /invoices/{id}/email; sin correo, Facturapi lo manda al correo del cliente. */
+  sendInvoiceEmail(invoiceId: string, email?: string): Promise<void>;
   /** GET /invoices/{id}/pdf | xml. */
   downloadInvoice(
     invoiceId: string,
     format: 'pdf' | 'xml',
   ): Promise<InvoiceFile>;
+}
+
+/** Un concepto de la factura global: una venta. */
+export interface GlobalInvoiceItem {
+  description: string;
+  productKey: string;
+  /** Pesos con IVA incluido. */
+  price: number;
+  /** 0.16 o 0. */
+  taxRate: number;
+  /** NoIdentificacion: el código de facturación de la venta (o CB-<id>). */
+  sku: string;
+}
+
+/** Factura global al público en general. */
+export interface CreateGlobalInvoiceInput {
+  customer: {
+    legalName: string;
+    taxId: string;
+    taxSystem: string;
+    zip: string;
+  };
+  use: string;
+  paymentForm: string;
+  paymentMethod: 'PUE' | 'PPD';
+  /** Periodo que ampara: siempre diario. */
+  global: { periodicity: 'day'; months: string; year: number };
+  items: GlobalInvoiceItem[];
+  idempotencyKey: string;
+  externalId: string;
+}
+
+/**
+ * Nota de crédito (CFDI de egreso). Confirmado en el OpenAPI de Facturapi
+ * (InvoiceEgresoInput): requeridos type 'E', customer, payment_form e items;
+ * payment_method es opcional y solo admite PUE; use por defecto G02 (aquí
+ * siempre S01 por ser público en general); NO lleva el objeto `global`
+ * (ese solo se exige en facturas de ingreso a público en general);
+ * related_documents es un ARREGLO de {relationship, documents: [uuid]}.
+ */
+export interface CreateCreditNoteInput {
+  customer: {
+    legalName: string;
+    taxId: string;
+    taxSystem: string;
+    zip: string;
+  };
+  use: string;
+  paymentForm: string;
+  paymentMethod: 'PUE';
+  /** c_TipoRelacion y los UUID de los CFDI que esta nota disminuye. */
+  relatedDocuments: { relationship: string; documents: string[] }[];
+  /** Un concepto; `price` en pesos con IVA incluido. */
+  item: {
+    description: string;
+    productKey: string;
+    /** c_ClaveUnidad (ACT = actividad). */
+    unitKey: string;
+    price: number;
+    /** 0.16 o 0. */
+    taxRate: number;
+  };
+  idempotencyKey: string;
+  externalId: string;
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatDateTime, formatMoney, formatPhone } from '@/shared/format/format';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
+import { invoiceColumnLabel } from '../policies/charge-view.policy';
 import { ChargeStatusBadge } from './charge-status-badge';
 
 interface ChargesTableProps {
@@ -19,7 +20,7 @@ export function ChargesTable({ charges, showSeller }: ChargesTableProps) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[44rem] text-left text-sm">
+      <table className="w-full min-w-[50rem] text-left text-sm">
         <thead className="border-b border-zinc-200 bg-zinc-50/60">
           <tr>
             <th className={th}>Estado</th>
@@ -28,6 +29,7 @@ export function ChargesTable({ charges, showSeller }: ChargesTableProps) {
             <th className={th}>Cliente</th>
             <th className={th}>Concepto</th>
             {showSeller && <th className={th}>Cobró</th>}
+            <th className={th}>Factura</th>
             <th className={th}>Fecha</th>
             <th className={th}>
               <span className="sr-only">Detalle</span>
@@ -49,6 +51,9 @@ export function ChargesTable({ charges, showSeller }: ChargesTableProps) {
               <td className={`${td} tabular-nums text-zinc-600`}>{formatPhone(charge.payerPhone)}</td>
               <td className={`${td} max-w-56 truncate text-zinc-800`}>{charge.concept ?? '—'}</td>
               {showSeller && <td className={`${td} whitespace-nowrap text-zinc-600`}>{charge.seller.name}</td>}
+              <td data-col="factura" className={`${td} whitespace-nowrap text-zinc-600`}>
+                {invoiceColumnLabel(charge)}
+              </td>
               <td className={`${td} whitespace-nowrap text-zinc-500`}>{formatDateTime(charge.createdAt)}</td>
               <td className={`${td} text-right`}>
                 <Link

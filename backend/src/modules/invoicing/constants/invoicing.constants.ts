@@ -86,3 +86,65 @@ export const DELIVERY_TOO_MANY =
   'Ya mandaste este código varias veces. Espera un poco.';
 export const DELIVERY_BAD_PHONE = 'Escribe un celular de 10 dígitos.';
 export const DELIVERY_BAD_EMAIL = 'Escribe un correo válido.';
+
+/** Cobro reservado por una factura global que aún no se timbra / ya incluido en una. */
+export const INVOICE_STATUS_IN_GLOBAL_PENDING = 'in_global_pending';
+export const INVOICE_STATUS_IN_GLOBAL = 'in_global';
+
+/** Factura global diaria al público en general. */
+export const GLOBAL_TIME_ZONE = 'America/Mexico_City';
+export const GLOBAL_CUSTOMER = {
+  legalName: 'PUBLICO EN GENERAL',
+  taxId: 'XAXX010101000',
+  taxSystem: '616',
+} as const;
+export const GLOBAL_USE = 'S01';
+/** Conceptos máximos por factura global; si hay más, se parte en varias. */
+export const GLOBAL_MAX_ITEMS = 1000;
+/** Cuántos días atrás busca ventas sin global (por si el servidor estuvo caído). */
+export const GLOBAL_RECOVERY_DAYS = 7;
+/** Espera entre reintentos tras un fallo temporal, en minutos; después, cada hora. */
+export const GLOBAL_RETRY_MINUTES = [1, 5, 15, 60] as const;
+/** Reserva de una global mientras se timbra; pasado este tiempo se puede retomar. */
+export const GLOBAL_LEASE_MINUTES = 2;
+/** Llave del advisory lock del proceso de globales. */
+export const GLOBAL_LOCK_KEY = 727_002;
+export const GLOBAL_DEFAULT_LIST_DAYS = 30;
+export const GLOBAL_MAX_LIST_DAYS = 93;
+
+export const GLOBAL_DAY_NOT_FINISHED =
+  'Solo puedes generar la global de días que ya terminaron.';
+export const GLOBAL_NO_SALES = 'No hubo ventas sin factura ese día.';
+export const GLOBAL_NOT_READY = 'Primero termina de configurar tu facturación.';
+export const GLOBAL_NOT_FOUND = 'No encontramos esa factura global.';
+export const GLOBAL_TEMPORARY_ERROR =
+  'No pudimos comunicarnos con el servicio de facturación. Se reintentará en un momento.';
+
+/**
+ * Nota de crédito (CFDI de egreso) con la que se disminuye la factura global
+ * cuando el cliente pide su factura de una venta que ya iba en ella.
+ */
+export const INVOICE_STATUS_CREDITING = 'crediting';
+export const INVOICE_STATUS_CREDITED = 'credited';
+export const CREDIT_NOTE_PRODUCT_KEY = '84111506';
+export const CREDIT_NOTE_UNIT_KEY = 'ACT';
+/** c_TipoRelacion 01: nota de crédito de los documentos relacionados. */
+export const CREDIT_NOTE_RELATIONSHIP = '01';
+
+/**
+ * Plazo para pedir la factura de una venta que ya está en la global: hasta el
+ * mismo día, N meses después de la venta (fechas de la Ciudad de México). Lo
+ * pidió el usuario: 3 meses. Cámbialo aquí.
+ */
+export const GLOBAL_INVOICE_WINDOW_MONTHS = 3;
+
+/** Días tras la nota de crédito sin factura del cliente para devolver la venta a la siguiente global. */
+export const CREDIT_ABANDON_DAYS = 3;
+/** Espera para reintentar la factura del cliente tras un fallo temporal, en minutos. */
+export const CREDITED_RETRY_MINUTES = 1;
+
+export const INVOICE_WINDOW_EXPIRED =
+  'Ya pasó el plazo para facturar esta compra. Pide tu factura directamente al negocio.';
+export const GLOBAL_CLOSING =
+  'Estamos cerrando la factura del día. Intenta de nuevo en unos minutos.';
+export const INVOICE_FILE_NOT_FOUND = 'No encontramos esa factura.';

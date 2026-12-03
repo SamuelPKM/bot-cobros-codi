@@ -6,6 +6,7 @@ import {
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
+  VirtualColumn,
 } from 'typeorm';
 import { InvoiceCodeDelivery } from '../../invoicing/entities/invoice-code-delivery.entity';
 import { User } from '../../users/entities/user.entity';
@@ -96,6 +97,34 @@ export class Charge {
   /** Último problema que dejó la factura pendiente (sin datos personales). */
   @Column({ name: 'invoice_error', type: 'text', nullable: true })
   invoiceError!: string | null;
+
+  /** Cliente creado en Facturapi para facturar una venta que iba en la global. */
+  @Column({ name: 'facturapi_customer_id', type: 'text', nullable: true })
+  facturapiCustomerId!: string | null;
+
+  /** Uso CFDI que pidió el cliente (se conserva para reintentar su factura). */
+  @Column({ name: 'invoice_use', type: 'varchar', length: 4, nullable: true })
+  invoiceUse!: string | null;
+
+  /** Cuándo reintentar la factura del cliente con la nota de crédito ya emitida. */
+  @Column({ name: 'invoice_retry_at', type: 'timestamptz', nullable: true })
+  invoiceRetryAt!: Date | null;
+
+  /** Intentos de conciliación pendiente de la factura del cliente (espera creciente). */
+  @Column({ name: 'invoice_retry_attempts', type: 'integer', default: 0 })
+  invoiceRetryAttempts!: number;
+
+  /** Día (YYYY-MM-DD, CDMX) en que una venta abandonada vuelve a una global; manda sobre el día de paid_at. */
+  @Column({ name: 'global_due_date', type: 'date', nullable: true })
+  globalDueDate!: string | null;
+
+  /** Folio fiscal de la nota de crédito válida de esta venta, si hay (solo lectura). */
+  @VirtualColumn({
+    type: 'text',
+    query: (alias) =>
+      `(SELECT n.uuid FROM invoices n WHERE n.charge_id = ${alias}.id AND n.kind = 'credit_note' AND n.status = 'valid' ORDER BY n.id DESC LIMIT 1)`,
+  })
+  creditNoteUuid?: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

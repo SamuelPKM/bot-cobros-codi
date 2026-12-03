@@ -5,9 +5,11 @@ import type { PublicCharge } from '../src/modules/charges/interfaces/public-char
 import { INVOICE_DELIVERY_SETTINGS } from '../src/modules/invoicing/constants/invoicing.constants';
 import type { InvoiceDeliverySettings } from '../src/modules/invoicing/interfaces/invoice-delivery.interfaces';
 import { PeyError } from '../src/modules/pey/errors/pey.error';
+import { PaymentCheckService } from '../src/modules/charges/services/payment-check.service';
 import { SweeperService } from '../src/modules/sweeper/services/sweeper.service';
 import { FakeExpoPushClient } from './fakes/fake-expo-push-client';
 import { FakePeyClient } from './fakes/fake-pey-client';
+import { FakePeyClientFactory } from './fakes/fake-pey-client-factory';
 import { FakeWhatsAppClient } from './fakes/fake-whatsapp-client';
 import {
   createTestApp,
@@ -21,6 +23,8 @@ import {
 describe('Barrido: vencer, conciliar con pey y reintentar avisos (e2e)', () => {
   let app: INestApplication;
   let pey: FakePeyClient;
+  let peyFactory: FakePeyClientFactory;
+  let checks: PaymentCheckService;
   let expo: FakeExpoPushClient;
   let whatsapp: FakeWhatsAppClient;
   let delivery: InvoiceDeliverySettings;
@@ -30,7 +34,8 @@ describe('Barrido: vencer, conciliar con pey y reintentar avisos (e2e)', () => {
   let ana: string;
 
   beforeAll(async () => {
-    ({ app, pey, expo, whatsapp } = await createTestApp());
+    ({ app, pey, peyFactory, expo, whatsapp } = await createTestApp());
+    checks = app.get(PaymentCheckService);
     delivery = app.get<InvoiceDeliverySettings>(INVOICE_DELIVERY_SETTINGS);
     http = request(app.getHttpServer());
     db = app.get(DataSource);
@@ -44,7 +49,8 @@ describe('Barrido: vencer, conciliar con pey y reintentar avisos (e2e)', () => {
   beforeEach(async () => {
     resetThrottling(app);
     await resetDatabase(app);
-    pey.reset();
+    peyFactory.reset();
+    checks.clear();
     expo.reset();
     const business = await seedBusiness(app);
     await seedUser(app, business.id, {
@@ -210,5 +216,53 @@ describe('Barrido: vencer, conciliar con pey y reintentar avisos (e2e)', () => {
     await expireAttempts();
     await Promise.all([sweeper.sweep(), sweeper.sweep()]);
     expect(expo.sent).toHaveLength(1);
+  });
+  describe('intentos vigentes: cada minuto se le pregunta a pey (sin esperar a que venzan)', () => {
+    const qrCharge = () =>
+      http
+        .post('/charges')
+        .set('Authorization', `Bearer ${ana}`)
+        .send({ method: 'qr', amount: 1 })
+        .expect(201);
+    const qrChecks = () => peyFactory.keysUsedFor('listQrTransactions').length;
+
+    it('un QR pagado en pey cuyo webhook no llega queda pagado en el siguiente barrido', async () => {
+      await qrCharge();
+      pey.payQr('IDC1');
+      await sweeper.sweep();
+      expect(await getCharge()).toMatchObject({
+        status: 'paid',
+        paidVia: 'qr',
+      });
+      expect(expo.sent).toHaveLength(1);
+    });
+
+    it('no le pregunta a pey por el mismo intento más de una vez por minuto', async () => {
+      await qrCharge();
+      await sweeper.sweep();
+      await sweeper.sweep();
+      await sweeper.sweep();
+      expect(qrChecks()).toBe(1);
+      expect((await getCharge()).status).toBe('pending');
+
+      // Pasado el minuto (aquí: olvidando la última consulta) vuelve a preguntar.
+      checks.clear();
+      pey.payQr('IDC1');
+      await sweeper.sweep();
+      expect(qrChecks()).toBe(2);
+      expect((await getCharge()).status).toBe('paid');
+    });
+
+    it('si pey falla, el barrido sigue y el siguiente vuelve a preguntar', async () => {
+      await qrCharge();
+      pey.failNext(new PeyError('down', { type: 'NETWORK_ERROR' }));
+      await expect(sweeper.sweep()).resolves.toBeUndefined();
+      expect((await getCharge()).status).toBe('pending');
+
+      checks.clear();
+      pey.payQr('IDC1');
+      await sweeper.sweep();
+      expect((await getCharge()).status).toBe('paid');
+    });
   });
 });

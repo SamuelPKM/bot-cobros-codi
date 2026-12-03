@@ -80,8 +80,23 @@ export async function ChargeDetail({ charge }: { charge: PublicCharge }) {
 
       {hasActions && (
         <div className="flex flex-col gap-6 lg:sticky lg:top-10">
-          {charge.status === 'paid' && charge.invoicing && (
+          {charge.status === 'paid' && charge.invoicing?.status === 'invoiced' && (
+            <Card title="Factura" titleId="invoice-title">
+              <p className="text-sm text-zinc-700">
+                Tu cliente ya tiene su factura.
+                {charge.invoicing.creditNote ? ' (se descontó de la factura global con una nota de crédito)' : ''}
+              </p>
+            </Card>
+          )}
+
+          {charge.status === 'paid' && charge.invoicing && charge.invoicing.status !== 'invoiced' && (
             <Card title="¿Tu cliente quiere factura?" titleId="invoice-title">
+              {charge.invoicing.status === 'in_global' && (
+                <p className="mb-3 rounded-lg bg-zinc-50 px-3 py-2 text-sm text-zinc-600">
+                  Esta venta va en la factura global del día. Si tu cliente pide su factura en los próximos 3 meses, Cóbrale ajusta la
+                  global sola.
+                </p>
+              )}
               <p className="text-sm text-zinc-600">Dale este código para que la pida:</p>
               <p className="my-3 font-mono text-3xl font-semibold tracking-wider text-zinc-900">
                 {charge.invoicing.code}

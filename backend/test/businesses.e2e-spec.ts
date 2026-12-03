@@ -456,11 +456,12 @@ describe('Negocios con su propia API key de pey (e2e)', () => {
         transactionId: 'TX1',
       }).expect(200);
       expect(res.body.result).toBe('unknown_charge');
-      const charge = await http
-        .get('/charges/1')
-        .set('Authorization', `Bearer ${anaAdmin}`)
-        .expect(200);
-      expect(charge.body.charge.status).toBe('pending');
+      // Directo en la base: abrir el cobro le preguntaría a pey con la key de
+      // Ana y (con razón) lo vería pagado; aquí importa que el aviso de Leo no lo tocó.
+      const [row] = await app
+        .get(DataSource)
+        .query<{ status: string }[]>('SELECT status FROM charges WHERE id = 1');
+      expect(row.status).toBe('pending');
     });
 
     it('responde 404 a un negocio que no existe y 503 si aún no registra su secreto', async () => {

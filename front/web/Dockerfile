@@ -18,6 +18,8 @@ WORKDIR /app
 COPY --from=build /app/package.json /app/next.config.ts ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
+# La landing de la página de inicio (public/landing.html) y demás archivos estáticos.
+COPY --from=build /app/public ./public
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

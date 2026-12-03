@@ -19,13 +19,19 @@ import {
   DEFAULT_PRODUCT_DESCRIPTION,
   DEFAULT_PRODUCT_KEY,
   DEFAULT_TAX_RATE,
+  GLOBAL_CLOSING,
   INVOICE_CLAIM_TTL_SECONDS,
   INVOICE_IN_PROGRESS,
   INVOICE_PENDING_RECONCILIATION,
   INVOICE_STATUS_AVAILABLE,
+  INVOICE_STATUS_CREDITED,
+  INVOICE_STATUS_CREDITING,
+  INVOICE_STATUS_IN_GLOBAL,
+  INVOICE_STATUS_IN_GLOBAL_PENDING,
   INVOICE_STATUS_INVOICED,
   INVOICE_STATUS_INVOICING,
   INVOICE_TEMPORARY_ERROR,
+  INVOICE_WINDOW_EXPIRED,
   INVOICING_SECRET_BOX,
   PENDING_RECONCILIATION_NOTE,
   PUBLIC_PAYMENT_FORM,
@@ -47,6 +53,8 @@ import type {
 } from '../interfaces/invoicing.interfaces';
 import { AttemptLimiter } from '../policies/attempt-limiter.policy';
 import { validateCustomerFiscal } from '../policies/customer-fiscal.policy';
+import { portalInvoiceStatus } from '../policies/invoice-status.policy';
+import { isWithinInvoiceWindow } from '../policies/invoice-window.policy';
 import { normalizeInvoiceCode } from '../policies/invoice-code.policy';
 import {
   INVOICE_USE_CATALOG,
@@ -54,6 +62,7 @@ import {
 } from '../policies/sat-catalogs.policy';
 import { FacturapiClientFactory } from './facturapi-client.factory';
 import { FacturapiPlatform } from './facturapi-platform.service';
+import { GlobalSaleInvoicingService } from './global-sale-invoicing.service';
 
 interface PurchaseRow {
   charge_id: number;
@@ -97,6 +106,7 @@ export class PublicInvoicingService {
     private readonly platform: FacturapiPlatform,
     private readonly factory: FacturapiClientFactory,
     private readonly limiter: AttemptLimiter,
+    private readonly globalSales: GlobalSaleInvoicingService,
     @Inject(INVOICING_SECRET_BOX) private readonly box: SecretBox,
   ) {}
 
@@ -120,10 +130,11 @@ export class PublicInvoicingService {
         date: purchase.row.paid_at.toISOString(),
         concept: purchase.concept,
         subtotal: centsToPesos(purchase.subtotalCents),
-        status:
-          purchase.row.invoice_status === INVOICE_STATUS_INVOICED
-            ? 'invoiced'
-            : 'available',
+        status: portalInvoiceStatus(
+          purchase.row.invoice_status,
+          purchase.row.paid_at,
+          new Date(),
+        ),
         invoice,
       },
     };
@@ -141,6 +152,7 @@ export class PublicInvoicingService {
     const purchase = await this.findOrFail(rawCode);
     const already = this.invoiceOf(purchase);
     if (already) throw this.alreadyInvoiced(already);
+    this.assertGlobalSaleOpen(purchase);
 
     const checked = validateCustomerFiscal(body);
     if (!checked.ok) {
@@ -155,6 +167,19 @@ export class PublicInvoicingService {
 
     if (!this.isReady(purchase.row))
       throw new ServiceUnavailableException(BUSINESS_NOT_READY);
+
+    // La venta ya va en la global: nota de crédito y luego la factura del cliente.
+    if (isGlobalFlow(purchase.row.invoice_status))
+      return {
+        invoice: await this.globalSales.issue(
+          {
+            code,
+            chargeId: purchase.row.charge_id,
+            businessId: purchase.row.business_id,
+          },
+          customer,
+        ),
+      };
 
     if (!(await this.claim(purchase.row.charge_id))) {
       const current = await this.findOrFail(rawCode);
@@ -325,12 +350,16 @@ export class PublicInvoicingService {
          LEFT JOIN business_invoicing bi ON bi.business_id = c.business_id
          LEFT JOIN invoices i ON i.charge_id = c.id AND i.kind = 'customer' AND i.status = 'valid'
         WHERE c.invoice_code = $1 AND c.status = 'paid'
-          AND c.invoice_status IN ($2, $3, $4)`,
+          AND c.invoice_status IN ($2, $3, $4, $5, $6, $7, $8)`,
       [
         code,
         INVOICE_STATUS_AVAILABLE,
         INVOICE_STATUS_INVOICING,
         INVOICE_STATUS_INVOICED,
+        INVOICE_STATUS_IN_GLOBAL_PENDING,
+        INVOICE_STATUS_IN_GLOBAL,
+        INVOICE_STATUS_CREDITING,
+        INVOICE_STATUS_CREDITED,
       ],
     );
     if (!row) throw new NotFoundException(PURCHASE_NOT_FOUND);
@@ -464,6 +493,31 @@ export class PublicInvoicingService {
     }
   }
 
+  /**
+   * Una venta que ya va en la global (o reservada para ella) solo se factura
+   * dentro del plazo (3 meses desde la venta, hora de la Ciudad de México); si la global
+   * está en proceso, que intente en unos minutos. Con la nota de crédito ya
+   * emitida (`credited`) siempre se puede terminar.
+   */
+  private assertGlobalSaleOpen(purchase: Purchase): void {
+    const { invoice_status: status, paid_at: paidAt } = purchase.row;
+    if (
+      (status === INVOICE_STATUS_IN_GLOBAL ||
+        status === INVOICE_STATUS_IN_GLOBAL_PENDING ||
+        status === INVOICE_STATUS_CREDITING) &&
+      !isWithinInvoiceWindow(paidAt, new Date())
+    )
+      throw new UnprocessableEntityException({
+        statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+        message: INVOICE_WINDOW_EXPIRED,
+      });
+    if (status === INVOICE_STATUS_IN_GLOBAL_PENDING)
+      throw new ConflictException({
+        statusCode: HttpStatus.CONFLICT,
+        message: GLOBAL_CLOSING,
+      });
+  }
+
   private alreadyInvoiced(invoice: PublicInvoice): HttpException {
     return new ConflictException({
       statusCode: HttpStatus.CONFLICT,
@@ -481,6 +535,15 @@ export class PublicInvoicingService {
       HttpStatus.TOO_MANY_REQUESTS,
     );
   }
+}
+
+/** Estados de una venta que va en la global y se factura con nota de crédito. */
+function isGlobalFlow(status: string): boolean {
+  return (
+    status === INVOICE_STATUS_IN_GLOBAL ||
+    status === INVOICE_STATUS_CREDITING ||
+    status === INVOICE_STATUS_CREDITED
+  );
 }
 
 function toPublicInvoice(
