@@ -10,6 +10,7 @@ import { Invoice } from './components/invoice';
 import { Methods } from './components/methods';
 import { MotionRoot } from './components/motion-root';
 import { Pricing } from './components/pricing';
+import { ThemeScript } from './components/theme-script';
 import { Safety } from './components/safety';
 import { SiteHeader } from './components/site-header';
 import { Steps } from './components/steps';
@@ -20,12 +21,6 @@ import './landing.css';
 const text = Hanken_Grotesk({ subsets: ['latin'], weight: 'variable', variable: '--font-hanken' });
 // La mono aparece más abajo y en datos chicos: no se precarga.
 const mono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-dmmono', preload: false });
-
-/**
- * Aplica el tema guardado (botón de tema, theme-toggle.tsx) antes de pintar, para que quien
- * eligió oscuro no vea un destello en claro. Corre mientras el navegador lee el HTML.
- */
-const themeScript = `(function(){try{var t=localStorage.getItem("cobrale-tema");if(t==="light"||t==="dark")document.currentScript.parentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
 /** Sin JavaScript, lo que entra con animación se muestra quieto desde el principio. */
 const noScriptCss = '.landing [style*="opacity:0"],.landing [style*="opacity: 0"]{opacity:1!important}.landing [style*="transform"]{transform:none!important}';
@@ -55,7 +50,7 @@ export function LandingPage({
       suppressHydrationWarning
       className={`landing ${text.variable} ${mono.variable} flex-1 bg-paper font-brand text-[1.0625rem] leading-normal text-ink antialiased`}
     >
-      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      <ThemeScript />
       <noscript>
         <style>{noScriptCss}</style>
       </noscript>

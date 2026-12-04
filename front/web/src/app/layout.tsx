@@ -13,9 +13,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
+    // data-scroll-behavior: el scroll suave de la landing no se aplica al cambiar de página.
     // suppressHydrationWarning: la página de inicio pone atributos del kit de diseño en
     // <html> antes de pintar (ver features/landing/landing-page.tsx).
-    <html lang="es-MX" suppressHydrationWarning className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="es-MX" data-scroll-behavior="smooth" suppressHydrationWarning className={`${geistSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-white text-zinc-900">{children}</body>
     </html>
   );

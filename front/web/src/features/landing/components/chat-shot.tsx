@@ -55,7 +55,7 @@ interface ChatShotProps {
 }
 
 /** Recorta un tramo de la captura (todo el ancho, de top a bottom). */
-function Slice({ top, bottom, sizes }: { top: number; bottom: number; sizes: string }) {
+function Slice({ top, bottom, sizes, eager }: { top: number; bottom: number; sizes: string; eager: boolean }) {
   return (
     <div className="absolute inset-x-0 overflow-hidden" style={{ top: u(top - area.top), height: u(bottom - top) }}>
       <Image
@@ -64,6 +64,7 @@ function Slice({ top, bottom, sizes }: { top: number; bottom: number; sizes: str
         height={chatShot.height}
         sizes={sizes}
         alt=""
+        loading={eager ? 'eager' : undefined}
         draggable={false}
         className="absolute left-0 h-auto w-full max-w-none select-none"
         style={{ top: u(-top) }}
@@ -111,7 +112,7 @@ export function ChatShot({ shown, typing = false, highlight, sizes, priority = f
           animate={{ y: `${(offset / areaHeight) * 100}%` }}
           transition={{ duration: 0.5, ease: ease.out }}
         >
-          <Slice top={day.top} bottom={day.bottom} sizes={sizes} />
+          <Slice top={day.top} bottom={day.bottom} sizes={sizes} eager={priority} />
           <AnimatePresence initial={false}>
             {messages.slice(0, count).map((msg, i) => (
               <m.div
@@ -123,7 +124,7 @@ export function ChatShot({ shown, typing = false, highlight, sizes, priority = f
                 exit={{ opacity: 0, transition: { duration: 0.3 } }}
                 transition={{ duration: 0.4, ease: ease.out }}
               >
-                <Slice top={msg.top} bottom={msg.bottom} sizes={sizes} />
+                <Slice top={msg.top} bottom={msg.bottom} sizes={sizes} eager={priority} />
               </m.div>
             ))}
             {showTyping && (
