@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { methods } from '../content';
 import { ease } from '../motion';
 import { figures } from '../ui';
+import { ArrowRightIcon } from './icons';
 import { PhoneFrame } from './phone-frame';
 import { AppScreen, Shot, shots } from './shot';
 
@@ -112,19 +113,29 @@ export function MethodsSwitcher() {
               tabIndex={on ? 0 : -1}
               onClick={() => choose(i)}
               onKeyDown={onKey}
-              className={`relative isolate rounded-[20px] px-5 py-4 text-left transition-colors duration-300 ${on ? '' : 'hover:bg-card/70'}`}
+              className={`group relative isolate rounded-[20px] px-5 py-4 text-left transition-[background-color,box-shadow,transform] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine ${
+                on ? '' : 'hover:translate-x-1 hover:bg-pine-soft hover:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--l-pine)_35%,transparent)] active:scale-[0.99]'
+              }`}
             >
               {on && (
                 <m.span
                   layoutId="plan-active"
                   aria-hidden="true"
-                  className="absolute inset-0 -z-10 rounded-[20px] bg-card shadow-[0_0_0_1px_rgb(15_36_29/0.08),0_18px_30px_-24px_rgb(15_36_29/0.35)]"
+                  className="absolute inset-0 -z-10 rounded-[20px] bg-card shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--l-pine)_55%,transparent),0_18px_30px_-24px_rgb(15_36_29/0.35)]"
                   transition={{ type: 'spring', stiffness: 380, damping: 34 }}
                 />
               )}
               <span className="flex items-baseline gap-3">
                 <span className={`${figures} shrink-0 whitespace-nowrap text-[0.8125rem] text-pine`}>{p.plan}</span>
-                <span className="text-[1.25rem] font-semibold tracking-[-0.02em]">{p.title}</span>
+                <span className={`text-[1.25rem] font-semibold tracking-[-0.02em] transition-colors ${on ? '' : 'group-hover:text-pine'}`}>{p.title}</span>
+                {!on && (
+                  <span
+                    aria-hidden="true"
+                    className="ml-auto self-center text-pine opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100"
+                  >
+                    <ArrowRightIcon className="size-4" />
+                  </span>
+                )}
               </span>
               <AnimatePresence initial={false}>
                 {on && (

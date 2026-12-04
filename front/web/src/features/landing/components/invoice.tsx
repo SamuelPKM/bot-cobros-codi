@@ -11,8 +11,8 @@ import { TipPicker } from './tip-picker';
 
 /**
  * Propina y factura, con la imagen a la izquierda: el cobro pagado en la app (captura real,
- * con su código de factura) encimado en la orilla de la página de facturación, que se llena
- * sola con ese código. A la derecha, el texto y el selector de propina, que se puede tocar.
+ * con su código de factura) junto a la página de facturación, que se llena sola con ese
+ * código. A la derecha, el texto y el selector de propina, que se puede tocar.
  */
 export function Invoice() {
   return (
@@ -48,8 +48,9 @@ export function Invoice() {
           </Reveal>
         </div>
 
-        <div className="relative sm:pb-12 lg:col-span-7 lg:row-start-1 lg:self-center">
-          <Reveal className="sm:ml-[29%] sm:pt-12">
+        {/* El celular y la página de facturación lado a lado, con aire entre los dos. */}
+        <div className="grid gap-8 sm:grid-cols-[minmax(0,12.5rem)_minmax(0,1fr)] sm:items-center sm:gap-8 lg:col-span-7 lg:row-start-1 lg:self-center xl:gap-10">
+          <Reveal className="sm:order-2">
             <BrowserFrame
               url="cobrale.mx/facturar"
               label="La página de facturación: el cliente escribe el código H3TZ8PWD, captura su RFC, régimen y uso del CFDI, y descarga su factura en PDF y XML"
@@ -57,9 +58,9 @@ export function Invoice() {
               <InvoiceDemo />
             </BrowserFrame>
           </Reveal>
-          <Reveal className="relative z-10 -mt-4 ml-auto w-[46%] max-w-[14rem] sm:absolute sm:left-0 sm:top-0 sm:mt-0 sm:ml-0 sm:w-[33%]" delay={0.15}>
+          <Reveal className="mx-auto w-[min(60vw,13rem)] sm:order-1 sm:w-full" delay={0.15}>
             <PhoneFrame label="La app de Cóbrale con el cobro pagado: $165.00 por push al celular, y el código H3TZ8PWD para que el cliente pida su factura.">
-              <AppScreen shot={shots.appCobroPagado} sizes="(min-width: 1024px) 220px, 40vw" />
+              <AppScreen shot={shots.appCobroPagado} sizes="(min-width: 640px) 200px, 60vw" />
             </PhoneFrame>
           </Reveal>
         </div>
