@@ -240,19 +240,3 @@
   }
 }
 
-/* La línea de cada paso de "Cómo empiezas" crece al pasar por ella, donde el navegador sabe
-   atar una animación al scroll; en los demás se ve completa. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .landing .step-line {
-      animation: step-line linear both;
-      animation-timeline: view();
-      animation-range: entry 30% cover 45%;
-    }
-  }
-}
-@keyframes step-line {
-  from {
-    transform: scaleX(0);
-  }
-}

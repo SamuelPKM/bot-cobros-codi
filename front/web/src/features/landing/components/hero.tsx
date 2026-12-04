@@ -12,7 +12,7 @@ import { MaskedLines, RevealGroup, RevealItem } from './reveal';
  */
 export function Hero() {
   return (
-    <section id="inicio" aria-labelledby="inicio-h" className="relative z-10 overflow-x-clip pt-10 md:pt-16 lg:pt-20">
+    <section id="inicio" aria-labelledby="inicio-h" className="relative z-10 overflow-x-clip pt-10 md:pt-16 lg:pt-14">
       <div className={`${container} grid gap-x-10 gap-y-14 lg:grid-cols-12`}>
         <div className="lg:col-span-7 lg:pb-24 lg:pt-6">
           <MaskedLines
@@ -51,8 +51,8 @@ export function Hero() {
           </RevealGroup>
         </div>
 
-        {/* El celular se sale de la portada: el margen negativo lo deja caer sobre la siguiente sección. */}
-        <div className="-mb-40 lg:col-span-5 lg:mb-0 lg:translate-y-28">
+        {/* El celular arriba, para que el comprobante que sale por debajo se vea en la primera pantalla; en celular cae sobre la siguiente sección. */}
+        <div className="-mb-40 lg:col-span-5 lg:mb-0">
           <HeroPhone />
         </div>
       </div>

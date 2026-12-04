@@ -40,13 +40,15 @@ export function HeroPhone() {
   const paid = step.shown >= chatMessages;
 
   return (
-    <div ref={ref} className="relative mx-auto w-[min(78vw,19rem)] lg:w-[21rem] xl:w-[22.5rem]">
+    <div ref={ref} className="relative mx-auto w-[min(78vw,19rem)] lg:w-[19rem] xl:ml-4 xl:w-[20rem]">
       <div aria-hidden="true" className="absolute -inset-x-16 -inset-y-10 -z-10 rounded-full bg-[radial-gradient(closest-side,rgb(4_120_87/0.16),transparent)]" />
       <PhoneFrame label={chatShot.transcript}>
-        <ChatShot shown={step.shown} typing={step.typing} sizes="(min-width: 1280px) 360px, (min-width: 1024px) 336px, 78vw" priority />
+        <ChatShot shown={step.shown} typing={step.typing} sizes="(min-width: 1280px) 320px, (min-width: 1024px) 304px, 78vw" priority />
       </PhoneFrame>
-      {/* El comprobante sale por debajo del celular, como de una impresora: se desenrolla hacia abajo. */}
-      <div className="absolute -left-4 top-[91%] z-10 -rotate-[4deg] drop-shadow-[0_22px_28px_rgb(15_36_29/0.24)] sm:-left-14 lg:-left-20">
+      {/* El comprobante sale como de una impresora: se desenrolla hacia abajo. En celular y tableta
+          cae por debajo del celular; en pantallas anchas va a su derecha, a media altura, para que
+          se vea completo junto al chat (solo tapa la orilla derecha, donde no hay texto). */}
+      <div className="absolute -left-4 top-[91%] z-10 -rotate-[4deg] drop-shadow-[0_22px_28px_rgb(15_36_29/0.24)] sm:-left-14 lg:-left-20 xl:left-[86%] xl:top-[61%] xl:origin-top-left xl:rotate-[5deg] xl:scale-[0.9]">
         <m.div
           initial={false}
           animate={paid ? { clipPath: 'inset(0 0 0% 0)', y: 0, opacity: 1 } : { clipPath: 'inset(0 0 100% 0)', y: -16, opacity: 0 }}

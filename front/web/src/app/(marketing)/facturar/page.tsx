@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { CodeForm } from '@/features/invoice-portal/components/code-form';
 import { InvoiceForm } from '@/features/invoice-portal/components/invoice-form';
+import { InvoiceIllustration } from '@/features/invoice-portal/components/invoice-illustration';
 import { InvoiceReady } from '@/features/invoice-portal/components/invoice-ready';
+import { PortalSteps } from '@/features/invoice-portal/components/portal-steps';
 import { PurchaseSummary } from '@/features/invoice-portal/components/purchase-summary';
 import { cleanCode } from '@/features/invoice-portal/policies/invoice-form.policy';
 import { getCatalogs, getPurchase } from '@/features/invoice-portal/services/invoice-portal.service';
@@ -29,6 +31,13 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 };
 
+/** Ayudas cortas junto a la ilustración. */
+const help = [
+  { icon: '🧾', title: '¿Dónde está mi código?', text: 'En el comprobante o en el mensaje que te mandó el negocio al pagar.' },
+  { icon: '📅', title: 'Tienes 3 meses', text: 'Puedes facturar tu compra hasta 3 meses después de pagarla.' },
+  { icon: '📩', title: 'PDF y XML', text: 'La descargas aquí y también te llega a tu correo.' },
+];
+
 export default function FacturarPage({ searchParams }: PageProps<'/facturar'>) {
   return (
     <>
@@ -44,19 +53,46 @@ export default function FacturarPage({ searchParams }: PageProps<'/facturar'>) {
         </div>
       </header>
 
-      <main className={`${wrap} grid max-w-[44rem] gap-8 py-12 md:py-16`}>
-        <div className="grid gap-4">
-          <h1 className="font-display text-[clamp(2.25rem,5vw,3.25rem)] font-extrabold leading-[1.02] tracking-[-0.03em] text-balance">
-            Factura tu compra
-          </h1>
-          <p className={lede}>
-            Escribe el código que te dio el negocio al pagar. Revisas la compra, capturas tus datos fiscales y descargas
-            tu factura en PDF y XML.
-          </p>
+      <main className="relative isolate overflow-hidden">
+        {/* Una banda verde suave arriba, para que la página no se vea vacía. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[linear-gradient(180deg,var(--l-pine-soft),transparent)] opacity-80"
+        />
+        <div className={`${wrap} grid gap-12 py-12 md:py-16 lg:grid-cols-12 lg:gap-10 lg:py-20`}>
+          <div className="grid content-start gap-8 lg:col-span-7">
+            <div className="grid gap-4">
+              <h1 className="font-display text-[clamp(2.5rem,5.5vw,3.75rem)] font-extrabold leading-[1] tracking-[-0.035em] text-balance">
+                Factura tu compra <span className="text-pine">en un minuto</span>
+              </h1>
+              <p className={lede}>
+                Escribe el código que te dio el negocio al pagar. Revisas la compra, capturas tus datos fiscales y
+                descargas tu factura en PDF y XML.
+              </p>
+            </div>
+            <Suspense fallback={<p className="text-muted">Buscando tu compra…</p>}>
+              <Portal searchParams={searchParams} />
+            </Suspense>
+            <ul className="grid gap-3 sm:grid-cols-3">
+              {help.map((item) => (
+                <li key={item.title} className="flex gap-3 rounded-2xl border border-line bg-card/80 p-4 sm:grid sm:content-start">
+                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-pine-soft text-[1.0625rem]">
+                    {item.icon}
+                  </span>
+                  <span>
+                    <span className="block font-semibold">{item.title}</span>
+                    <span className="block text-[0.9375rem] text-muted">{item.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Decorativa: del comprobante a la factura (el texto de la izquierda ya lo explica). */}
+          <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+            <InvoiceIllustration />
+          </div>
         </div>
-        <Suspense fallback={<p className="text-muted">Buscando tu compra…</p>}>
-          <Portal searchParams={searchParams} />
-        </Suspense>
       </main>
 
       <footer className="border-t border-line text-sm text-muted">
@@ -76,12 +112,19 @@ export default function FacturarPage({ searchParams }: PageProps<'/facturar'>) {
 async function Portal({ searchParams }: { searchParams: PageProps<'/facturar'>['searchParams'] }) {
   const raw = (await searchParams).codigo;
   const code = cleanCode(typeof raw === 'string' ? raw : '');
-  if (!code) return <CodeForm />;
+  if (!code)
+    return (
+      <div className="grid gap-5">
+        <PortalSteps current={1} />
+        <CodeForm />
+      </div>
+    );
 
   const lookup = await getPurchase(code);
   if (!lookup.ok)
     return (
       <div className="grid gap-6">
+        <PortalSteps current={1} />
         <p role="alert" className="rounded-xl border border-expired/40 bg-card p-4 font-semibold text-expired">
           {lookup.message}
         </p>
@@ -93,6 +136,7 @@ async function Portal({ searchParams }: { searchParams: PageProps<'/facturar'>['
   if (purchase.status === 'invoiced' && purchase.invoice)
     return (
       <div className="grid gap-6">
+        <PortalSteps current={3} />
         <PurchaseSummary purchase={purchase} />
         <InvoiceReady code={purchase.code} invoice={purchase.invoice} alreadyInvoiced />
       </div>
@@ -116,6 +160,7 @@ async function Portal({ searchParams }: { searchParams: PageProps<'/facturar'>['
 
   return (
     <div className="grid gap-6">
+      <PortalSteps current={2} />
       <PurchaseSummary purchase={purchase} />
       {catalogs instanceof ApiError ? (
         <p role="alert" className="rounded-xl border border-expired/40 bg-card p-4 font-semibold text-expired">

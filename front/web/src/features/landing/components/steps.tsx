@@ -1,10 +1,11 @@
 import { steps } from '../content';
-import { container, figures, lede } from '../ui';
-import { MaskedLines, Reveal, RevealGroup, RevealItem } from './reveal';
+import { container, lede } from '../ui';
+import { MaskedLines, Reveal } from './reveal';
+import { StepsTrack } from './steps-track';
 
 /**
- * Cómo empiezas: lo que necesitas y los cuatro pasos hasta el primer aviso de pago, en una
- * fila con su línea encima, que se dibuja al bajar.
+ * Cómo empiezas: lo que necesitas y los cuatro pasos hasta el primer aviso de pago, como
+ * línea de tiempo con una escena animada por paso (steps-track.tsx).
  */
 export function Steps() {
   return (
@@ -21,17 +22,7 @@ export function Steps() {
           </Reveal>
         </div>
 
-        <RevealGroup as="ol" className="mt-14 grid gap-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-8" gap={0.12}>
-          {steps.items.map((item, i) => (
-            <RevealItem as="li" key={item.title} className="relative pt-6">
-              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
-              <span aria-hidden="true" className="step-line absolute left-0 top-0 h-px w-full origin-left bg-pine" />
-              <span className={`${figures} text-[0.8125rem] text-pine`}>{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="mt-3 text-[1.125rem] font-semibold tracking-[-0.015em]">{item.title}</h3>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{item.text}</p>
-            </RevealItem>
-          ))}
-        </RevealGroup>
+        <StepsTrack />
       </div>
     </section>
   );

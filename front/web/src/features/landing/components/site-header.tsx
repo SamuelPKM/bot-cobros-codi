@@ -111,7 +111,7 @@ export function SiteHeader({ links }: SiteHeaderProps) {
                   <a
                     href={link.href}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`relative isolate flex min-h-11 items-center rounded-full px-3.5 transition-colors duration-200 ${
+                    className={`relative isolate flex min-h-11 items-center whitespace-nowrap rounded-full px-3 2xl:px-3.5 transition-colors duration-200 ${
                       isActive ? 'text-ink' : 'text-muted hover:text-ink'
                     }`}
                   >
