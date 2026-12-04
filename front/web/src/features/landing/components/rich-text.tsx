@@ -4,7 +4,14 @@ import type { ReactNode } from 'react';
  * Muestra el texto de content.ts con dos marcas sencillas: `**negritas**` y
  * `[texto](https://...)` para enlaces. Todo lo demás sale tal cual (nunca como HTML).
  */
-export function RichText({ text }: { text: string }) {
+export function RichText({
+  text,
+  linkClassName = 'font-semibold text-pine underline underline-offset-2',
+}: {
+  text: string;
+  /** Clase de los enlaces; la landing usa la del kit (`link`). */
+  linkClassName?: string;
+}) {
   const parts: ReactNode[] = [];
   const pattern = /\*\*(.+?)\*\*|\[(.+?)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g;
   let last = 0;
@@ -20,7 +27,7 @@ export function RichText({ text }: { text: string }) {
         <a
           key={match.index}
           href={href}
-          className="font-semibold text-pine underline underline-offset-2"
+          className={linkClassName}
           {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         >
           {match[2]}

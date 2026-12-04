@@ -8,12 +8,13 @@ const STORAGE_KEY = 'cobrale-tema';
 const THEME_EVENT = 'cobrale-tema';
 type Theme = 'light' | 'dark';
 
-function landingRoot(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('.landing');
+/** Dónde va data-theme: el contenedor .landing en /facturar; en la página de inicio, <html>. */
+function landingRoot(): HTMLElement {
+  return document.querySelector<HTMLElement>('.landing') ?? document.documentElement;
 }
 
 function currentTheme(): Theme {
-  const set = landingRoot()?.dataset.theme;
+  const set = landingRoot().dataset.theme;
   if (set === 'light' || set === 'dark') return set;
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
@@ -33,7 +34,7 @@ function savedTheme(): Theme | null {
  * Los íconos se muestran por CSS según el tema, así que el HTML del servidor y el del
  * navegador son iguales.
  */
-export function ThemeToggle() {
+export function ThemeToggle({ className }: { className?: string }) {
   const [label, setLabel] = useState('Cambiar tema');
 
   useEffect(() => {
@@ -41,8 +42,7 @@ export function ThemeToggle() {
     // llegar con una navegación del lado del cliente (ahí ese script no corre).
     const saved = savedTheme();
     if (saved) {
-      const root = landingRoot();
-      if (root) root.dataset.theme = saved;
+      landingRoot().dataset.theme = saved;
     }
     // Sincroniza la etiqueta con el tema que ya está en pantalla (se resolvió por CSS).
     const sync = () => setLabel(currentTheme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
@@ -53,8 +53,7 @@ export function ThemeToggle() {
 
   function toggle() {
     const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
-    const root = landingRoot();
-    if (root) root.dataset.theme = next;
+    landingRoot().dataset.theme = next;
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -69,7 +68,10 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title="Cambiar tema"
-      className="grid size-11 flex-none place-items-center rounded-full border border-line bg-card text-ink transition hover:border-ink active:scale-95 motion-reduce:transition-none"
+      className={
+        className ??
+        'grid size-11 flex-none place-items-center rounded-full border border-line bg-card text-ink transition hover:border-ink active:scale-95 motion-reduce:transition-none'
+      }
     >
       <span className="theme-moon">
         <MoonIcon />

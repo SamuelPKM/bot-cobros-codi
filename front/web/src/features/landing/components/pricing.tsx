@@ -1,55 +1,46 @@
-import Link from 'next/link';
-import { defaultIncludes, routes, type Plan } from '../content';
-import { h3, primaryButton, wrap } from '../styles';
-import { CheckIcon } from './icons';
+import { defaultIncludes, mainAction, routes, type Plan } from '../content';
 import { PendingNote } from './pending-note';
-import { SectionHead } from './section-head';
+
+interface PricingProps {
+  plan: Plan | null;
+  showPending: boolean;
+}
 
 /**
- * Precio. Con `plan` en `null` la sección no se muestra en producción; en desarrollo
- * muestra lo que falta llenar en content.ts.
+ * Precio. Sin plan en content.ts, en producción no se muestra (y la barra quita "Precio");
+ * en desarrollo aparece el aviso de pendiente.
  */
-export function Pricing({ plan, showPending }: { plan: Plan | null; showPending: boolean }) {
+export function Pricing({ plan, showPending }: PricingProps) {
   if (!plan && !showPending) return null;
+  const includes = plan?.includes ?? defaultIncludes;
+
   return (
-    <section id="precio" className="py-14 md:py-20">
-      <div className={wrap}>
-        <SectionHead title="Un precio claro, sin letras chiquitas." />
-        <div className="grid items-start gap-4 md:grid-cols-2">
-          {plan ? (
-            <article className="grid min-w-0 gap-4 rounded-[14px] border border-pine bg-card p-6 ring-1 ring-pine ring-inset md:p-8">
-              <span className="text-[0.9375rem] font-semibold text-pine">{plan.name}</span>
-              <p className="font-display text-[clamp(2.25rem,5vw,3.25rem)] font-extrabold leading-none tracking-[-0.03em]">
-                {plan.price}
-                <small className="ml-2 font-text text-base font-medium tracking-normal text-muted">{plan.period}</small>
-              </p>
-              <ul className="grid gap-2">
-                {plan.includes.map((item) => (
-                  <li key={item} className="grid grid-cols-[22px_minmax(0,1fr)] gap-2">
-                    <span className="mt-1 text-pine">
-                      <CheckIcon size={18} />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <Link href={routes.register} className={primaryButton}>
-                Registrar mi negocio
-              </Link>
-            </article>
-          ) : (
-            <PendingNote>
-              {`Llena \`pricing\` en src/features/landing/content.ts: nombre del plan, precio, periodo y lo que incluye (por ejemplo: ${defaultIncludes.join(', ')}).`}
-            </PendingNote>
-          )}
-          <div className="grid gap-4 text-muted">
-            <h3 className={`${h3} text-ink`}>Qué pagas y a quién</h3>
-            <p>El precio de Cóbrale cubre el uso de la app, la web y WhatsApp para todo tu equipo.</p>
-            <p>
-              Los pagos de tus clientes llegan directo a tu cuenta de pey. Si pey cobra algo por operación, eso depende
-              de tu contrato con pey, no de Cóbrale.
-            </p>
-            {plan?.conditions ? <p>{plan.conditions}</p> : null}
+    <section className="section" id="precio" aria-labelledby="precio-h">
+      <div className="wrap">
+        <div className="grid">
+          <div className="span-5 stack-4">
+            <h2 id="precio-h">Precio</h2>
+            <p className="t-lead muted">Todo Cóbrale en un solo plan, para todo tu equipo.</p>
+            <ul className="stack-2">
+              {includes.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="span-5 start-7">
+            {plan ? (
+              <article className="card card--plan is-featured m-nolift">
+                <h3>{plan.name}</h3>
+                <p className="t-stat">{plan.price}</p>
+                <p className="muted">{plan.period}</p>
+                {plan.conditions && <p>{plan.conditions}</p>}
+                <a className="btn btn--primary" href={routes.register}>
+                  {mainAction}
+                </a>
+              </article>
+            ) : (
+              <PendingNote>falta el precio en content.ts (pricing). En producción esta sección no se muestra.</PendingNote>
+            )}
           </div>
         </div>
       </div>

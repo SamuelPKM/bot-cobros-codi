@@ -2,8 +2,11 @@
  * Textos y datos de la página de inicio (la landing). Para cambiar un precio, una
  * pregunta o el contacto, edita este archivo; las secciones solo los acomodan.
  *
- * `pricing` y `contact` empiezan en `null`: mientras estén así, su sección no se
+ * `pricing` y `contact` empiezan en `null`: mientras estén así, su parte no se
  * muestra en producción, y en desarrollo aparece un aviso de "Pendiente".
+ *
+ * Los montos, horas y nombres de las ventanas (chat, corte de hoy) son datos de
+ * muestra de la interfaz, como los que verías en tu propia cuenta.
  */
 
 export interface Plan {
@@ -50,44 +53,20 @@ export const routes = {
   peyPortal: 'https://portal.mipey.mx',
 } as const;
 
+/** La acción principal: se lee igual en la barra, el hero y el cierre. */
+export const mainAction = 'Registrar mi negocio';
+export const demoAction = 'Probar la demo';
+
 export const hero = {
-  titleStart: 'Cobra con un mensaje.',
-  titleMark: 'Te pagan',
-  titleEnd: 'desde su banco.',
-  lede:
-    'Cóbrale manda la solicitud de pago CoDi directo al celular de tu cliente. Si no le llega, tienes QR y liga de pago de respaldo. Cuando paga, te avisamos al instante y le puedes dar factura. Funciona desde la app, la web y WhatsApp.',
-  demoNote: 'La demo cobra de verdad con QR o liga, hasta $1.00 por cobro.',
-  facts: ['Sin terminal física', 'Dinero directo a tu cuenta', 'Factura con un código'],
+  pill: 'Demo con cobros reales de hasta $1.00',
+  title: 'Cobra con un mensaje. Te pagan desde su banco.',
+  lede: 'Cobros CoDi para negocios en México, sin terminal. Tu cliente acepta el cobro con un toque en la app de su banco y te avisamos al instante; si no le llega, cobras con QR o liga.',
 };
 
-export interface ChatMessage {
-  from: 'seller' | 'bot';
-  time: string;
-  /** Texto del mensaje; `**texto**` se muestra en negritas. */
-  text: string;
-  paid?: { amount: string; trackingKey: string };
-}
-
-export const chat: ChatMessage[] = [
-  { from: 'seller', time: '13:02', text: 'cobra 150 a 5512345678 corte de pelo' },
-  {
-    from: 'bot',
-    time: '13:02',
-    text: 'Cobro de **$150.00** a 55 1234 5678 por "corte de pelo". ¿Lo mando? Responde **sí** o **no**.',
-  },
-  { from: 'seller', time: '13:02', text: 'sí' },
-  {
-    from: 'bot',
-    time: '13:02',
-    text: '📲 Listo, le llegó la solicitud CoDi a tu cliente. Si no la ve, escribe **liga** y te doy la liga de este mismo cobro.',
-  },
-  { from: 'bot', time: '13:03', text: '', paid: { amount: '$150.00', trackingKey: 'CODI2611241302A7F3' } },
-];
-
+/** Para quién: tres oficios con su monto y su momento de cobro. */
 export const audience = {
-  title: 'Deja de revisar transferencias a mano.',
-  lede:
-    'Si cobras en efectivo o pides que te transfieran y luego revisas el banco para confirmar, Cóbrale te avisa en cuanto entra el pago. Sin rentar terminal y sin que tu cliente instale nada: paga desde la app de su banco.',
+  title: 'Deja de revisar transferencias a mano',
+  lede: 'Si cobras en efectivo o pides transferencias y luego revisas el banco, Cóbrale te avisa en cuanto entra el pago. Sin rentar terminal y sin que tu cliente instale nada.',
   trades: [
     {
       trade: 'Barbería',
@@ -102,171 +81,109 @@ export const audience = {
     {
       trade: 'Plomería',
       amount: '$1,200',
-      text: 'Terminas el trabajo y mandas una liga de pago por chat. Si el cliente pide factura, le llega un código para sacarla él mismo.',
+      text: 'Terminas el trabajo y mandas una liga de pago por chat. Si pide factura, le llega un código para sacarla él mismo.',
     },
   ],
 };
 
-export type MethodIcon = 'push' | 'qr' | 'link';
+/** La ventana del hero: un cobro por WhatsApp de principio a fin. */
+export const heroWindow = {
+  label: 'Ventana de WhatsApp con Cóbrale: se manda un cobro de $150 por un corte de pelo y llega el aviso de pago recibido',
+  charges: [
+    { initials: 'CP', tone: '#bfe3cf', title: 'Corte de pelo', time: '13:02', line: '$150.00 · Pagado', on: true },
+    { initials: 'CC', tone: '#f3d9a8', title: 'Comida corrida', time: '12:40', line: '$104.50 · con propina 10 %' },
+    { initials: 'FC', tone: '#c9d8ef', title: 'Fuga en cocina', time: '11:15', line: '$1,200.00 · liga enviada' },
+  ],
+  command: 'cobra 150 a 5512345678 corte de pelo',
+  sent: 'Solicitud CoDi enviada a 55 1234 5678',
+  paidTitle: 'Pago recibido',
+  paidAmount: '$150.00',
+  paidLine: 'Corte de pelo · clave de rastreo CODI2611241302A7F3',
+};
 
 export const methods = {
-  title: 'Si el plan A falla, el cobro sigue vivo.',
-  lede:
-    'Un cobro no se pierde porque el cliente cambió de celular o no vio la notificación. Desde el mismo cobro generas un QR o una liga, sin volver a capturar nada.',
-  items: [
-    {
-      plan: 'Plan A · Push',
-      icon: 'push' as MethodIcon,
-      title: 'Al celular del cliente',
-      text: 'Escribes el monto y el número. Tu cliente recibe la solicitud CoDi en la app de su banco y acepta con un toque.',
-    },
-    {
-      plan: 'Plan B · QR',
-      icon: 'qr' as MethodIcon,
-      title: 'QR en tu pantalla',
-      text: 'Para cobrar en mostrador. Lo muestras en la app o en la web, o te llega como imagen por WhatsApp.',
-    },
-    {
-      plan: 'Plan C · Liga',
-      icon: 'link' as MethodIcon,
-      title: 'Liga de pago',
-      text: 'Para cobrar a distancia. Mándala por cualquier chat; tu cliente paga con CoDi o con tarjeta. Vence en 24 horas.',
-    },
-  ],
-};
-
-export const tipAndInvoice = {
-  title: 'Lo que pasa después del cobro, también resuelto.',
+  title: 'Un cobro, tres formas de pagarlo.',
+  titleMuted: 'Si no le llega el aviso, el mismo cobro sale en QR o en liga.',
+  push: {
+    title: 'Manda el cobro al celular',
+    text: 'Escribes el monto y el número. La solicitud CoDi llega a la app de su banco y acepta con un toque.',
+  },
+  qr: {
+    title: 'Muestra un QR en el mostrador',
+    text: 'Lo enseñas en la app o en la web, o te llega como imagen por WhatsApp para tenerlo a la mano.',
+  },
+  link: {
+    title: 'Manda una liga de pago',
+    text: 'Para cobrar a distancia por cualquier chat. Tu cliente paga con CoDi o con tarjeta; vence en 24 horas.',
+  },
   tip: {
-    title: 'Propina en el mismo pago',
-    text: 'Al cobrar eliges la propina. Tu cliente paga un solo CoDi por el total, y en tus reportes el cobro y la propina aparecen por separado.',
-    options: ['Sin propina', '10 %', '15 %', '20 %', 'Otra'],
-    selected: '10 %',
-    lines: [
-      { label: 'Comida corrida', amount: '$95.00' },
-      { label: 'Propina 10 %', amount: '$9.50' },
-    ],
-    total: { label: 'Total a pagar', amount: '$104.50' },
-  },
-  invoice: {
-    title: 'Factura sin capturar datos del cliente',
-    text: 'Cuando te pagan, Cóbrale genera un código de factura. Se lo mandas a tu cliente por WhatsApp o correo (en cobros al celular le llega solo) y él saca su CFDI cuando quiera.',
-    sampleCode: 'K7Q2M9XP',
-    sampleNote: 'Código de ejemplo. Uno por cada pago confirmado.',
-    steps: [
-      'Tu cliente entra a [la página de facturación](/facturar) con su código.',
-      'Captura su RFC, régimen fiscal, uso del CFDI, código postal y correo.',
-      'Descarga su factura timbrada.',
-    ],
-    files: ['PDF', 'XML'],
-    note: 'Configuras tus datos fiscales y tu CSD una sola vez desde Ajustes. No necesitas contratar otro servicio de facturación. La propina no se factura.',
-    /** Llamado para quien llega con un código de compra. */
-    portalCta: '¿Te dieron un código? Factura tu compra',
+    title: 'Cobra la propina en el mismo pago',
+    text: 'Eliges 10, 15 o 20 % al cobrar. Tu cliente paga un solo total y en tus reportes la propina va aparte.',
   },
 };
 
-export const steps = {
-  title: 'De cero a tu primer cobro en una tarde.',
-  lede:
-    'Cóbrale se conecta con tu propia cuenta de pey, el proveedor que procesa los pagos CoDi. El dinero llega a tu cuenta, no pasa por nosotros.',
-  items: [
-    {
-      title: 'Registra tu negocio',
-      text: 'Un asistente de tres pasos te guía para conectar tu cuenta de pey. Validamos tu API key con pey antes de guardar nada.',
-    },
-    { title: 'Suma a tu equipo', text: 'Agrega vendedores o mándales una invitación de un solo uso que dura 7 días.' },
-    {
-      title: 'Cobra',
-      text: 'Desde la app, la web o WhatsApp: monto, concepto, propina si aplica y número del cliente. Elige push, QR o liga.',
-    },
-    {
-      title: 'Recibe el aviso',
-      text: 'Cuando el cliente paga, te llega "Pago recibido" con la clave de rastreo, y el código de factura queda listo.',
-    },
+export const safety = {
+  title: 'Un cobro sale una sola vez',
+  lede: 'Si la red falla a la mitad de un envío, Cóbrale no lo reintenta solo: te avisa a ti antes que arriesgar dos cargos al mismo cliente.',
+  points: [
+    { title: 'Revisa cada pago con pey', text: 'Antes de marcar un cobro como pagado, consulta la operación y compara el monto.' },
+    { title: 'Guarda tus llaves cifradas', text: 'Tu API key y tus secretos se guardan cifrados con AES-256-GCM.' },
+    { title: 'Deja el dinero en tu cuenta', text: 'Usas tu propia cuenta de pey: los pagos llegan directo a ti.' },
   ],
 };
 
-export type ChannelIcon = 'whatsapp' | 'phone' | 'web';
-
-export const channels = {
-  title: 'Cobra desde donde ya estás.',
-  lede: 'Los tres usan la misma cuenta y los mismos cobros. Lo que cobras por WhatsApp aparece en la app y en la web.',
-  items: [
-    {
-      icon: 'whatsapp' as ChannelIcon,
-      title: 'WhatsApp',
-      text: 'Vincula tu número con un código de 6 dígitos desde tu panel y cobra escribiendo como le escribirías a alguien.',
-      commands: [
-        { command: 'cobra 150 a 5512345678 corte', meaning: 'al celular' },
-        { command: 'qr 150 corte', meaning: 'QR para el mostrador' },
-        { command: 'liga 150 corte', meaning: 'liga para mandar' },
-        { command: 'resumen', meaning: 'lo cobrado hoy' },
-      ],
-    },
-    {
-      icon: 'phone' as ChannelIcon,
-      title: 'App para tu equipo',
-      text: 'Para quien cobra en el negocio. Nuevo cobro en segundos y el estado cambia a "Pagado" en vivo.',
-      points: [
-        'Aviso "Pago recibido" en el celular',
-        'Plan B con QR o liga del mismo cobro',
-        'Lo cobrado hoy, lo pendiente y lo vencido',
-      ],
-    },
-    {
-      icon: 'web' as ChannelIcon,
-      title: 'Panel web',
-      text: 'Donde administras todo: registro, equipo, conexión con pey, facturación, reportes y descargas.',
-      points: ['Cobros con push, QR o liga', 'Invitaciones y topes por vendedor', 'Reportes y CSV para tu contador'],
-    },
-  ],
+export const invoice = {
+  title: 'Factura a tu cliente con un código',
+  text: 'Cada pago confirmado genera un código de 8 caracteres. Tu cliente lo escribe en la página de facturación, captura su RFC y descarga su CFDI.',
+  facts: ['Factura timbrada en PDF y XML', 'Tu CSD se configura una sola vez', 'La propina no se factura'],
+  link: 'Ver la página de facturación',
 };
 
 export const team = {
-  title: 'Tú ves todo. Cada vendedor ve lo suyo.',
-  features: [
-    {
-      title: 'Dos roles claros',
-      text: 'El administrador maneja el negocio y el equipo. El vendedor crea cobros y sólo ve los suyos.',
-    },
-    {
-      title: 'Tope por vendedor',
-      text: 'Define el monto máximo que cada persona puede cobrar y desactiva cuentas cuando alguien se va.',
-    },
-    { title: 'Corte de hoy', text: 'Pagado, pendiente y expirado del día, desglosado por persona.' },
-    {
-      title: 'Reportes de 7, 30 y 90 días',
-      text: 'Lo cobrado contra el periodo anterior, ticket promedio, tasa de pago, hora pico y cuánto entra por push, QR y liga.',
-    },
-    { title: 'Exporta a Excel', text: 'Descarga en CSV hasta 93 días de cobros para tu contador.' },
+  title: 'Tú ves todo; cada vendedor, lo suyo',
+  text: 'El administrador maneja el negocio y el equipo. Cada vendedor cobra con su propio acceso y solo ve sus cobros.',
+  names: [
+    { name: 'Dos roles', line: 'Administrador y vendedor' },
+    { name: 'Tope por vendedor', line: 'Un monto máximo por persona' },
+    { name: 'Reportes de 7, 30 y 90 días', line: 'Ticket promedio y hora pico' },
+    { name: 'Descarga en CSV', line: 'Hasta 93 días para tu contador' },
   ],
-  receipt: {
-    title: 'Corte de hoy',
-    date: 'lun 30 nov 2026 · 18:40',
-    totals: { paid: '$7,480.00', pending: '$1,150.00', expired: '$320.00' },
-    rows: [
-      { seller: 'Mostrador', charges: 14, tips: '$310.00', paid: '$3,920.00' },
-      { seller: 'Repartidor 1', charges: 9, tips: '$180.00', paid: '$2,410.00' },
-      { seller: 'Repartidor 2', charges: 5, tips: '$95.00', paid: '$1,150.00' },
-    ],
-  },
 };
 
-export const trust = {
-  title: 'Diseñado para no cobrar dos veces.',
-  main: {
-    title: 'Un cobro se envía una vez. Nunca se reintenta solo.',
-    text: 'Si la red falla a la mitad de un envío, Cóbrale no vuelve a mandar la solicitud por su cuenta. Te avisa a ti antes que arriesgarse a que tu cliente reciba dos cargos por el mismo pedido.',
-  },
-  others: [
+export const channels = {
+  title: 'Cobra desde WhatsApp, la app o la web',
+  lede: 'Una sola cuenta: lo que cobras en uno aparece en los otros dos.',
+  tabs: [
     {
-      title: 'Pagado quiere decir pagado',
-      text: 'Antes de marcar un cobro como pagado consultamos la operación con pey y comparamos el monto. El aviso sólo sale cuando todo coincide.',
+      id: 'whatsapp',
+      label: 'Por WhatsApp',
+      text: 'Vinculas tu número con un código de 6 dígitos y cobras escribiendo como a una persona. Escribe “resumen” y te dice lo cobrado hoy.',
     },
     {
-      title: 'Tus llaves, cifradas',
-      text: 'Tu API key y tus secretos se guardan cifrados con AES-256-GCM. Cada negocio sólo ve su propia información.',
+      id: 'app',
+      label: 'En la app',
+      text: 'Para quien cobra en el negocio: un cobro nuevo en segundos y el aviso “Pago recibido” en su celular.',
     },
+    {
+      id: 'web',
+      label: 'En la web',
+      text: 'Registro, equipo, conexión con pey, facturación y reportes. Lo que cobras por WhatsApp aparece aquí también.',
+    },
+  ],
+};
+
+/** Cómo empiezas: el asistente con pey y lo que necesitas. */
+export const steps = {
+  title: 'De cero a tu primer cobro en una tarde',
+  lede: 'Necesitas una cuenta de pey con API key habilitada para CoDi. Cóbrale se conecta a ella y el dinero llega a tu cuenta, no pasa por nosotros.',
+  items: [
+    {
+      title: 'Registra tu negocio',
+      text: 'Un asistente de tres pasos conecta tu cuenta de pey. Validamos tu API key con pey antes de guardar nada.',
+    },
+    { title: 'Suma a tu equipo', text: 'Agrega vendedores o mándales una invitación de un solo uso que dura 7 días.' },
+    { title: 'Cobra', text: 'Desde la app, la web o WhatsApp: monto, concepto, propina si aplica y número del cliente.' },
+    { title: 'Recibe el aviso', text: 'Cuando el cliente paga te llega “Pago recibido” con la clave de rastreo, y el código de factura queda listo.' },
   ],
 };
 
@@ -279,52 +196,35 @@ export interface Faq {
 export const faqs: Faq[] = [
   {
     question: '¿Qué necesito para usar Cóbrale?',
-    answer: `Una cuenta de pey con una API key habilitada para CoDi. Si todavía no tienes, ábrela en [portal.mipey.mx](${routes.peyPortal}) y crea ahí el perfil de tu negocio. Al registrarte en Cóbrale, un asistente de tres pasos te ayuda a conectarla. Para cobrar por WhatsApp sólo vinculas tu número desde el panel.`,
+    answer: `[Una cuenta de pey](${routes.peyPortal}) con API key habilitada para CoDi. Al registrarte, un asistente de tres pasos te ayuda a conectarla.`,
   },
   {
     question: '¿El dinero pasa por Cóbrale?',
-    answer:
-      'No. Cada negocio usa su propia cuenta de pey, así que los pagos llegan directo a ti. Cóbrale crea los cobros, te avisa, lleva tus cortes y te ayuda a facturar.',
+    answer: 'No. Cada negocio usa su propia cuenta de pey, así que los pagos llegan directo a ti. Cóbrale crea los cobros, te avisa y lleva tus cortes.',
   },
   {
-    question: '¿Puedo darle factura a mi cliente?',
+    question: 'Compré en un negocio con Cóbrale. ¿Cómo facturo?',
     answer:
-      'Sí. Cada pago confirmado tiene un código de factura. Tu cliente lo usa en [la página de facturación](/facturar), captura sus datos fiscales y descarga su PDF y XML. Tú sólo configuras tus datos fiscales y tu CSD una vez.',
-  },
-  {
-    question: 'Compré en un negocio que usa Cóbrale. ¿Cómo saco mi factura?',
-    answer:
-      'Entra a [la página de facturación](/facturar) y escribe el código que te dio el negocio (8 caracteres, por ejemplo ABCD-2345). Revisas la compra, capturas tu RFC, régimen, uso del CFDI, código postal y correo, y descargas tu factura en PDF y XML.',
-  },
-  {
-    question: '¿Cómo funciona la propina?',
-    answer:
-      'Al crear el cobro eliges sin propina, 10 %, 15 %, 20 % u otra cantidad. Tu cliente paga una sola vez por el total, y en tus reportes la propina aparece aparte. La factura se hace sin la propina.',
-  },
-  {
-    question: '¿Qué pasa si a mi cliente no le llega la notificación?',
-    answer:
-      'Desde el mismo cobro generas un QR para que lo escanee o una liga para que pague con CoDi o tarjeta. No tienes que capturar el cobro otra vez.',
-  },
-  {
-    question: '¿Hay app para el celular?',
-    answer:
-      'Sí, hay una app para quien cobra en el negocio, con avisos de "Pago recibido". El registro, el equipo, la facturación y los reportes se manejan desde el panel web.',
+      'Entra a [la página de facturación](/facturar) con el código que te dieron, captura tu RFC, régimen, uso del CFDI y código postal, y descarga tu PDF y XML.',
   },
   {
     question: '¿Cómo funciona la demo?',
-    answer:
-      'La demo usa el mismo asistente que WhatsApp, en una página web. Los cobros son reales, con QR o liga y de hasta $1.00. No manda solicitudes al celular de nadie.',
+    answer: 'Usa el mismo asistente que WhatsApp, en una página web. Los cobros son reales, con QR o liga y de hasta $1.00.',
   },
   {
-    question: '¿Cóbrale es un producto oficial de Banxico o de pey?',
-    answer:
-      'No. Cóbrale es un producto independiente que usa la API de pey para generar cobros CoDi. CoDi es la plataforma de cobros digitales de Banco de México.',
+    question: '¿Cóbrale es oficial de Banxico o de pey?',
+    answer: 'No. Es un producto independiente que usa la API de pey. CoDi es la plataforma de cobros digitales de Banco de México.',
   },
 ];
 
+export const faqHead = {
+  title: 'Preguntas',
+  lede: 'Lo que más nos preguntan antes de registrarse.',
+};
+
 export const closing = {
-  title: 'Tu próximo cobro puede llegar en un mensaje.',
+  title: 'Registra tu negocio en Cóbrale',
+  lede: 'Conecta tu cuenta de pey y manda tu primer cobro hoy. ¿Quieres verlo antes? La demo cobra de verdad, hasta $1.00.',
 };
 
 export const footer = {
@@ -332,13 +232,18 @@ export const footer = {
   disclaimer: 'Cóbrale no es un producto oficial de pey ni de Banco de México. CoDi® es una marca de Banco de México.',
 };
 
-/** Enlaces del menú superior; los de secciones ocultas se quitan solos. */
+/** Enlaces del menú superior. */
 export const navLinks = [
-  { href: '#metodos', label: 'Formas de cobro' },
-  { href: '#factura', label: 'Propina y factura' },
+  { href: '#factura', label: 'Factura' },
+  { href: '#equipo', label: 'Equipo' },
   { href: '#canales', label: 'Canales' },
-  { href: '#equipo', label: 'Equipo y reportes' },
-  { href: '#precio', label: 'Precio' },
   { href: '#preguntas', label: 'Preguntas' },
-  { href: routes.invoicePortal, label: 'Facturar' },
+];
+
+/** El menú de "Cobros": cada forma de cobro tiene su tarjeta. */
+export const chargeMenu = [
+  { href: '#push', label: 'Al celular', line: 'Solicitud CoDi a su banco' },
+  { href: '#qr', label: 'QR', line: 'Para el mostrador' },
+  { href: '#liga', label: 'Liga de pago', line: 'Para cobrar a distancia' },
+  { href: '#propina', label: 'Propina', line: 'En el mismo pago' },
 ];

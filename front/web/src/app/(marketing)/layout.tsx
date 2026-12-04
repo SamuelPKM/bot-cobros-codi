@@ -1,24 +1,9 @@
-import type { Metadata } from 'next';
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
 import { siteUrl } from '@/shared/config/site-url';
-import '@/features/landing/landing.css';
 
-// Tipografías de la landing; el resto de la web sigue con Geist.
-const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage' });
-const text = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument' });
-// La mono solo aparece en datos chicos (montos, claves, comandos): no se precarga para no
-// competir con el título al cargar.
-const tech = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', preload: false });
-
-/**
- * Aplica el tema guardado (botón de tema, ver theme-toggle.tsx) antes de pintar, para que
- * quien eligió oscuro no vea un destello en claro. Corre mientras el navegador lee el HTML.
- */
-const themeScript = `(function(){try{var t=localStorage.getItem("cobrale-tema");if(t==="light"||t==="dark")document.currentScript.parentElement.setAttribute("data-theme",t)}catch(e){}})()`;
-
-const title = 'Cóbrale · Cobra con un mensaje. Te pagan desde su banco.';
+const title = 'Cóbrale: cobros CoDi para negocios en México';
 const description =
-  'Cobros CoDi por push al celular, QR y liga de pago. Propina y factura. Desde la app, la web y WhatsApp.';
+  'Manda cobros CoDi al celular de tu cliente, con QR y liga de respaldo, propina y código de factura. Desde WhatsApp, la app o la web.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -34,16 +19,24 @@ export const metadata: Metadata = {
     description,
   },
   twitter: { card: 'summary_large_image', title, description },
+  // El kit de diseño de la página de inicio lee el tipo de página de estas metas.
+  other: { 'page-type': 'software', 'site-kind': 'software' },
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fbfcfb' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1612' },
+  ],
+};
+
+/**
+ * La página de inicio y la de facturación. Cada una trae su propio estilo: la de inicio
+ * el kit de public/assets (landing-page.tsx), la de facturación facturar/layout.tsx.
+ */
 export default function MarketingLayout({ children }: LayoutProps<'/'>) {
-  return (
-    <div
-      suppressHydrationWarning
-      className={`landing ${display.variable} ${text.variable} ${tech.variable} flex-1 bg-paper font-text text-[1.0625rem] leading-relaxed text-ink`}
-    >
-      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      {children}
-    </div>
-  );
+  return children;
 }

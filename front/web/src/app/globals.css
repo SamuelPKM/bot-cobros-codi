@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * La página de inicio usa las clases del kit de diseño de public/assets (`grid`, `start-7`,
+ * `span-6`...), no las de Tailwind: si Tailwind las lee, genera sus propias `start-7` o
+ * `grid` y se mezclan. theme-toggle.tsx, rich-text.tsx y styles.ts sí son de Tailwind
+ * (los usa /facturar) y se siguen leyendo.
+ */
+@source not "../features/landing/landing-page.tsx";
+@source not "../features/landing/components/{kit,landing-header,hero,audience,methods,safety,invoice,team,channels,steps,faq,pricing,closing}.tsx";
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
 }

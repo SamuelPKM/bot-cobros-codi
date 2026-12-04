@@ -1,7 +1,13 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RichText } from './components/rich-text';
 import { LandingPage } from './landing-page';
+
+// next/font solo existe al compilar con Next; aquí basta con un nombre de letra.
+vi.mock('next/font/google', () => {
+  const font = () => ({ className: '', variable: '', style: { fontFamily: 'sans-serif' } });
+  return { Hanken_Grotesk: font, DM_Mono: font };
+});
 
 const plan = {
   name: 'Negocio',
@@ -14,7 +20,7 @@ const plan = {
 describe('LandingPage', () => {
   it('muestra el mensaje principal y lleva a registro y a la demo', () => {
     render(<LandingPage pricing={null} contact={null} showPending={false} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Cobra con un mensaje');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Cobra con un mensaje. Te pagan desde su banco.');
     const register = screen.getAllByRole('link', { name: 'Registrar mi negocio' });
     expect(register.length).toBeGreaterThan(0);
     for (const link of register) expect(link).toHaveAttribute('href', '/registro');
@@ -22,10 +28,20 @@ describe('LandingPage', () => {
     expect(screen.getByRole('link', { name: 'Aviso de privacidad' })).toHaveAttribute('href', '/privacidad');
   });
 
+  it('lleva las secciones del brief, el cierre dentro de main y el botón de tema', () => {
+    const { container } = render(<LandingPage pricing={null} contact={null} showPending={false} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Deja de revisar transferencias a mano' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'De cero a tu primer cobro en una tarde' })).toBeInTheDocument();
+    expect(container.querySelector('main #contact')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#top');
+    expect(screen.getByRole('button', { name: /Cambiar/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Facturar una compra' })).toHaveAttribute('href', '/facturar');
+  });
+
   it('en producción oculta precio y contacto mientras no tengan datos', () => {
     const { container } = render(<LandingPage pricing={null} contact={null} showPending={false} />);
     expect(container.querySelector('#precio')).toBeNull();
-    expect(container.querySelector('#contacto')).toBeNull();
+    expect(container.querySelector('#preguntas a[href^="mailto:"]')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Precio' })).toBeNull();
     expect(screen.queryByText(/solo se ve en desarrollo/)).toBeNull();
   });
@@ -39,8 +55,7 @@ describe('LandingPage', () => {
     render(<LandingPage pricing={plan} contact={{ email: 'hola@cobrale.mx' }} showPending={false} />);
     expect(screen.getByText('$299')).toBeInTheDocument();
     expect(screen.getByText('Los primeros 30 días son gratis.')).toBeInTheDocument();
-    expect(screen.getByText('hola@cobrale.mx')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copiar correo' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Escríbenos a hola@cobrale.mx' })).toHaveAttribute('href', 'mailto:hola@cobrale.mx');
     expect(screen.getByRole('link', { name: 'Precio' })).toHaveAttribute('href', '#precio');
   });
 });

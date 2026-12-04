@@ -1,62 +1,80 @@
-import Link from 'next/link';
-import { LogoMark } from '@/shared/ui/logo';
-import { routes } from '../content';
-import { smallPrimaryButton, wrap } from '../styles';
-import { MobileMenu } from './mobile-menu';
+import { chargeMenu, mainAction, routes } from '../content';
+import { CobraleMark } from './kit';
 import { ThemeToggle } from './theme-toggle';
 
+interface LandingHeaderProps {
+  links: { href: string; label: string }[];
+}
+
 /**
- * Barra superior fija: logo, enlaces a las secciones, tema, Entrar y registro. Abajo de
- * 1120 px las secciones, Entrar y el tema pasan al menú.
+ * La barra fija de arriba (nav-centre del kit): el logo a la izquierda, las palabras al
+ * centro y el registro a la derecha. En el celular, system.js la convierte en un menú
+ * de pantalla completa con el botón de tres rayas.
  */
-export function LandingHeader({ links }: { links: { href: string; label: string }[] }) {
+export function LandingHeader({ links }: LandingHeaderProps) {
   return (
-    <header className="sticky top-[env(safe-area-inset-top)] z-20 border-b border-line bg-paper/90 backdrop-blur-md">
-      <a
-        href="#contenido"
-        className="sr-only rounded-full bg-pine px-4 py-2.5 font-semibold text-paper focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-30"
-      >
-        Saltar al contenido
-      </a>
-      <div className={`${wrap} relative flex items-center gap-2 py-3 sm:gap-4 min-[1120px]:gap-5`}>
-        <a
-          href="#inicio"
-          className="flex items-center gap-2 font-display text-[1.25rem] font-extrabold tracking-[-0.03em] sm:text-[1.375rem]"
-        >
-          <LogoMark size={30} />
+    <header className="nav nav--centre">
+      <div className="wrap nav__bar">
+        <a className="skip-link" href="#top">
+          Saltar al contenido
+        </a>
+        <a className="nav__logo" href="#top">
+          <CobraleMark id="cm-nav" />
           Cóbrale
         </a>
-        <nav aria-label="Secciones" className="ml-auto hidden gap-4 text-[0.9375rem] whitespace-nowrap min-[1120px]:flex">
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="text-muted hover:text-ink">
-              {link.label}
+        <nav className="nav__links" aria-label="Principal">
+          <div className="nav__item">
+            <a className="nav__link" href="#cobros">
+              Cobros{' '}
+              <svg className="chev" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </a>
+            <div className="nav__menu">
+              <div className="wrap grid">
+                <div className="menu-col span-3">
+                  <p className="t-label">Formas de cobro</p>
+                  {chargeMenu.slice(0, 2).map((item) => (
+                    <a key={item.href} href={item.href}>
+                      {item.label}
+                      <span>{item.line}</span>
+                    </a>
+                  ))}
+                </div>
+                <div className="menu-col span-3">
+                  <p className="t-label">En el mismo cobro</p>
+                  {chargeMenu.slice(2).map((item) => (
+                    <a key={item.href} href={item.href}>
+                      {item.label}
+                      <span>{item.line}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          {links.map((link) => (
+            <div key={link.href} className="nav__item">
+              <a className="nav__link" href={link.href}>
+                {link.label}
+              </a>
+            </div>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 sm:gap-3 min-[1120px]:ml-0">
-          <span className="hidden min-[1120px]:contents">
-            <ThemeToggle />
-          </span>
-          <Link
-            href={routes.login}
-            className="hidden min-h-11 items-center text-[0.9375rem] font-semibold hover:text-pine sm:flex"
-          >
+        <div className="nav__actions">
+          <ThemeToggle className="theme-btn" />
+          <a className="nav__link" href={routes.login}>
             Entrar
-          </Link>
-          <MobileMenu links={links} />
-          <Link
-            href={routes.register}
-            aria-label="Registrar mi negocio"
-            className={`${smallPrimaryButton} whitespace-nowrap`}
-          >
-            <span aria-hidden="true" className="sm:hidden">
-              Registrarme
-            </span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              Registrar mi negocio
-            </span>
-          </Link>
+          </a>
+          <a className="btn btn--primary" href={routes.register}>
+            {mainAction}
+          </a>
         </div>
+        <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menú">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </button>
       </div>
     </header>
   );

@@ -4,7 +4,7 @@
  */
 export function PendingNote({ children }: { children: string }) {
   return (
-    <p className="rounded-[14px] border-[1.5px] border-dashed border-lime bg-lime-soft p-5 text-ink">
+    <p style={{ border: '1.5px dashed #4d7c0f', background: '#eefad6', borderRadius: 14, padding: 20, color: '#0f241d' }}>
       <b>Pendiente (solo se ve en desarrollo):</b> {children}
     </p>
   );

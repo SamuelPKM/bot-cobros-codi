@@ -1,54 +1,91 @@
-import Link from 'next/link';
-import { LogoMark } from '@/shared/ui/logo';
-import { closing, footer, routes } from '../content';
-import { deepGhostButton, deepPrimaryButton, wrap } from '../styles';
+import { closing, demoAction, footer, mainAction, routes } from '../content';
+import { Arrow, CobraleMark } from './kit';
 
-/** Llamado final, sobre la banda oscura (va dentro de <main>). */
+/**
+ * Cierre y pie en una sola pantalla (close-type sobre footer-dark del kit): la frase,
+ * el botón grande de registro y los enlaces.
+ */
 export function Closing() {
   return (
-    <section aria-labelledby="cierre" className="bg-deep text-on-deep">
-      <div className={`${wrap} grid items-end gap-8 py-16 md:py-28 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-16`}>
-        <h2
-          id="cierre"
-          className="max-w-[16ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] font-extrabold leading-[1.02] tracking-[-0.035em] text-balance"
-        >
-          {closing.title}
-        </h2>
-        <div className="flex flex-wrap gap-3 lg:pb-3">
-          <Link href={routes.register} className={deepPrimaryButton}>
-            Registrar mi negocio
-          </Link>
-          <Link href={routes.demo} className={deepGhostButton}>
-            Probar la demo
-          </Link>
+    <section className="section closing footer footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+      <div className="wrap">
+        <div className="closing__cta close--type">
+          <div className="section-head">
+            <h2 id="close-h">{closing.title}</h2>
+            <p>
+              {closing.lede}{' '}
+              <a className="link" href={routes.demo}>
+                {demoAction}
+              </a>
+            </p>
+          </div>
+          <a className="btn btn--primary btn--xl btn--wide" href={routes.register}>
+            {mainAction}
+            <Arrow />
+          </a>
         </div>
+        <footer className="closing__links">
+          <div className="grid">
+            <div className="span-4 stack-4">
+              <a className="nav__logo" href="#top">
+                <CobraleMark id="cm-footer" />
+                Cóbrale
+              </a>
+              <p className="footer__lede">{footer.tagline}</p>
+            </div>
+            <div className="span-2 footer__col">
+              <h3>Producto</h3>
+              <ul>
+                <li>
+                  <a href="#cobros">Formas de cobro</a>
+                </li>
+                <li>
+                  <a href="#empezar">Cómo empiezas</a>
+                </li>
+                <li>
+                  <a href="#factura">Factura</a>
+                </li>
+                <li>
+                  <a href="#equipo">Equipo</a>
+                </li>
+                <li>
+                  <a href="#canales">Canales</a>
+                </li>
+              </ul>
+            </div>
+            <div className="span-2 footer__col">
+              <h3>Clientes</h3>
+              <ul>
+                <li>
+                  <a href={routes.invoicePortal}>Facturar una compra</a>
+                </li>
+              </ul>
+            </div>
+            <div className="span-2 footer__col">
+              <h3>Cuenta</h3>
+              <ul>
+                <li>
+                  <a href={routes.login}>Entrar</a>
+                </li>
+                <li>
+                  <a href="#preguntas">Preguntas</a>
+                </li>
+              </ul>
+            </div>
+            <div className="span-2 footer__col">
+              <h3>Legal</h3>
+              <ul>
+                <li>
+                  <a href={routes.privacy}>Aviso de privacidad</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="footer__legal">
+            <span>© Cóbrale. {footer.disclaimer}</span>
+          </div>
+        </footer>
       </div>
     </section>
-  );
-}
-
-/** Pie de página. */
-export function Footer() {
-  return (
-    <footer className="text-sm text-muted">
-      <div className={`${wrap} flex flex-wrap items-start justify-between gap-4 py-8`}>
-        <span className="flex items-center gap-2">
-          <LogoMark size={22} />
-          <span>
-            <b className="text-ink">Cóbrale</b> · {footer.tagline}
-          </span>
-        </span>
-        <p className="max-w-[40rem]">
-          {footer.disclaimer} ·{' '}
-          <Link href={routes.invoicePortal} className="text-ink underline underline-offset-2">
-            Facturar una compra
-          </Link>{' '}
-          ·{' '}
-          <Link href={routes.privacy} className="text-ink underline underline-offset-2">
-            Aviso de privacidad
-          </Link>
-        </p>
-      </div>
-    </footer>
   );
 }
