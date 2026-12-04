@@ -19,23 +19,19 @@ export const metadata: Metadata = {
     description,
   },
   twitter: { card: 'summary_large_image', title, description },
-  // El kit de diseño de la página de inicio lee el tipo de página de estas metas.
-  other: { 'page-type': 'software', 'site-kind': 'software' },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbfcfb' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1612' },
-  ],
+  // la página va en claro aunque el sistema esté en oscuro
+  themeColor: '#fcfdfc',
 };
 
 /**
- * La página de inicio y la de facturación. Cada una trae su propio estilo: la de inicio
- * el kit de public/assets (landing-page.tsx), la de facturación facturar/layout.tsx.
+ * La página de inicio y la de facturación. Cada una trae su envoltura con sus letras y el
+ * tema: la de inicio en landing-page.tsx, la de facturación en facturar/layout.tsx.
  */
 export default function MarketingLayout({ children }: LayoutProps<'/'>) {
   return children;

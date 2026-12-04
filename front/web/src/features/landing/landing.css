@@ -3,7 +3,8 @@
  * en cada tema y unos pocos detalles (animación del chat, recibo dentado, preguntas).
  * Los nombres de color (`bg-paper`, `text-ink`...) están en src/app/globals.css.
  *
- * Tema: sin elección, sigue al sistema; el botón pone data-theme="light" o "dark".
+ * Tema: claro por defecto (quien la ve suele estar en el celular, de día); el botón pone
+ * data-theme="dark" para el oscuro, y la elección se guarda.
  */
 
 .landing {
@@ -29,36 +30,13 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  .landing:not([data-theme='light']) {
-    --l-paper: #0b1612;
-    --l-card: #12201a;
-    --l-ink: #e6eee9;
-    --l-muted: #95a79f;
-    --l-line: #23352e;
-    --l-pine: #34d399;
-    --l-pine-soft: #153027;
-    --l-band: #0f201a;
-    --l-lime: #bef264;
-    --l-lime-soft: #23321a;
-    --l-bubble: #1a3a2d;
-    --l-paid: #4ade80;
-    --l-pending: #facc15;
-    --l-expired: #f0907f;
-    --l-deep: #133b2e;
-    --l-on-deep: #eef7f2;
-    --l-on-deep-muted: #b0cdbf;
-    color-scheme: dark;
-  }
-}
-
 .landing[data-theme='dark'] {
   --l-paper: #0b1612;
   --l-card: #12201a;
   --l-ink: #e6eee9;
   --l-muted: #95a79f;
   --l-line: #23352e;
-  --l-pine: #34d399;
+  --l-pine: #5bbf95;
   --l-pine-soft: #153027;
   --l-band: #0f201a;
   --l-lime: #bef264;
@@ -83,15 +61,6 @@
 .landing[data-theme='dark'] .theme-moon {
   display: none;
 }
-@media (prefers-color-scheme: dark) {
-  .landing:not([data-theme='light']) .theme-sun {
-    display: block;
-  }
-  .landing:not([data-theme='light']) .theme-moon {
-    display: none;
-  }
-}
-
 /* Al saltar a una sección desde el menú, que el título no quede bajo la barra fija. */
 .landing [id] {
   scroll-margin-top: 5rem;
@@ -116,12 +85,6 @@
 :root:has(.landing[data-theme='dark']) {
   scrollbar-color: #2f4a3f #0b1612;
 }
-@media (prefers-color-scheme: dark) {
-  :root:has(.landing:not([data-theme='light'])) {
-    scrollbar-color: #2f4a3f #0b1612;
-  }
-}
-
 /* Resaltado tipo marcador en el título principal. */
 .landing .marker {
   background: linear-gradient(
@@ -267,5 +230,29 @@
   }
   .landing .faq .faq-icon {
     transition: none;
+  }
+}
+
+/* Al saltar a una sección desde el menú, el desplazamiento es suave (salvo con "reducir movimiento"). */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* La línea de cada paso de "Cómo empiezas" crece al pasar por ella, donde el navegador sabe
+   atar una animación al scroll; en los demás se ve completa. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing .step-line {
+      animation: step-line linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+  }
+}
+@keyframes step-line {
+  from {
+    transform: scaleX(0);
   }
 }

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { RichText } from './components/rich-text';
 import { LandingPage } from './landing-page';
 
@@ -7,6 +7,19 @@ import { LandingPage } from './landing-page';
 vi.mock('next/font/google', () => {
   const font = () => ({ className: '', variable: '', style: { fontFamily: 'sans-serif' } });
   return { Hanken_Grotesk: font, DM_Mono: font };
+});
+
+// jsdom no trae IntersectionObserver: las piezas que se animan al verse lo necesitan.
+beforeAll(() => {
+  class Observer {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', Observer);
 });
 
 const plan = {
@@ -30,10 +43,15 @@ describe('LandingPage', () => {
 
   it('lleva las secciones del brief, el cierre dentro de main y el botón de tema', () => {
     const { container } = render(<LandingPage pricing={null} contact={null} showPending={false} />);
-    expect(screen.getByRole('heading', { level: 2, name: 'Deja de revisar transferencias a mano' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'De cero a tu primer cobro en una tarde' })).toBeInTheDocument();
-    expect(container.querySelector('main #contact')).not.toBeNull();
-    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#top');
+    for (const id of ['vida', 'para-quien', 'cobros', 'seguridad', 'factura', 'equipo', 'canales', 'empezar', 'preguntas']) {
+      expect(container.querySelector(`main section#${id} h2`)).not.toBeNull();
+    }
+    expect(container.querySelector('#para-quien h2')).toHaveTextContent(/Deja de revisar\s*transferencias a mano/);
+    expect(container.querySelector('#empezar h2')).toHaveTextContent(/De cero a tu\s*primer cobro\s*en una tarde/);
+    expect(container.querySelector('main #registro')).not.toBeNull();
+    expect(container.querySelector('main footer')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#contenido');
+    expect(container.querySelector('main#contenido')).not.toBeNull();
     expect(screen.getByRole('button', { name: /Cambiar/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Facturar una compra' })).toHaveAttribute('href', '/facturar');
   });

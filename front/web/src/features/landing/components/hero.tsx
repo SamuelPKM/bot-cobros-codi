@@ -1,89 +1,59 @@
-import { demoAction, hero, heroWindow, mainAction, routes } from '../content';
-import { Arrow, CobraleMark } from './kit';
+import Link from 'next/link';
+import { demoAction, hero, mainAction, routes } from '../content';
+import { container, display, buttonArrow, buttonGhost, buttonPrimary, lede } from '../ui';
+import { HeroPhone } from './hero-phone';
+import { ArrowRightIcon } from './icons';
+import { MaskedLines, RevealGroup, RevealItem } from './reveal';
 
 /**
- * Primera pantalla (hero "centred" del kit): el título centrado y, debajo, una ventana
- * de WhatsApp donde se manda un cobro y llega el pago. La ventana repite su historia
- * (layout.js, data-ly-steps) y el fondo es el efecto gradient-mesh (data-fx).
+ * La portada, asimétrica: la promesa a la izquierda y, a la derecha, el celular con el chat
+ * real escribiéndose solo (hero-phone.tsx). El celular se sale por abajo y cae sobre "La
+ * vida de un cobro", que sigue la misma conversación paso a paso.
  */
 export function Hero() {
   return (
-    <section className="hero hero--centred" data-enter aria-labelledby="hero-h">
-      <div className="wrap">
-        <div className="hero-text">
-          <div className="hero__c">
-            <p className="pill">
-              <span>{hero.pill}</span>
-            </p>
-            <h1 id="hero-h">
-              <CobraleMark id="cm-h1" className="ly-logo" />
-              {hero.title}
-            </h1>
-            <p className="hero__lead">{hero.lede}</p>
-            <div className="btn-row">
-              <a className="btn btn--primary" href={routes.register}>
+    <section id="inicio" aria-labelledby="inicio-h" className="relative z-10 overflow-x-clip pt-10 md:pt-16 lg:pt-20">
+      <div className={`${container} grid gap-x-10 gap-y-14 lg:grid-cols-12`}>
+        <div className="lg:col-span-7 lg:pb-24 lg:pt-6">
+          <MaskedLines
+            as="h1"
+            id="inicio-h"
+            onLoad
+            className={display}
+            lines={[
+              'Cobra con',
+              'un mensaje.',
+              <span key="2" className="text-pine">
+                Te pagan desde
+              </span>,
+              <span key="3" className="text-pine">
+                su banco.
+              </span>,
+            ]}
+          />
+
+          <RevealGroup className="mt-8 grid gap-8" delay={0.55} gap={0.1}>
+            <RevealItem as="p" className={lede}>
+              {hero.lede}
+            </RevealItem>
+            <RevealItem className="flex flex-wrap gap-3">
+              <Link href={routes.register} className={buttonPrimary}>
                 {mainAction}
-                <Arrow />
-              </a>
-              <a className="btn btn--secondary" href={routes.demo}>
+                <ArrowRightIcon className={buttonArrow} />
+              </Link>
+              <Link href={routes.demo} className={buttonGhost}>
                 {demoAction}
-              </a>
-            </div>
-          </div>
-          <div
-            className="hero__window"
-            data-fx="gradient-mesh"
-            data-fx-seed="41"
-            data-fx-palette='{"bg":"#cdd6c6","surface":"#dce3d6","ink":"#262d24","accent":"#6c8e63"}'
-            role="img"
-            aria-label={heroWindow.label}
-          >
-            <div className="ly-piece ui w-win" aria-hidden="true">
-              <div className="w-win__bar">
-                <span className="w-win__dots">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <img data-icon="whatsapp" src="/assets/icons/whatsapp.svg" alt="" width="18" height="18" />
-                <span>
-                  <b>Cóbrale</b> · WhatsApp
-                </span>
-                <span className="sp" />
-                <span>Hoy · 4 cobros</span>
-              </div>
-              <div className="w-win__body">
-                <div className="w-list">
-                  <div className="q">Buscar un cobro</div>
-                  {heroWindow.charges.map((charge) => (
-                    <div key={charge.title} className={charge.on ? 't is-on' : 't'}>
-                      <i style={{ background: charge.tone }}>{charge.initials}</i>
-                      <b>{charge.title}</b>
-                      <time>{charge.time}</time>
-                      <span>{charge.line}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="w-chat" data-ly-steps="900">
-                  <div className="w-msg w-msg--me">
-                    {heroWindow.command}
-                    <small>13:02</small>
-                  </div>
-                  <div className="w-tool" data-step>
-                    {heroWindow.sent}
-                  </div>
-                  <div className="w-msg w-msg--bot w-paid" data-step>
-                    <b>{heroWindow.paidTitle}</b>
-                    <strong>{heroWindow.paidAmount}</strong>
-                    <span>
-                      {heroWindow.paidLine}
-                      <small>13:03</small>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+              </Link>
+            </RevealItem>
+            <RevealItem as="p" className="text-[0.9375rem] text-muted">
+              {hero.demoNote}
+            </RevealItem>
+          </RevealGroup>
+        </div>
+
+        {/* El celular se sale de la portada: el margen negativo lo deja caer sobre la siguiente sección. */}
+        <div className="-mb-40 lg:col-span-5 lg:mb-0 lg:translate-y-28">
+          <HeroPhone />
         </div>
       </div>
     </section>

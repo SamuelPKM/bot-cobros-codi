@@ -1,14 +1,5 @@
 @import "tailwindcss";
 
-/*
- * La página de inicio usa las clases del kit de diseño de public/assets (`grid`, `start-7`,
- * `span-6`...), no las de Tailwind: si Tailwind las lee, genera sus propias `start-7` o
- * `grid` y se mezclan. theme-toggle.tsx, rich-text.tsx y styles.ts sí son de Tailwind
- * (los usa /facturar) y se siguen leyendo.
- */
-@source not "../features/landing/landing-page.tsx";
-@source not "../features/landing/components/{kit,landing-header,hero,audience,methods,safety,invoice,team,channels,steps,faq,pricing,closing}.tsx";
-
 @theme inline {
   --font-sans: var(--font-geist-sans);
 }
@@ -57,6 +48,15 @@
   --font-display: var(--font-bricolage), "Segoe UI", system-ui, sans-serif;
   --font-text: var(--font-instrument), "Segoe UI", system-ui, sans-serif;
   --font-tech: var(--font-jetbrains), ui-monospace, Consolas, monospace;
+
+  /* La página de inicio: Hanken Grotesk para todo y DM Mono para montos, claves y comandos
+     (las carga landing-page.tsx con next/font). */
+  --font-brand: var(--font-hanken), "Segoe UI", system-ui, sans-serif;
+  --font-figures: var(--font-dmmono), ui-monospace, Consolas, monospace;
+
+  /* Curvas de la página de inicio (las mismas que usa motion.ts). */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 body {

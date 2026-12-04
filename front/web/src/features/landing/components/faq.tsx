@@ -1,5 +1,8 @@
 import { faqHead, faqs, type Contact } from '../content';
+import { container, h2, lede, sectionY } from '../ui';
+import { FaqAccordion } from './faq-accordion';
 import { PendingNote } from './pending-note';
+import { MaskedLines, Reveal } from './reveal';
 import { RichText } from './rich-text';
 
 interface FaqProps {
@@ -13,45 +16,42 @@ function whatsappHref(number: string) {
   return `https://wa.me/${digits.length === 10 ? `52${digits}` : digits}`;
 }
 
-/**
- * Preguntas frecuentes (faq del kit): el título y el contacto a la izquierda, las
- * respuestas abiertas a la derecha, sin acordeón.
- */
+const contactLink = 'font-semibold text-pine underline decoration-pine/30 underline-offset-4 hover:decoration-pine';
+
+/** Preguntas frecuentes: el título y el contacto a la izquierda, las respuestas en acordeón. */
 export function Faq({ contact, showPending }: FaqProps) {
   return (
-    <section className="section section--faq" id="preguntas" aria-labelledby="preguntas-h">
-      <div className="wrap">
-        <div className="grid">
-          <div className="span-5 stack-4">
-            <h2 id="preguntas-h">{faqHead.title}</h2>
-            <p className="t-lead muted">{faqHead.lede}</p>
+    <section id="preguntas" aria-labelledby="preguntas-h" className={sectionY}>
+      <div className={`${container} grid gap-12 lg:grid-cols-12`}>
+        <div className="lg:col-span-4">
+          <MaskedLines id="preguntas-h" className={h2} lines={[faqHead.title]} />
+          <Reveal className="mt-6 grid gap-4">
+            <p className={lede}>{faqHead.lede}</p>
             {contact?.whatsapp && (
               <p>
-                <a className="link" href={whatsappHref(contact.whatsapp)} target="_blank" rel="noopener noreferrer">
+                <a className={contactLink} href={whatsappHref(contact.whatsapp)} target="_blank" rel="noopener noreferrer">
                   Escríbenos por WhatsApp al {contact.whatsapp}
                 </a>
               </p>
             )}
             {contact?.email && (
               <p>
-                <a className="link" href={`mailto:${contact.email}`}>
+                <a className={contactLink} href={`mailto:${contact.email}`}>
                   Escríbenos a {contact.email}
                 </a>
               </p>
             )}
             {!contact && showPending && <PendingNote>falta el WhatsApp o el correo de contacto en content.ts.</PendingNote>}
-          </div>
-          <div className="faq span-6 start-7">
-            {faqs.map((faq) => (
-              <div key={faq.question} className="faq__item">
-                <h3>{faq.question}</h3>
-                <p>
-                  <RichText text={faq.answer} linkClassName="link" />
-                </p>
-              </div>
-            ))}
-          </div>
+          </Reveal>
         </div>
+        <Reveal className="lg:col-span-8">
+          <FaqAccordion
+            items={faqs.map((faq) => ({
+              question: faq.question,
+              answer: <RichText text={faq.answer} linkClassName={contactLink} />,
+            }))}
+          />
+        </Reveal>
       </div>
     </section>
   );

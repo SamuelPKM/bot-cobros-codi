@@ -16,7 +16,7 @@ function landingRoot(): HTMLElement {
 function currentTheme(): Theme {
   const set = landingRoot().dataset.theme;
   if (set === 'light' || set === 'dark') return set;
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 }
 
 function savedTheme(): Theme | null {
@@ -29,7 +29,7 @@ function savedTheme(): Theme | null {
 }
 
 /**
- * Cambia entre tema claro y oscuro. Sin elección, la landing sigue al sistema (lo
+ * Cambia entre tema claro y oscuro. Sin elección, la landing va en claro (lo
  * resuelve el CSS, así que no hay parpadeo); la elección se recuerda en este navegador.
  * Los íconos se muestran por CSS según el tema, así que el HTML del servidor y el del
  * navegador son iguales.

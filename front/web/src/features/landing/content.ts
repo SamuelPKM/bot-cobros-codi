@@ -58,9 +58,40 @@ export const mainAction = 'Registrar mi negocio';
 export const demoAction = 'Probar la demo';
 
 export const hero = {
-  pill: 'Demo con cobros reales de hasta $1.00',
+  demoNote: '¿Quieres verlo antes? La demo cobra de verdad, hasta $1.00.',
   title: 'Cobra con un mensaje. Te pagan desde su banco.',
   lede: 'Cobros CoDi para negocios en México, sin terminal. Tu cliente acepta el cobro con un toque en la app de su banco y te avisamos al instante; si no le llega, cobras con QR o liga.',
+};
+
+/**
+ * La vida de un cobro: el hilo de la página. Cada paso cambia la pantalla del celular
+ * (charge-life-story.tsx). Los textos del bot y las capturas son reales; los datos, de ejemplo.
+ */
+export const chargeLife = {
+  title: 'La vida de un cobro',
+  lede: 'Un corte de pelo de $150 en Barbería El Faro, del mensaje al corte del día.',
+  steps: [
+    {
+      title: 'Escribes el cobro por WhatsApp',
+      text: 'Mandas «cobra 150 a 5512345678 corte de pelo». Cóbrale te pide confirmar con un «sí» y lo envía.',
+    },
+    {
+      title: 'A tu cliente le llega a su banco',
+      text: 'Le aparece una solicitud de cobro CoDi en la app de su banco, con tu negocio, el monto y el concepto. Tiene 6 minutos para aprobarla.',
+    },
+    {
+      title: 'Acepta con un toque',
+      text: 'No copia CLABE ni escribe montos: revisa y acepta. El pago sale de su banco en ese momento.',
+    },
+    {
+      title: 'Te llega «Pagado»',
+      text: 'Cóbrale confirma el pago con pey y te avisa en el mismo chat, con la clave de rastreo.',
+    },
+    {
+      title: 'Y queda en tu corte del día',
+      text: 'Cada cobro pagado entra a tu panel: lo cobrado hoy, lo pendiente y quién lo cobró.',
+    },
+  ],
 };
 
 /** Para quién: tres oficios con su monto y su momento de cobro. */
@@ -86,21 +117,6 @@ export const audience = {
   ],
 };
 
-/** La ventana del hero: un cobro por WhatsApp de principio a fin. */
-export const heroWindow = {
-  label: 'Ventana de WhatsApp con Cóbrale: se manda un cobro de $150 por un corte de pelo y llega el aviso de pago recibido',
-  charges: [
-    { initials: 'CP', tone: '#bfe3cf', title: 'Corte de pelo', time: '13:02', line: '$150.00 · Pagado', on: true },
-    { initials: 'CC', tone: '#f3d9a8', title: 'Comida corrida', time: '12:40', line: '$104.50 · con propina 10 %' },
-    { initials: 'FC', tone: '#c9d8ef', title: 'Fuga en cocina', time: '11:15', line: '$1,200.00 · liga enviada' },
-  ],
-  command: 'cobra 150 a 5512345678 corte de pelo',
-  sent: 'Solicitud CoDi enviada a 55 1234 5678',
-  paidTitle: 'Pago recibido',
-  paidAmount: '$150.00',
-  paidLine: 'Corte de pelo · clave de rastreo CODI2611241302A7F3',
-};
-
 export const methods = {
   title: 'Un cobro, tres formas de pagarlo.',
   titleMuted: 'Si no le llega el aviso, el mismo cobro sale en QR o en liga.',
@@ -124,16 +140,42 @@ export const methods = {
 
 export const safety = {
   title: 'Un cobro sale una sola vez',
-  lede: 'Si la red falla a la mitad de un envío, Cóbrale no lo reintenta solo: te avisa a ti antes que arriesgar dos cargos al mismo cliente.',
-  points: [
-    { title: 'Revisa cada pago con pey', text: 'Antes de marcar un cobro como pagado, consulta la operación y compara el monto.' },
-    { title: 'Guarda tus llaves cifradas', text: 'Tu API key y tus secretos se guardan cifrados con AES-256-GCM.' },
-    { title: 'Deja el dinero en tu cuenta', text: 'Usas tu propia cuenta de pey: los pagos llegan directo a ti.' },
+  lede: 'Lo que pasa con tu dinero desde que mandas el cobro hasta que dice “Pagado”.',
+  /** Los cuatro estados de un cobro, en la tira de la sección. */
+  steps: [
+    {
+      id: 'enviado',
+      label: 'Enviado',
+      title: 'Mandas el cobro una vez',
+      text: 'La solicitud CoDi sale al celular de tu cliente con su monto y su concepto. Nada más.',
+    },
+    {
+      id: 'falla',
+      label: 'Sin reintentos',
+      title: 'Si la red falla, no lo reintenta solo',
+      text: 'Si la conexión se cae a la mitad del envío, Cóbrale te avisa a ti en lugar de mandarlo otra vez y arriesgar dos cargos.',
+    },
+    {
+      id: 'verifica',
+      label: 'Verificando',
+      title: 'Revisa cada pago con pey',
+      text: 'Antes de marcarlo como pagado, consulta la operación con pey y compara el monto.',
+    },
+    {
+      id: 'pagado',
+      label: 'Pagado',
+      title: '“Pagado” quiere decir pagado',
+      text: 'El dinero llega directo a tu cuenta de pey: no pasa por Cóbrale. Te llega el aviso con la clave de rastreo.',
+    },
+  ],
+  facts: [
+    { title: 'Llaves cifradas', text: 'Tu API key y tus secretos se guardan cifrados con AES-256-GCM.' },
+    { title: 'Cada quien lo suyo', text: 'Cada negocio solo ve su información; cada vendedor, sus cobros.' },
   ],
 };
 
 export const invoice = {
-  title: 'Factura a tu cliente con un código',
+  title: 'Propina en el mismo pago. Factura con un código.',
   text: 'Cada pago confirmado genera un código de 8 caracteres. Tu cliente lo escribe en la página de facturación, captura su RFC y descarga su CFDI.',
   facts: ['Factura timbrada en PDF y XML', 'Tu CSD se configura una sola vez', 'La propina no se factura'],
   link: 'Ver la página de facturación',
@@ -156,17 +198,17 @@ export const channels = {
   tabs: [
     {
       id: 'whatsapp',
-      label: 'Por WhatsApp',
+      label: 'WhatsApp',
       text: 'Vinculas tu número con un código de 6 dígitos y cobras escribiendo como a una persona. Escribe “resumen” y te dice lo cobrado hoy.',
     },
     {
       id: 'app',
-      label: 'En la app',
+      label: 'App para tu equipo',
       text: 'Para quien cobra en el negocio: un cobro nuevo en segundos y el aviso “Pago recibido” en su celular.',
     },
     {
       id: 'web',
-      label: 'En la web',
+      label: 'Panel web',
       text: 'Registro, equipo, conexión con pey, facturación y reportes. Lo que cobras por WhatsApp aparece aquí también.',
     },
   ],
@@ -232,18 +274,13 @@ export const footer = {
   disclaimer: 'Cóbrale no es un producto oficial de pey ni de Banco de México. CoDi® es una marca de Banco de México.',
 };
 
-/** Enlaces del menú superior. */
+/** Enlaces del menú superior (cada uno marca su sección al pasar por ella). */
 export const navLinks = [
+  { href: '#vida', label: 'Cómo funciona' },
+  { href: '#cobros', label: 'Cobros' },
+  { href: '#seguridad', label: 'Seguridad' },
   { href: '#factura', label: 'Factura' },
   { href: '#equipo', label: 'Equipo' },
   { href: '#canales', label: 'Canales' },
   { href: '#preguntas', label: 'Preguntas' },
-];
-
-/** El menú de "Cobros": cada forma de cobro tiene su tarjeta. */
-export const chargeMenu = [
-  { href: '#push', label: 'Al celular', line: 'Solicitud CoDi a su banco' },
-  { href: '#qr', label: 'QR', line: 'Para el mostrador' },
-  { href: '#liga', label: 'Liga de pago', line: 'Para cobrar a distancia' },
-  { href: '#propina', label: 'Propina', line: 'En el mismo pago' },
 ];

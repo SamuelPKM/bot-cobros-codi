@@ -1,70 +1,67 @@
-import { invoice, routes } from '../content';
-import { cssVars } from './kit';
+import Link from 'next/link';
+import { invoice, methods, routes } from '../content';
+import { container, lede } from '../ui';
+import { BrowserFrame } from './browser-frame';
+import { ArrowRightIcon, CheckIcon } from './icons';
+import { InvoiceDemo } from './invoice-demo';
+import { PhoneFrame } from './phone-frame';
+import { MaskedLines, Reveal } from './reveal';
+import { AppScreen, shots } from './shot';
+import { TipPicker } from './tip-picker';
 
 /**
- * Factura con un código (split-text-left del kit): el texto a la izquierda y, a la
- * derecha, la página de facturación con el código y el RFC marcados (fragmento doc).
+ * Propina y factura, con la imagen a la izquierda: el cobro pagado en la app (captura real,
+ * con su código de factura) delante de la página de facturación que se llena sola con ese
+ * código. A la derecha, el texto y el selector de propina, que se puede tocar.
  */
 export function Invoice() {
   return (
-    <section className="section" id="factura" aria-labelledby="factura-h">
-      <div className="wrap">
-        <div className="grid">
-          <div className="span-5 stack-6">
-            <h2 id="factura-h">{invoice.title}</h2>
-            <p className="t-lead">{invoice.text}</p>
-            <ul className="stack-2">
+    <section id="factura" aria-labelledby="factura-h" className="overflow-x-clip py-20 md:py-24 lg:py-32">
+      <div className={`${container} grid gap-x-12 gap-y-14 lg:grid-cols-12`}>
+        <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1">
+          <MaskedLines
+            id="factura-h"
+            className="font-brand text-[clamp(2.25rem,4.2vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.04em]"
+            lines={['Propina en el mismo pago.', 'Factura con un código.']}
+          />
+          <Reveal className="mt-5 grid gap-6">
+            <p className={lede}>{methods.tip.text}</p>
+            <TipPicker />
+            <p className="text-muted">{invoice.text}</p>
+            <ul className="grid gap-2.5 text-[0.9375rem]">
               {invoice.facts.map((fact) => (
-                <li key={fact}>{fact}</li>
+                <li key={fact} className="flex items-center gap-2.5">
+                  <span className="grid size-5 place-items-center rounded-full bg-pine-soft text-pine">
+                    <CheckIcon className="size-3" />
+                  </span>
+                  {fact}
+                </li>
               ))}
             </ul>
-            <p>
-              <a className="link" href={routes.invoicePortal}>
-                {invoice.link}
-              </a>
-            </p>
-          </div>
-          <div className="frame frame--split frame--lit span-6 start-7">
-            <div className="stage stage--fade-b">
-              <div className="at-corner to-edge" style={cssVars({ '--ax': '40px', '--ay': '40px' })}>
-                <div className="ui ui-doc" data-ui="doc" role="img" aria-label="Página de facturación con el código de compra K7Q2-M9XP y los datos fiscales del cliente">
-                  <article className="ui-doc__page">
-                    <div className="ui-doc__label">Factura tu compra</div>
-                    <div className="ui-doc__title">Barbería · corte de pelo · $150.00</div>
-                    <div className="ui-doc__text">
-                      Código de compra <mark className="ui-doc__mark is-on">K7Q2-M9XP</mark>, pagado el 30 de noviembre con CoDi.
-                    </div>
-                    <div className="ui-doc__text">
-                      RFC, régimen fiscal y uso del CFDI del cliente:{' '}
-                      <mark
-                        className="ui-doc__mark"
-                        data-kind="Listo"
-                        data-msg="Factura timbrada en PDF y XML."
-                        data-where="También llega a su correo"
-                      >
-                        XAXX010101000, sin obligaciones fiscales
-                      </mark>
-                      .
-                    </div>
-                    <div className="ui-doc__text">Código postal y correo para mandar la factura. La propina no se incluye en el CFDI.</div>
-                    <div className="ui-doc__text">Descarga en PDF y XML en cuanto se timbra, desde esta misma página.</div>
-                  </article>
-                  <aside className="ui-doc__note ui-panel is-on" aria-live="polite">
-                    <div className="ui-doc__kind">
-                      <span className="ui-doc__dot" />
-                      <span data-doc-kind>Código válido</span>
-                    </div>
-                    <div className="ui-doc__msg" data-doc-msg>
-                      Un pago confirmado de $150.00, sin facturar.
-                    </div>
-                    <div className="ui-doc__where" data-doc-where>
-                      Un código por cada pago
-                    </div>
-                  </aside>
-                </div>
-              </div>
-            </div>
-          </div>
+            <Link
+              href={routes.invoicePortal}
+              className="group inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-pine underline decoration-pine/30 underline-offset-4 transition-colors hover:decoration-pine"
+            >
+              ¿Te dieron un código? Factura tu compra
+              <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </Reveal>
+        </div>
+
+        <div className="relative sm:pb-16 lg:col-span-7 lg:row-start-1 lg:pb-0 lg:pt-10">
+          <Reveal className="sm:ml-[30%] lg:ml-[24%]">
+            <BrowserFrame
+              url="cobrale.mx/facturar"
+              label="La página de facturación: el cliente escribe el código H3TZ8PWD, captura su RFC, régimen y uso del CFDI, y descarga su factura en PDF y XML"
+            >
+              <InvoiceDemo />
+            </BrowserFrame>
+          </Reveal>
+          <Reveal className="relative -mt-16 ml-auto w-[46%] max-w-[14rem] sm:absolute sm:bottom-0 sm:left-0 sm:mt-0 sm:ml-0 sm:w-[40%] lg:-bottom-20 lg:w-[34%]" delay={0.15}>
+            <PhoneFrame label="La app de Cóbrale con el cobro pagado: $165.00 por push al celular, y el código H3TZ8PWD para que el cliente pida su factura.">
+              <AppScreen shot={shots.appCobroPagado} sizes="(min-width: 1024px) 220px, 40vw" />
+            </PhoneFrame>
+          </Reveal>
         </div>
       </div>
     </section>

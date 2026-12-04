@@ -1,132 +1,59 @@
 import { team } from '../content';
-import { cssVars } from './kit';
-
-const rows = [
-  { initials: 'MO', tone: '1', seller: 'Mostrador', item: 'Corte de pelo · $150.00', status: 'Pagado', time: '13:02' },
-  { initials: 'R1', tone: '3', seller: 'Repartidor 1', item: 'Pedido a domicilio · $340.00', status: 'Pendiente', time: '12:58' },
-  { initials: 'MO', tone: '1', seller: 'Mostrador', item: 'Comida corrida · $104.50', status: 'Pagado', time: '12:40' },
-  { initials: 'R2', tone: '4', seller: 'Repartidor 2', item: 'Garrafones · $90.00', status: 'Pendiente', time: '12:31' },
-  { initials: 'MO', tone: '1', seller: 'Mostrador', item: 'Manicure · $280.00', status: 'Pagado', time: '10:30' },
-  { initials: 'R1', tone: '3', seller: 'Repartidor 1', item: 'Pedido a domicilio · $415.00', status: 'Pagado', time: '10:12' },
-  { initials: 'R2', tone: '4', seller: 'Repartidor 2', item: 'Garrafones · $135.00', status: 'Vencido', time: '9:48' },
-  { initials: 'MO', tone: '1', seller: 'Mostrador', item: 'Tinte · $620.00', status: 'Pagado', time: '9:20' },
-  { initials: 'R1', tone: '3', seller: 'Repartidor 1', item: 'Pedido a domicilio · $260.00', status: 'Pagado', time: '9:05' },
-];
-
-function statusClass(status: string) {
-  if (status === 'Pagado') return 'ui-win__st is-done';
-  if (status === 'Vencido') return 'ui-win__st is-you';
-  return 'ui-win__st';
-}
+import { container, lede } from '../ui';
+import { BrowserFrame } from './browser-frame';
+import { PhoneFrame } from './phone-frame';
+import { MaskedLines, Reveal, RevealGroup, RevealItem } from './reveal';
+import { AppScreen, Shot, shots } from './shot';
+import { TeamCut } from './team-cut';
 
 /**
- * Equipo y reportes (chapter del kit) sobre el fondo de superficie. Al entrar, el fondo
- * se abre en círculo (momento iris-opens). La ventana es el corte de hoy por vendedor:
- * los cobros pendientes pasan a pagados (fragmento window).
+ * Tu equipo y tu corte. Arriba, a lo ancho, el panel real de Equipo (roles y topes) con la
+ * lista de cobros de la app encima; abajo, en dos columnas, lo que puedes hacer y el corte
+ * del día que se imprime.
  */
 export function Team() {
   return (
-    <section
-      className="section ground-surface"
-      id="equipo"
-      aria-labelledby="equipo-h"
-      data-moment="iris-opens"
-      data-moment-opts='{"from": "base"}'
-    >
-      <div className="wrap">
-        <div className="grid">
-          <h2 id="equipo-h" className="span-5">
-            {team.title}
-          </h2>
-          <p className="t-lead span-6 start-7">{team.text}</p>
+    <section id="equipo" aria-labelledby="equipo-h" className="overflow-x-clip bg-band py-20 md:py-24 lg:py-28">
+      <div className={container}>
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <MaskedLines
+            id="equipo-h"
+            className="font-brand text-[clamp(2.25rem,4.6vw,3.875rem)] font-semibold leading-[1.02] tracking-[-0.04em] lg:col-span-7"
+            lines={['Tú ves todo;', 'cada vendedor, lo suyo']}
+          />
+          <Reveal className="lg:col-span-5">
+            <p className={lede}>{team.text}</p>
+          </Reveal>
         </div>
-        <div className="frame frame--hero frame--lit">
-          <div className="stage stage--fade-b">
-            <div className="at-rise fit to-edge" style={cssVars({ '--fit-max': '1040px', '--ay': '40px', '--ay-sm': '16px' })}>
-              <div
-                className="ui ui-panel ui-win"
-                data-ui="window"
-                data-open="Pendiente"
-                data-work="Enviando"
-                data-done="Pagado"
-                role="img"
-                aria-label="Corte de hoy en el panel web: cobros por vendedor con su monto, estado y hora"
-              >
-                <div className="ui-win__bar">
-                  <span className="ui-dots" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className="ui-win__crumb">
-                    Corte de hoy <i>/</i> <b>lun 30 nov</b>
-                  </span>
-                  <span className="ui-spacer" />
-                  <span className="ui-win__search" aria-hidden="true">
-                    <svg className="ui-icon" viewBox="0 0 16 16">
-                      <circle cx="7" cy="7" r="4.5" />
-                      <path d="m10.5 10.5 3 3" />
-                    </svg>
-                    <span className="ui-win__ph">Buscar</span>
-                  </span>
-                </div>
-                <div className="ui-win__body">
-                  <nav className="ui-win__side" aria-hidden="true">
-                    <span className="ui-win__nav is-on">
-                      Pagados<em>28</em>
-                    </span>
-                    <span className="ui-win__nav">
-                      Pendientes<em>3</em>
-                    </span>
-                    <span className="ui-win__nav">
-                      Vencidos<em>1</em>
-                    </span>
-                    <span className="ui-win__label">Vendedores</span>
-                    <span className="ui-win__nav">
-                      <span className="ui-win__hash">#</span>Mostrador
-                    </span>
-                    <span className="ui-win__nav">
-                      <span className="ui-win__hash">#</span>Repartidor 1
-                    </span>
-                    <span className="ui-win__nav">
-                      <span className="ui-win__hash">#</span>Repartidor 2
-                    </span>
-                  </nav>
-                  <div className="ui-win__main">
-                    <div className="ui-win__cols" aria-hidden="true">
-                      <span>Vendedor</span>
-                      <span>Cobro</span>
-                      <span>Estado</span>
-                      <span>Hora</span>
-                    </div>
-                    <ul className="ui-win__rows">
-                      {rows.map((row) => (
-                        <li key={`${row.item}-${row.time}`} className="ui-win__row" data-row>
-                          <span className="ui-avatar" data-tone={row.tone}>
-                            {row.initials}
-                          </span>
-                          <span className="ui-win__who">{row.seller}</span>
-                          <span className="ui-win__sub">{row.item}</span>
-                          <span className={statusClass(row.status)} data-st>
-                            {row.status}
-                          </span>
-                          <span className="ui-win__age">{row.time}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
+
+        <div className="relative mt-12 pr-[18%] sm:pr-[14%] lg:mt-14 lg:pr-[12%]">
+          <Reveal>
+            <BrowserFrame
+              url="cobrale.mx/equipo"
+              label="El panel web de Cóbrale, página Equipo: Ana Ramírez como administradora, Luis Herrera y Karla Méndez como vendedores con su tope por cobro, e invitación con una liga que dura 7 días."
+            >
+              <Shot shot={shots.panelEquipo} crop={{ x: 0, y: 0, width: 2880, height: 1180 }} sizes="(min-width: 1280px) 1000px, 88vw" />
+            </BrowserFrame>
+          </Reveal>
+          <Reveal className="absolute -bottom-10 right-0 w-[32%] max-w-[15rem] lg:-bottom-16 lg:w-[22%]" delay={0.15}>
+            <PhoneFrame label="La lista de cobros en la app de Cóbrale: pagados, uno pendiente y uno vencido, con quién lo cobró y la propina.">
+              <AppScreen shot={shots.appCobros} sizes="(min-width: 1024px) 240px, 32vw" />
+            </PhoneFrame>
+          </Reveal>
+        </div>
+
+        <div className="mt-24 grid gap-14 lg:mt-28 lg:grid-cols-12 lg:gap-12">
+          <RevealGroup as="dl" className="grid content-start gap-x-6 gap-y-8 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1" gap={0.07}>
+            {team.names.map((item) => (
+              <RevealItem key={item.name} className="border-t border-line pt-5">
+                <dt className="text-[1.125rem] font-semibold">{item.name}</dt>
+                <dd className="mt-1 text-muted">{item.line}</dd>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <TeamCut />
           </div>
-        </div>
-        <div className="grid names">
-          {team.names.map((item) => (
-            <div key={item.name} className="span-3">
-              <b>{item.name}</b>
-              <span className="muted">{item.line}</span>
-            </div>
-          ))}
         </div>
       </div>
     </section>
