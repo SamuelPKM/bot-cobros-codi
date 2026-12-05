@@ -2,14 +2,6 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // La página de inicio es la landing (HTML estático en public/landing.html).
-  async rewrites() {
-    return {
-      beforeFiles: [{ source: "/", destination: "/landing.html" }],
-      afterFiles: [],
-      fallback: [],
-    };
-  },
   // Esta app es su propio proyecto dentro de front/ (no hay workspace en la raíz).
   cacheComponents: true,
   experimental: {

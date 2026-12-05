@@ -1,0 +1,242 @@
+/*
+ * Estilos de la landing que no caben en clases de Tailwind: los valores de los colores
+ * en cada tema y unos pocos detalles (animación del chat, recibo dentado, preguntas).
+ * Los nombres de color (`bg-paper`, `text-ink`...) están en src/app/globals.css.
+ *
+ * Tema: claro por defecto (quien la ve suele estar en el celular, de día); el botón pone
+ * data-theme="dark" para el oscuro, y la elección se guarda.
+ */
+
+.landing {
+  --l-paper: #fcfdfc;
+  --l-card: #ffffff;
+  --l-ink: #0f241d;
+  --l-muted: #55675f;
+  --l-line: #e2e9e5;
+  --l-pine: #047857;
+  --l-pine-soft: #e7f6ef;
+  --l-band: #f1f8f4;
+  --l-lime: #4d7c0f;
+  --l-lime-dot: #bef264;
+  --l-lime-soft: #eefad6;
+  --l-bubble: #e3f5ec;
+  --l-paid: #047857;
+  --l-pending: #a16207;
+  --l-expired: #9f3a2c;
+  /* Banda oscura (Cómo funciona y el cierre): el punto fuerte de la página en los dos temas. */
+  --l-deep: #0f2a21;
+  --l-on-deep: #eef7f2;
+  --l-on-deep-muted: #a9c6b8;
+  color-scheme: light;
+}
+
+.landing[data-theme='dark'] {
+  --l-paper: #0b1612;
+  --l-card: #12201a;
+  --l-ink: #e6eee9;
+  --l-muted: #95a79f;
+  --l-line: #23352e;
+  --l-pine: #5bbf95;
+  --l-pine-soft: #153027;
+  --l-band: #0f201a;
+  --l-lime: #bef264;
+  --l-lime-soft: #23321a;
+  --l-bubble: #1a3a2d;
+  --l-paid: #4ade80;
+  --l-pending: #facc15;
+  --l-expired: #f0907f;
+  --l-deep: #133b2e;
+  --l-on-deep: #eef7f2;
+  --l-on-deep-muted: #b0cdbf;
+  color-scheme: dark;
+}
+
+/* Botón de tema: luna en claro, sol en oscuro. */
+.landing .theme-sun {
+  display: none;
+}
+.landing[data-theme='dark'] .theme-sun {
+  display: block;
+}
+.landing[data-theme='dark'] .theme-moon {
+  display: none;
+}
+/* Al saltar a una sección desde el menú, que el título no quede bajo la barra fija. */
+.landing [id] {
+  scroll-margin-top: 5rem;
+}
+
+.landing :focus-visible {
+  outline: 3px solid var(--l-pine);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* Lo que pinta el navegador también lleva la paleta: selección, cursor y barra de scroll. */
+.landing ::selection {
+  background: var(--l-lime-dot);
+  color: #0f241d;
+}
+.landing {
+  caret-color: var(--l-pine);
+}
+:root:has(.landing) {
+  scrollbar-color: #9fb5ab #fcfdfc;
+}
+:root:has(.landing[data-theme='dark']) {
+  scrollbar-color: #2f4a3f #0b1612;
+}
+/* Resaltado tipo marcador en el título principal. */
+.landing .marker {
+  background: linear-gradient(
+    transparent 62%,
+    var(--l-lime-soft) 62%,
+    var(--l-lime-soft) 92%,
+    transparent 92%
+  );
+  padding-inline: 0.05em;
+}
+
+/*
+ * Chat de la portada: se reproduce como conversación. Cada mensaje entra en su turno
+ * (los retrasos los pone hero.tsx) y antes de cada respuesta salen los puntos de
+ * "escribiendo…". El aviso de pagado destella una vez. Los mensajes ya ocupan su lugar
+ * desde el inicio, así que la caja no salta.
+ */
+.landing .chat-msg {
+  transform-origin: bottom left;
+  animation: chat-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.landing .chat-out {
+  transform-origin: bottom right;
+}
+.landing .chat-paid {
+  animation:
+    chat-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) both,
+    chat-paid 1.4s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@keyframes chat-paid {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--l-paid) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--l-paid) 0%, transparent);
+  }
+}
+.landing .chat-typing {
+  opacity: 0;
+  transform-origin: bottom left;
+  animation: chat-typing var(--typing, 0.8s) linear both;
+}
+@keyframes chat-typing {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  15%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.landing .chat-typing i {
+  animation: chat-dot 0.8s ease-in-out infinite;
+}
+.landing .chat-typing i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.landing .chat-typing i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    transform: none;
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+/*
+ * Pasos de "Cómo funciona": entran escalonados conforme llegan al scroll. Solo donde el
+ * navegador sabe atar una animación al scroll; en los demás se ven quietos, como siempre.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing .step-in {
+      animation: step-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .landing .step-in:nth-child(2) {
+      animation-range: entry 10% entry 80%;
+    }
+    .landing .step-in:nth-child(3) {
+      animation-range: entry 20% entry 90%;
+    }
+    .landing .step-in:nth-child(4) {
+      animation-range: entry 30% entry 100%;
+    }
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+/* Borde dentado del recibo de "Corte de hoy". */
+.landing .receipt::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -10px;
+  height: 10px;
+  background: radial-gradient(circle at 10px -2px, transparent 8px, var(--l-card) 8.5px) 0 0 / 20px 10px
+    repeat-x;
+}
+
+/* Preguntas frecuentes: el + (un SVG) gira al abrir. */
+.landing .faq summary {
+  list-style: none;
+}
+.landing .faq summary::-webkit-details-marker {
+  display: none;
+}
+.landing .faq .faq-icon {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.landing .faq details[open] .faq-icon {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .chat-msg,
+  .landing .chat-paid {
+    animation: none;
+  }
+  .landing .chat-typing {
+    display: none;
+  }
+  .landing .faq .faq-icon {
+    transition: none;
+  }
+}
+
+/* Al saltar a una sección desde el menú, el desplazamiento es suave (salvo con "reducir movimiento"). */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+

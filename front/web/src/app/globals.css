@@ -20,6 +20,71 @@
   }
 }
 
+/*
+ * Colores y tipografías de la página de inicio (la landing). Cada color apunta a una
+ * variable que define src/features/landing/landing.css para el tema claro y el oscuro,
+ * así que una clase como `bg-paper` cambia sola con el tema. Solo existen dentro de `.landing`.
+ */
+@theme inline {
+  --color-paper: var(--l-paper);
+  --color-card: var(--l-card);
+  --color-ink: var(--l-ink);
+  --color-muted: var(--l-muted);
+  --color-line: var(--l-line);
+  --color-pine: var(--l-pine);
+  --color-pine-soft: var(--l-pine-soft);
+  --color-band: var(--l-band);
+  --color-lime: var(--l-lime);
+  --color-lime-dot: var(--l-lime-dot);
+  --color-lime-soft: var(--l-lime-soft);
+  --color-bubble: var(--l-bubble);
+  --color-paid: var(--l-paid);
+  --color-pending: var(--l-pending);
+  --color-expired: var(--l-expired);
+  --color-deep: var(--l-deep);
+  --color-on-deep: var(--l-on-deep);
+  --color-on-deep-muted: var(--l-on-deep-muted);
+
+  --font-display: var(--font-bricolage), "Segoe UI", system-ui, sans-serif;
+  --font-text: var(--font-instrument), "Segoe UI", system-ui, sans-serif;
+  --font-tech: var(--font-jetbrains), ui-monospace, Consolas, monospace;
+
+  /* La página de inicio: Hanken Grotesk para todo y DM Mono para montos, claves y comandos
+     (las carga landing-page.tsx con next/font). */
+  --font-brand: var(--font-hanken), "Segoe UI", system-ui, sans-serif;
+  --font-figures: var(--font-dmmono), ui-monospace, Consolas, monospace;
+
+  /* Curvas de la página de inicio (las mismas que usa motion.ts). */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Tailwind 4 deja los botones con el cursor de flecha. Todo lo que hace algo al tocarlo
+ * muestra la mano, en toda la web; lo deshabilitado, no.
+ */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='radio'],
+  [role='checkbox'],
+  [role='switch'],
+  [role='option'],
+  [role='menuitem'],
+  summary,
+  select:not(:disabled),
+  label:has(> input:not(:disabled)[type='checkbox']),
+  label:has(> input:not(:disabled)[type='radio']),
+  input:not(:disabled)[type='checkbox'],
+  input:not(:disabled)[type='radio'],
+  input:not(:disabled)[type='file'],
+  input:not(:disabled)[type='submit'],
+  input:not(:disabled)[type='button'] {
+    cursor: pointer;
+  }
 }

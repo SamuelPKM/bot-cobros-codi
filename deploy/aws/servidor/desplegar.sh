@@ -94,7 +94,7 @@ if [[ "$MODE" != "--reiniciar" ]]; then
     docker stop cobrale-web >/dev/null
   fi
   echo "==> Construyendo la web"
-  if ! docker build -q -t cobrale-web:latest "$SRC/front/web" >/dev/null; then
+  if ! docker build -q -t cobrale-web:latest --build-arg SITE_URL="https://$site_domain" "$SRC/front/web" >/dev/null; then
     # Si falla, vuelve la versión anterior: nada se queda apagado.
     docker start cobrale-web >/dev/null 2>&1 || true
     echo "No se pudo construir la web; sigue la versión anterior." >&2
