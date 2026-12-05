@@ -1,3 +1,4 @@
+import type { BusinessType } from '../types/business-type';
 import type { PeyApi } from '../../pey/interfaces/pey-api.interface';
 
 export interface RegisterBusinessInput {
@@ -6,10 +7,12 @@ export interface RegisterBusinessInput {
   username: string;
   password: string;
   peyApiKey: string;
+  businessType: BusinessType;
 }
 
 export interface UpdateBusinessInput {
   name?: string;
+  businessType?: BusinessType;
   peyApiKey?: string;
   peyWebhookSecret?: string;
 }
@@ -18,6 +21,7 @@ export interface UpdateBusinessInput {
 export interface PublicBusiness {
   id: number;
   name: string;
+  businessType: BusinessType;
   peyApiKeyLast4: string;
   webhookConfigured: boolean;
   /** URL que el admin registra en el portal de pey. */
@@ -38,6 +42,7 @@ export interface PublicBusiness {
 /** Lo necesario para cobrar a nombre de un negocio. */
 export interface BusinessPaymentContext {
   businessName: string;
+  businessType: BusinessType;
   pey: PeyApi;
 }
 

@@ -6,6 +6,15 @@ export interface DemoInfo {
   chargesPerHour: number;
 }
 
+/** Push simulado de la demo: la web lo dibuja; no se manda nada al celular. */
+export interface SimulatedPush {
+  businessName: string;
+  amount: number;
+  concept: string | null;
+  /** "55 •••• 5678" */
+  phoneMasked: string;
+}
+
 /** Un mensaje como lo da la API (/demo/messages). */
 export interface ApiDemoMessage {
   id: number;
@@ -13,6 +22,7 @@ export interface ApiDemoMessage {
   text: string;
   qrString?: string;
   url?: string;
+  simulatedPush?: SimulatedPush;
   createdAt: string;
 }
 
@@ -23,6 +33,7 @@ export interface ChatMessage {
   text: string;
   qrImage?: string;
   url?: string;
+  simulatedPush?: SimulatedPush;
 }
 
 export type DemoResult =

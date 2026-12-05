@@ -1,3 +1,4 @@
+import type { BusinessType } from '../../src/modules/businesses/types/business-type';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
@@ -130,6 +131,8 @@ export async function seedBusiness(
     adminPassword?: string;
     apiKey?: string;
     webhookSecret?: string | null;
+    /** Restaurante por defecto: las pruebas de propina lo necesitan. */
+    businessType?: BusinessType;
   } = {},
 ): Promise<SeededBusiness> {
   const name = options.name ?? 'Tacos Ana';
@@ -147,6 +150,7 @@ export async function seedBusiness(
     username: adminUsername,
     password: adminPassword,
     peyApiKey: apiKey,
+    businessType: options.businessType ?? 'restaurante',
   });
   if (webhookSecret)
     await businesses.update(business.id, { peyWebhookSecret: webhookSecret });

@@ -240,4 +240,32 @@ describe('NewChargeForm', () => {
     await user.press(screen.getByRole('button', COBRAR));
     expect(onSubmit).toHaveBeenCalledWith({ method: 'qr', amount: 100, tip: 12.5 });
   });
+
+  describe('según el giro', () => {
+    it('abarrotes: sin propina y con ejemplo de tienda', async () => {
+      const onSubmit = jest.fn().mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      await render(<NewChargeForm onSubmit={onSubmit} businessType="abarrotes" />);
+
+      expect(screen.queryByLabelText('Propina')).not.toBeOnTheScreen();
+      expect(screen.getByLabelText('Concepto (opcional)')).toHaveProp('placeholder', 'Despensa');
+      await user.press(screen.getByRole('radio', { name: 'QR' }));
+      await user.type(screen.getByLabelText('Monto'), '85');
+      await user.press(screen.getByRole('button', { name: 'Cobrar $85.00 por QR' }));
+      expect(onSubmit).toHaveBeenCalledWith({ method: 'qr', amount: 85 });
+    });
+
+    it('restaurante: con propina y ejemplo de mesa', async () => {
+      await render(<NewChargeForm onSubmit={jest.fn()} businessType="restaurante" />);
+
+      expect(screen.getByLabelText('Propina')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Concepto (opcional)')).toHaveProp('placeholder', 'Mesa 4');
+    });
+
+    it('mientras carga el giro no ofrece propina', async () => {
+      await render(<NewChargeForm onSubmit={jest.fn()} businessType={null} />);
+
+      expect(screen.queryByLabelText('Propina')).not.toBeOnTheScreen();
+    });
+  });
 });

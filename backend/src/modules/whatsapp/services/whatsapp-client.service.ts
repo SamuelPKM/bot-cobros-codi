@@ -1,4 +1,5 @@
 import { WhatsAppError } from '../errors/whatsapp.error';
+import { recipientFromWaId } from '../policies/wa-phone.policy';
 
 const GRAPH_URL = 'https://graph.facebook.com';
 const TIMEOUT_MS = 15_000;
@@ -14,11 +15,14 @@ export interface WhatsAppClientOptions {
 export class WhatsAppClient {
   constructor(private readonly options: WhatsAppClientOptions) {}
 
-  /** `to`: el número como lo entrega Meta, solo dígitos con lada de país. */
+  /**
+   * `to`: el número como lo entrega Meta, solo dígitos con lada de país (un
+   * celular mexicano 521… se manda como 52…).
+   */
   async sendText(to: string, body: string): Promise<void> {
     await this.call('messages', {
       messaging_product: 'whatsapp',
-      to,
+      to: recipientFromWaId(to),
       type: 'text',
       text: { body, preview_url: false },
     });
@@ -37,7 +41,7 @@ export class WhatsAppClient {
   ): Promise<void> {
     await this.call('messages', {
       messaging_product: 'whatsapp',
-      to,
+      to: recipientFromWaId(to),
       type: 'template',
       template: {
         name,
@@ -68,7 +72,7 @@ export class WhatsAppClient {
 
     await this.call('messages', {
       messaging_product: 'whatsapp',
-      to,
+      to: recipientFromWaId(to),
       type: 'image',
       image: { id: media.id, ...(caption ? { caption } : {}) },
     });

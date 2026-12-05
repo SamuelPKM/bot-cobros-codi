@@ -4,6 +4,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import type { SimulatedPush } from '../interfaces/demo.interfaces';
 import type { DemoSender } from '../types/demo.types';
 
 /** Un mensaje de la conversación de una sesión de la demo. */
@@ -26,6 +27,10 @@ export class DemoMessage {
 
   @Column({ type: 'text', nullable: true })
   url!: string | null;
+
+  /** Push simulado (solo demo); null en los demás mensajes. */
+  @Column({ name: 'simulated_push', type: 'jsonb', nullable: true })
+  simulatedPush!: SimulatedPush | null;
 
   /** El cobro que anuncia este "✅ Pagado" (único: se avisa una sola vez). */
   @Column({ name: 'charge_id', type: 'integer', nullable: true, unique: true })

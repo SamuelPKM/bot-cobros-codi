@@ -1,4 +1,5 @@
 import {
+  IsIn,
   IsString,
   Length,
   Matches,
@@ -16,6 +17,11 @@ import {
   BUSINESS_NAME_MAX,
   BUSINESS_NAME_MESSAGE,
 } from './business-validation.constants';
+import {
+  BUSINESS_TYPE_MESSAGE,
+  BUSINESS_TYPES,
+  type BusinessType,
+} from '../types/business-type';
 
 /** Registro público de un negocio: su nombre, su admin y SU API key de pey. */
 export class RegisterBusinessDto {
@@ -40,6 +46,9 @@ export class RegisterBusinessDto {
   @MinLength(PASSWORD_MIN, { message: PASSWORD_MESSAGE })
   @MaxLength(PASSWORD_MAX, { message: PASSWORD_MESSAGE })
   password!: string;
+
+  @IsIn([...BUSINESS_TYPES], { message: BUSINESS_TYPE_MESSAGE })
+  businessType!: BusinessType;
 
   /** portal.mipey.mx > Desarrollador > Crear API Key. */
   @IsString()

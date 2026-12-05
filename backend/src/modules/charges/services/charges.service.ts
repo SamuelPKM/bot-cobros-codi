@@ -34,6 +34,10 @@ import type {
   ListChargesFilter,
 } from '../interfaces/create-charge-input.interface';
 import { tipViolation } from '../policies/charge-tip.policy';
+import {
+  acceptsTips,
+  type BusinessType,
+} from '../../businesses/types/business-type';
 import { payerConcept } from '../policies/payer-concept.policy';
 import { peyErrorReason } from '../policies/pey-error-reason.policy';
 
@@ -80,9 +84,9 @@ export class ChargesService {
         attempt: null,
       };
     }
-    assertValidAmounts(user, input);
     // Primero el contexto de pago: si la API key no se puede usar, no se guarda nada.
     const context = await this.businesses.paymentContext(user.businessId);
+    assertValidAmounts(user, input, context.businessType);
     const charge = await this.dataSource.getRepository(Charge).save({
       businessId: user.businessId,
       sellerId: user.id,
@@ -105,10 +109,9 @@ export class ChargesService {
     const payerPhone = input.payerPhone;
     if (!payerPhone)
       throw new UnprocessableEntityException('Falta el celular del cliente');
-    const { businessName, pey } = await this.businesses.paymentContext(
-      seller.businessId,
-    );
-    assertValidAmounts(seller, input);
+    const { businessName, businessType, pey } =
+      await this.businesses.paymentContext(seller.businessId);
+    assertValidAmounts(seller, input, businessType);
 
     const { charge, attempt } = await this.dataSource.transaction(
       async (manager) => {
@@ -403,8 +406,16 @@ export class ChargesService {
   }
 }
 
-/** Propina válida y total dentro del tope de la persona. */
-function assertValidAmounts(user: User, input: CreateChargeInput): void {
+/** Propina válida (solo en restaurantes) y total dentro del tope de la persona. */
+function assertValidAmounts(
+  user: User,
+  input: CreateChargeInput,
+  businessType: BusinessType,
+): void {
+  if ((input.tipCents ?? 0) > 0 && !acceptsTips(businessType))
+    throw new UnprocessableEntityException(
+      'Este negocio no cobra propina: solo los restaurantes',
+    );
   const violation = tipViolation(input.amountCents, input.tipCents ?? 0);
   if (violation) throw new UnprocessableEntityException(violation);
   assertWithinLimit(user, input.amountCents);

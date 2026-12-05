@@ -5,6 +5,7 @@ import { peyConnection, timeAgo } from './pey-connection.policy';
 const base: PublicBusiness = {
   id: 1,
   name: 'Tacos',
+  businessType: 'abarrotes',
   peyApiKeyLast4: 'ab12',
   webhookConfigured: true,
   webhookUrl: 'https://api.test/webhooks/pey/x',

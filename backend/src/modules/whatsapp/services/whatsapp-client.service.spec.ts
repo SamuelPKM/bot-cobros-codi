@@ -84,7 +84,7 @@ describe('WhatsAppClient', () => {
     });
     expect(JSON.parse(calls[0].init.body as string)).toEqual({
       messaging_product: 'whatsapp',
-      to: '5215512345678',
+      to: '525512345678', // 521… se manda como 52…
       type: 'text',
       text: { body: 'Hola', preview_url: false },
     });
@@ -106,7 +106,7 @@ describe('WhatsAppClient', () => {
     expect(calls[0].init.body).toBeInstanceOf(FormData);
     expect(JSON.parse(calls[1].init.body as string)).toEqual({
       messaging_product: 'whatsapp',
-      to: '5215512345678',
+      to: '525512345678',
       type: 'image',
       image: { id: 'MEDIA1', caption: 'QR para cobrar' },
     });

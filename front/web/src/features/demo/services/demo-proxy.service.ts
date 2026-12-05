@@ -80,12 +80,13 @@ function failure(error: unknown): DemoResult {
 /** El navegador recibe el QR ya dibujado (PNG) y nunca el contenido crudo. */
 function toChat(messages: ApiDemoMessage[]): Promise<ChatMessage[]> {
   return Promise.all(
-    messages.map(async ({ id, sender, text, qrString, url }) => ({
+    messages.map(async ({ id, sender, text, qrString, url, simulatedPush }) => ({
       id,
       sender,
       text,
       ...(qrString ? { qrImage: await qrDataUrl(qrString) } : {}),
       ...(url ? { url } : {}),
+      ...(simulatedPush ? { simulatedPush } : {}),
     })),
   );
 }

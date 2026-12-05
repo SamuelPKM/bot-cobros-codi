@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { acceptsTips, CONCEPT_EXAMPLES, type BusinessType } from '@/features/businesses/constants/business-type.constants';
 import { messageFor } from '@/shared/api/error-message';
 import { Notice } from '@/shared/ui/notice';
 import { TextField } from '@/shared/ui/text-field';
@@ -33,9 +34,12 @@ interface Props {
   onSubmit: (input: NewChargeInput) => Promise<void>;
   /** Safe area inferior, para que la barra fija no quede bajo la barra del sistema. */
   bottomInset?: number;
+  /** Giro del negocio: la propina solo aparece en restaurantes. null mientras carga (sin propina). */
+  businessType?: BusinessType | null;
 }
 
-export function NewChargeForm({ onSubmit, bottomInset = 0 }: Props) {
+export function NewChargeForm({ onSubmit, bottomInset = 0, businessType = 'restaurante' }: Props) {
+  const tips = businessType !== null && acceptsTips(businessType);
   const [values, setValues] = useState<NewChargeValues>({
     method: 'push',
     phone: '',
@@ -51,7 +55,9 @@ export function NewChargeForm({ onSubmit, bottomInset = 0 }: Props) {
   // El estado tarda un render; el ref corta el segundo toque al instante.
   const sending = useRef(false);
 
-  const preview = tipPreview(values);
+  // Si el giro no lleva propina, se ignora la que hubiera quedado elegida.
+  const effective: NewChargeValues = tips ? values : { ...values, tipOption: 'none', tip: '' };
+  const preview = tipPreview(effective);
 
   const set = (key: keyof NewChargeValues) => (value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
@@ -73,7 +79,7 @@ export function NewChargeForm({ onSubmit, bottomInset = 0 }: Props) {
 
   function submit() {
     if (sending.current) return;
-    const parsed = parseNewChargeForm(values);
+    const parsed = parseNewChargeForm(effective);
     setFormError(null);
     if (!parsed.ok) {
       setFieldErrors(parsed.fieldErrors);
@@ -138,40 +144,46 @@ export function NewChargeForm({ onSubmit, bottomInset = 0 }: Props) {
           />
         ) : null}
 
-        <View style={styles.tipBlock}>
-          <Text style={styles.sectionLabel}>Propina</Text>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Propina" style={styles.chips}>
-            {TIP_OPTIONS.map(({ value, label, percent }) => {
-              const selected = values.tipOption === value;
-              const text =
-                percent !== undefined && preview
-                  ? `${label} · ${formatMoney(tipPreview({ ...values, tipOption: value })?.tip ?? 0)}`
-                  : label;
-              return (
-                <Pressable
-                  key={value}
-                  accessibilityRole="radio"
-                  accessibilityLabel={text}
-                  accessibilityState={{ checked: selected }}
-                  onPress={() => setValues((current) => ({ ...current, tipOption: value }))}
-                  style={[styles.chip, selected && styles.chipActive]}>
-                  <Text style={[styles.chipText, { color: selected ? palette.brandText : palette.muted }]}>{text}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-        {values.tipOption === 'custom' ? (
-          <TextField
-            label="Propina (pesos)"
-            value={values.tip}
-            onChangeText={set('tip')}
-            error={fieldErrors.tip}
-            placeholder="0.00"
-            keyboardType="decimal-pad"
-          />
-        ) : fieldErrors.tip ? (
-          <Notice message={fieldErrors.tip} />
+        {tips ? (
+          <>
+            <View style={styles.tipBlock}>
+              <Text style={styles.sectionLabel}>Propina</Text>
+              <View accessibilityRole="radiogroup" accessibilityLabel="Propina" style={styles.chips}>
+                {TIP_OPTIONS.map(({ value, label, percent }) => {
+                  const selected = values.tipOption === value;
+                  const text =
+                    percent !== undefined && preview
+                      ? `${label} · ${formatMoney(tipPreview({ ...values, tipOption: value })?.tip ?? 0)}`
+                      : label;
+                  return (
+                    <Pressable
+                      key={value}
+                      accessibilityRole="radio"
+                      accessibilityLabel={text}
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => setValues((current) => ({ ...current, tipOption: value }))}
+                      style={[styles.chip, selected && styles.chipActive]}>
+                      <Text style={[styles.chipText, { color: selected ? palette.brandText : palette.muted }]}>
+                        {text}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+            {values.tipOption === 'custom' ? (
+              <TextField
+                label="Propina (pesos)"
+                value={values.tip}
+                onChangeText={set('tip')}
+                error={fieldErrors.tip}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+              />
+            ) : fieldErrors.tip ? (
+              <Notice message={fieldErrors.tip} />
+            ) : null}
+          </>
         ) : null}
 
         <TextField
@@ -180,6 +192,7 @@ export function NewChargeForm({ onSubmit, bottomInset = 0 }: Props) {
           onChangeText={set('concept')}
           error={fieldErrors.concept}
           maxLength={40}
+          placeholder={businessType ? CONCEPT_EXAMPLES[businessType] : undefined}
           returnKeyType="done"
         />
       </ScrollView>

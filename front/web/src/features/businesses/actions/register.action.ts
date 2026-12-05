@@ -20,6 +20,7 @@ export async function registerBusiness(
   // Nunca se devuelven la contraseña ni la API key al navegador.
   const values = {
     businessName: field(form, 'businessName'),
+    businessType: field(form, 'businessType'),
     adminName: field(form, 'adminName'),
     username: field(form, 'username'),
   };

@@ -108,6 +108,19 @@ export class BusinessesController {
     await this.logos.remove(admin.businessId);
   }
 
+  /**
+   * Lo que cualquiera del equipo puede saber del negocio: nombre, giro y logo.
+   * Sin credenciales ni la URL del webhook (eso es de GET /businesses/me, del admin).
+   */
+  @Get('me/profile')
+  async profile(@CurrentUser() user: User): Promise<{
+    business: Pick<PublicBusiness, 'name' | 'businessType' | 'logoVersion'>;
+  }> {
+    const business = await this.businesses.getById(user.businessId);
+    const { name, businessType, logoVersion } = this.toPublic(business);
+    return { business: { name, businessType, logoVersion } };
+  }
+
   /** El logo del negocio de quien pide (cualquier rol). 404 si no tiene. */
   @Get('me/logo')
   async logo(

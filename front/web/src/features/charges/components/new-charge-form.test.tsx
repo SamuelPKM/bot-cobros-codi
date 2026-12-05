@@ -92,3 +92,17 @@ describe('NewChargeForm', () => {
     expect(screen.getByRole('radio', { name: /QR/ })).toBeChecked();
   });
 });
+
+describe('NewChargeForm según el giro', () => {
+  it('en abarrotes no aparece la propina y los ejemplos son de tienda', () => {
+    render(<NewChargeForm businessType="abarrotes" />);
+    expect(screen.queryByRole('radiogroup', { name: 'Propina' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Concepto/)).toHaveAttribute('placeholder', 'Despensa');
+  });
+
+  it('en restaurante sí aparece la propina', () => {
+    render(<NewChargeForm businessType="restaurante" />);
+    expect(screen.getByRole('radiogroup', { name: 'Propina' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Concepto/)).toHaveAttribute('placeholder', 'Mesa 4');
+  });
+});

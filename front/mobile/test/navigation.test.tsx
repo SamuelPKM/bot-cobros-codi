@@ -29,6 +29,8 @@ function apiResponds() {
     if (path === '/auth/login') return { tokenType: 'Bearer', accessToken: aToken(), user: aUser() };
     if (path === '/reports/today') return aSummary();
     if (path === '/reports/overview?days=7') return { businessName: 'Tacos La Esquina', logoVersion: null };
+    if (path === '/businesses/me/profile')
+      return { business: { name: 'Tacos La Esquina', businessType: 'restaurante', logoVersion: null } };
     if (path.startsWith('/charges?')) return { charges: [aCharge()] };
     if (path === '/charges/7') return { charge: aCharge() };
     throw new Error(`sin respuesta para ${path}`);

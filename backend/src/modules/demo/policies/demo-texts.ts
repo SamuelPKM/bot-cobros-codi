@@ -9,19 +9,22 @@ export const demoTexts = {
       'Prueba cualquiera de estas:',
       '• *qr 0.01 prueba*: te doy un QR para escanear con la app de tu banco.',
       '• *liga 0.01 prueba*: te doy una liga de pago.',
+      '• *cobra 0.01 a 5512345678 prueba*: simulamos el cobro al celular. No se manda nada a ese número: ves aquí cómo le llegaría a tu cliente.',
       '',
-      `Los cobros son reales y el máximo es de ${money(maxAmountCents)}. En cuanto pagues te aviso aquí.`,
-      '',
-      'El cobro directo al celular (push) no está en la demo pública, para que nadie mande cobros al celular de otra persona. Se prueba con una cuenta del negocio.',
+      `El QR y la liga son cobros reales, de máximo ${money(maxAmountCents)}. En cuanto pagues te aviso aquí.`,
     ].join('\n'),
-  pushDisabled: () =>
+  pushSimulated: (amountCents: number, phoneMasked: string) =>
     [
-      'En la demo pública no se mandan cobros al celular: cualquiera podría mandarle uno a otra persona.',
+      `📲 *Simulación*: así le llegaría a tu cliente (${phoneMasked}) la solicitud de ${money(amountCents)} en la app de su banco.`,
       '',
-      'Prueba *qr 0.01 prueba* o *liga 0.01 prueba*. El cobro al celular se prueba entrando con una cuenta del negocio.',
+      'En la demo pública no se manda nada a ese celular ni se cobra. Con una cuenta del negocio, el cobro al celular es real.',
     ].join('\n'),
   tooManyCharges: (limit: number) =>
     `Llegaste al límite de ${limit} cobros por hora de la demo. Vuelve a intentarlo más tarde.`,
   somethingWrong: () =>
     'Algo salió mal de mi lado. Intenta de nuevo en un momento.',
 };
+
+/** "5512345678" → "55 •••• 5678": la demo nunca guarda el celular completo. */
+export const maskPhone = (phone: string): string =>
+  `${phone.slice(0, 2)} •••• ${phone.slice(-4)}`;

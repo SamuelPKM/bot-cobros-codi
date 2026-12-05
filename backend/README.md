@@ -17,7 +17,7 @@ Después registra un negocio con `POST /businesses` (ver [docs/deploy-aws.md](..
 
 ## Deploy
 
-AWS EC2 (la API y la web en Docker, detrás de Caddy) + Neon (Postgres). La imagen de la API es [Dockerfile](Dockerfile); paso a paso y primer cobro real de $0.01: [docs/deploy-aws.md](../docs/deploy-aws.md).
+AWS EC2 (la API y la web en Docker, detrás de Caddy) + RDS (Postgres) + S3 (logos). Diagramas: [docs/arquitectura.md](../docs/arquitectura.md). La imagen de la API es [Dockerfile](Dockerfile); paso a paso y primer cobro real de $0.01: [docs/deploy-aws.md](../docs/deploy-aws.md).
 
 ## Pruebas (TDD)
 

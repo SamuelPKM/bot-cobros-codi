@@ -6,6 +6,7 @@ import { WebhookReminder } from './webhook-reminder';
 const business = (webhookConfigured: boolean): PublicBusiness => ({
   id: 1,
   name: 'Tacos Ana',
+  businessType: 'abarrotes',
   peyApiKeyLast4: '1234',
   webhookConfigured,
   webhookUrl: 'https://api.ejemplo.test/webhooks/pey/abc',
