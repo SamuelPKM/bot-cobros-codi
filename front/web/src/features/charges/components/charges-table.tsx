@@ -3,6 +3,7 @@ import { formatDateTime, formatMoney, formatPhone } from '@/shared/format/format
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 import { invoiceColumnLabel } from '../policies/charge-view.policy';
 import { ChargeStatusBadge } from './charge-status-badge';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 interface ChargesTableProps {
   charges: PublicCharge[];
@@ -25,7 +26,7 @@ export function ChargesTable({ charges, showSeller }: ChargesTableProps) {
           <tr>
             <th className={th}>Estado</th>
             <th className={`${th} text-right`}>Total</th>
-            <th className={`${th} text-right`}>Propina</th>
+            {TIPS_ENABLED && <th className={`${th} text-right`}>Propina</th>}
             <th className={th}>Cliente</th>
             <th className={th}>Concepto</th>
             {showSeller && <th className={th}>Cobró</th>}
@@ -45,9 +46,11 @@ export function ChargesTable({ charges, showSeller }: ChargesTableProps) {
               <td className={`${td} text-right font-semibold tabular-nums text-zinc-900`}>
                 {formatMoney(charge.amount)}
               </td>
-              <td className={`${td} text-right tabular-nums text-zinc-600`}>
-                {charge.tip > 0 ? formatMoney(charge.tip) : '—'}
-              </td>
+              {TIPS_ENABLED && (
+                <td className={`${td} text-right tabular-nums text-zinc-600`}>
+                  {charge.tip > 0 ? formatMoney(charge.tip) : '—'}
+                </td>
+              )}
               <td className={`${td} tabular-nums text-zinc-600`}>{formatPhone(charge.payerPhone)}</td>
               <td className={`${td} max-w-56 truncate text-zinc-800`}>{charge.concept ?? '—'}</td>
               {showSeller && <td className={`${td} whitespace-nowrap text-zinc-600`}>{charge.seller.name}</td>}

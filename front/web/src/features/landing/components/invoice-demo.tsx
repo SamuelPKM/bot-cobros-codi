@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { duration, ease } from '../motion';
 import { figures } from '../ui';
 import { CheckIcon } from './icons';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 const code = 'H3TZ8PWD';
 const fields = [
@@ -64,7 +65,7 @@ export function InvoiceDemo() {
           transition={{ duration: duration.base }}
           className="grid gap-2.5 text-[0.8125rem]"
         >
-          <span className="text-[0.75rem] text-[#5d6268]">Barbería El Faro · corte de pelo · $150.00 sin propina, pagado con CoDi</span>
+          <span className="text-[0.75rem] text-[#5d6268]">Barbería El Faro · corte de pelo · $150.00{TIPS_ENABLED ? ' sin propina' : ''}, pagado con CoDi</span>
           {fields.map((field, i) => (
             <span key={field.label} className="flex items-center justify-between gap-4 rounded-lg bg-black/[0.035] px-3 py-2.5">
               <span className="text-[#5d6268]">{field.label}</span>

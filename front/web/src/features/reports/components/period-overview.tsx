@@ -6,6 +6,7 @@ import { METHOD_LABELS, OVERVIEW_DAYS } from '../constants/overview.constants';
 import type { DailySummary } from '../interfaces/daily-summary.interface';
 import type { ReportOverview } from '../interfaces/report-overview.interface';
 import { DailyChart } from './daily-chart';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 // Piezas del inicio del panel. Cada una es una tarjeta; la página las acomoda.
 
@@ -99,7 +100,7 @@ export function HomeKpis({ today, overview }: { today: DailySummary; overview: R
         label="Ticket promedio"
         value={overview.averageTicket === null ? '—' : formatMoney(overview.averageTicket)}
         detail={
-          paid.tips > 0
+          TIPS_ENABLED && paid.tips > 0
             ? `${charges(paid.count, 'cobro pagado')} · ${formatMoney(paid.tips)} de propina`
             : charges(paid.count, 'cobro pagado')
         }

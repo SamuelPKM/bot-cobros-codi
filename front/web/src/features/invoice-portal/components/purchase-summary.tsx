@@ -2,6 +2,7 @@ import { card } from '@/features/landing/styles';
 import { formatDateTime, formatMoney } from '@/shared/format/format';
 import type { Purchase } from '../interfaces/invoice-portal.interface';
 import { formatCode } from '../policies/invoice-form.policy';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 /** La compra que se va a facturar, para que el cliente confirme que es la suya. */
 export function PurchaseSummary({ purchase }: { purchase: Purchase }) {
@@ -25,7 +26,9 @@ export function PurchaseSummary({ purchase }: { purchase: Purchase }) {
           <dd className="font-tech text-lg font-semibold tabular-nums">{formatMoney(purchase.subtotal)}</dd>
         </div>
       </dl>
-      <p className="text-sm text-muted">La propina no se factura. El IVA va incluido en el total.</p>
+      <p className="text-sm text-muted">
+        {TIPS_ENABLED && 'La propina no se factura. '}El IVA va incluido en el total.
+      </p>
     </section>
   );
 }

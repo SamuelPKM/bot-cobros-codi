@@ -5,6 +5,7 @@ import { PhoneFrame } from './phone-frame';
 import { MaskedLines, Reveal, RevealGroup, RevealItem } from './reveal';
 import { AppScreen, Shot, shots } from './shot';
 import { TeamCut } from './team-cut';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 /**
  * Tu equipo y tu corte. Arriba, a lo ancho, el panel real de Equipo (roles y topes) con la
@@ -36,7 +37,7 @@ export function Team() {
             </BrowserFrame>
           </Reveal>
           <Reveal className="absolute -bottom-10 right-0 w-[32%] max-w-[15rem] lg:-bottom-16 lg:w-[22%]" delay={0.15}>
-            <PhoneFrame label="La lista de cobros en la app de Cóbrale: pagados, uno pendiente y uno vencido, con quién lo cobró y la propina.">
+            <PhoneFrame label={`La lista de cobros en la app de Cóbrale: pagados, uno pendiente y uno vencido, con quién lo cobró${TIPS_ENABLED ? ' y la propina' : ''}.`}>
               <AppScreen shot={shots.appCobros} sizes="(min-width: 1024px) 240px, 32vw" />
             </PhoneFrame>
           </Reveal>

@@ -10,6 +10,7 @@ import type { AttemptStatus } from '../types/charge.types';
 import { ChargeStatusBadge } from './charge-status-badge';
 import { ChargeStatusPoller } from './charge-status-poller';
 import { FallbackButtons } from './fallback-buttons';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 const ATTEMPT_STATUS: Record<AttemptStatus, { label: string; dot: string }> = {
   sending: { label: 'Enviando', dot: 'bg-sky-500' },
@@ -40,7 +41,7 @@ export async function ChargeDetail({ charge }: { charge: PublicCharge }) {
             </span>
             <ChargeStatusBadge status={charge.status} />
           </div>
-          {charge.tip > 0 && (
+          {TIPS_ENABLED && charge.tip > 0 && (
             <p className="mt-1 text-sm text-zinc-500">
               Cobro {formatMoney(charge.subtotal)} · Propina {formatMoney(charge.tip)}
             </p>

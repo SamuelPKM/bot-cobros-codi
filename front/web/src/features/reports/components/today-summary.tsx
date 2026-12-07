@@ -2,6 +2,7 @@ import { formatMoney } from '@/shared/format/format';
 import { Avatar } from '@/shared/ui/avatar';
 import { Card } from '@/shared/ui/card';
 import type { DailySummary } from '../interfaces/daily-summary.interface';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 /**
  * El equipo hoy (solo admin): una fila por persona, quien más cobró arriba,
@@ -34,7 +35,7 @@ export function TeamToday({ summary }: { summary: DailySummary }) {
               <p className="mt-1 text-xs text-zinc-500">
                 {person.paidCount} {person.paidCount === 1 ? 'pagado' : 'pagados'} · {person.pendingCount}{' '}
                 {person.pendingCount === 1 ? 'pendiente' : 'pendientes'}
-                {person.paidTips > 0 && ` · ${formatMoney(person.paidTips)} de propina`}
+                {TIPS_ENABLED && person.paidTips > 0 && ` · ${formatMoney(person.paidTips)} de propina`}
                 {i === 0 && person.paidAmount > 0 && (
                   <span className="ml-1.5 rounded-full bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
                     Más cobró

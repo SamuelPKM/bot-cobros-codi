@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { TIPS_ENABLED } from '@/shared/config/features';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 import { ChargesTable } from './charges-table';
 
@@ -21,6 +22,13 @@ const charge = (over: Partial<PublicCharge>): PublicCharge => ({
 });
 
 describe('ChargesTable', () => {
+  it.skipIf(TIPS_ENABLED)('con la propina apagada no hay columna Propina, solo Total', () => {
+    render(<ChargesTable charges={[charge({ id: 1, amount: 115, subtotal: 100, tip: 15 })]} showSeller={false} />);
+    expect(screen.getByRole('columnheader', { name: 'Total' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'Propina' })).not.toBeInTheDocument();
+    expect(screen.getByText('$115.00')).toBeInTheDocument();
+  });
+
   it('una fila por cobro con estado, monto, cliente y quién cobró', () => {
     render(
       <ChargesTable
@@ -41,7 +49,7 @@ describe('ChargesTable', () => {
     expect(within(rows[1]).getByText('Pagado')).toBeInTheDocument();
   });
 
-  it('columnas Total y Propina; la propina vacía se muestra como guion', () => {
+  it.skipIf(!TIPS_ENABLED)('columnas Total y Propina; la propina vacía se muestra como guion', () => {
     render(
       <ChargesTable
         charges={[charge({ id: 1, amount: 115, subtotal: 100, tip: 15 }), charge({ id: 2 })]}

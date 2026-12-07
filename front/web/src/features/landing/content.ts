@@ -1,3 +1,4 @@
+import { TIPS_ENABLED } from '@/shared/config/features';
 /**
  * Textos y datos de la página de inicio (la landing). Para cambiar un precio, una
  * pregunta o el contacto, edita este archivo; las secciones solo los acomodan.
@@ -39,7 +40,7 @@ export const contact: Contact | null = null;
 export const defaultIncludes = [
   'Cobros por push, QR y liga',
   'App, web y WhatsApp',
-  'Propina y código de factura',
+  TIPS_ENABLED ? 'Propina y código de factura' : 'Código de factura',
   'Reportes y descarga en CSV',
 ];
 
@@ -106,8 +107,10 @@ export const audience = {
     },
     {
       trade: 'Fonda',
-      amount: '$95 + 10 %',
-      text: 'QR en el mostrador para la comida corrida, con la propina en el mismo pago y separada en tu corte.',
+      amount: TIPS_ENABLED ? '$95 + 10 %' : '$95',
+      text: TIPS_ENABLED
+        ? 'QR en el mostrador para la comida corrida, con la propina en el mismo pago y separada en tu corte.'
+        : 'QR en el mostrador para la comida corrida: tu cliente lo escanea y paga al momento.',
     },
     {
       trade: 'Plomería',
@@ -175,9 +178,13 @@ export const safety = {
 };
 
 export const invoice = {
-  title: 'Propina en el mismo pago. Factura con un código.',
+  title: TIPS_ENABLED ? 'Propina en el mismo pago. Factura con un código.' : 'Factura con un código.',
   text: 'Cada pago confirmado genera un código de 8 caracteres. Tu cliente lo escribe en la página de facturación, captura su RFC y descarga su CFDI.',
-  facts: ['Factura timbrada en PDF y XML', 'Tu CSD se configura una sola vez', 'La propina no se factura'],
+  facts: [
+    'Factura timbrada en PDF y XML',
+    'Tu CSD se configura una sola vez',
+    ...(TIPS_ENABLED ? ['La propina no se factura'] : []),
+  ],
   link: 'Ver la página de facturación',
 };
 
@@ -224,7 +231,10 @@ export const steps = {
       text: 'Un asistente de tres pasos conecta tu cuenta de pey. Validamos tu API key con pey antes de guardar nada.',
     },
     { title: 'Suma a tu equipo', text: 'Agrega vendedores o mándales una invitación de un solo uso que dura 7 días.' },
-    { title: 'Cobra', text: 'Desde la app, la web o WhatsApp: monto, concepto, propina si aplica y número del cliente.' },
+    { title: 'Cobra', text: TIPS_ENABLED
+        ? 'Desde la app, la web o WhatsApp: monto, concepto, propina si aplica y número del cliente.'
+        : 'Desde la app, la web o WhatsApp: monto, concepto y número del cliente.',
+    },
     { title: 'Recibe el aviso', text: 'Cuando el cliente paga te llega “Pago recibido” con la clave de rastreo, y el código de factura queda listo.' },
   ],
 };

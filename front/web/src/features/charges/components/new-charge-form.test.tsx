@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { TIPS_ENABLED } from '@/shared/config/features';
 import type { NewChargeState } from '../actions/create-charge.action';
 
 const createCharge = vi.fn<(s: NewChargeState, d: FormData) => Promise<NewChargeState>>();
@@ -44,7 +45,7 @@ describe('NewChargeForm', () => {
     expect(screen.getByLabelText(/Concepto/)).toHaveValue('corte');
   });
 
-  it('propina: por defecto sin propina y el total en vivo', async () => {
+  it.skipIf(!TIPS_ENABLED)('propina: por defecto sin propina y el total en vivo', async () => {
     render(<NewChargeForm />);
     const group = screen.getByRole('radiogroup', { name: 'Propina' });
     expect(within(group).getByRole('radio', { name: 'Sin propina' })).toBeChecked();
@@ -59,7 +60,7 @@ describe('NewChargeForm', () => {
     expect(screen.getByText('Cobro $100.00 + propina $15.00')).toBeInTheDocument();
   });
 
-  it('propina: con Otra aparece el campo en pesos', async () => {
+  it.skipIf(!TIPS_ENABLED)('propina: con Otra aparece el campo en pesos', async () => {
     render(<NewChargeForm />);
     await userEvent.type(screen.getByLabelText('Monto (pesos)'), '100');
     await userEvent.click(screen.getByRole('radio', { name: 'Otra' }));
@@ -67,7 +68,7 @@ describe('NewChargeForm', () => {
     expect(screen.getByText('Total a cobrar: $107.50')).toBeInTheDocument();
   });
 
-  it('propina: tras un error conserva la opción elegida', async () => {
+  it.skipIf(!TIPS_ENABLED)('propina: tras un error conserva la opción elegida', async () => {
     createCharge.mockResolvedValue({
       formError: 'Algo falló',
       values: { method: 'qr', amount: '100', tipOption: 'custom', tip: '5' },
@@ -94,13 +95,19 @@ describe('NewChargeForm', () => {
 });
 
 describe('NewChargeForm según el giro', () => {
+  it.skipIf(TIPS_ENABLED)('con la propina apagada, ni en restaurante se ofrece', () => {
+    render(<NewChargeForm businessType="restaurante" />);
+    expect(screen.queryByRole('radiogroup', { name: 'Propina' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Concepto/)).toHaveAttribute('placeholder', 'Mesa 4');
+  });
+
   it('en abarrotes no aparece la propina y los ejemplos son de tienda', () => {
     render(<NewChargeForm businessType="abarrotes" />);
     expect(screen.queryByRole('radiogroup', { name: 'Propina' })).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Concepto/)).toHaveAttribute('placeholder', 'Despensa');
   });
 
-  it('en restaurante sí aparece la propina', () => {
+  it.skipIf(!TIPS_ENABLED)('en restaurante sí aparece la propina', () => {
     render(<NewChargeForm businessType="restaurante" />);
     expect(screen.getByRole('radiogroup', { name: 'Propina' })).toBeInTheDocument();
     expect(screen.getByLabelText(/Concepto/)).toHaveAttribute('placeholder', 'Mesa 4');

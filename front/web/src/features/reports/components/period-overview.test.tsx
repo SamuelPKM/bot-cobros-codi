@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { TIPS_ENABLED } from '@/shared/config/features';
 import { initials } from '@/shared/ui/avatar';
 import { greeting } from '@/features/businesses/components/business-header';
 import type { ReportOverview } from '../interfaces/report-overview.interface';
@@ -61,6 +62,12 @@ const empty: ReportOverview = {
 };
 
 describe('HomeKpis', () => {
+  it.skipIf(TIPS_ENABLED)('con la propina apagada no la menciona', () => {
+    render(<HomeKpis today={today} overview={{ ...overview, paid: { count: 4, amount: 400, tips: 30 } }} />);
+    expect(within(screen.getByRole('group', { name: 'Ticket promedio' })).getByText('4 cobros pagados')).toBeInTheDocument();
+    expect(screen.queryByText(/propina/)).not.toBeInTheDocument();
+  });
+
   it('una sola fila: hoy, el periodo con su cambio en texto, ticket y tasa de pago', () => {
     render(<HomeKpis today={today} overview={overview} />);
     expect(screen.getAllByRole('group')).toHaveLength(4);
@@ -76,7 +83,7 @@ describe('HomeKpis', () => {
     expect(within(rate).getByText('1 cobro vencido hoy')).toBeInTheDocument();
   });
 
-  it('pluraliza bien y dice cuánto de propina incluye', () => {
+  it.skipIf(!TIPS_ENABLED)('pluraliza bien y dice cuánto de propina incluye', () => {
     render(<HomeKpis today={today} overview={{ ...overview, paid: { count: 4, amount: 400, tips: 30 } }} />);
     expect(
       within(screen.getByRole('group', { name: 'Ticket promedio' })).getByText('4 cobros pagados · $30.00 de propina'),

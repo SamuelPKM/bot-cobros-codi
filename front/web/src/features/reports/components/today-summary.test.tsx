@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { TIPS_ENABLED } from '@/shared/config/features';
 import type { DailySummary } from '../interfaces/daily-summary.interface';
 import { TeamToday } from './today-summary';
 
@@ -15,7 +16,16 @@ const summary: DailySummary = {
 };
 
 describe('TeamToday', () => {
-  it('una fila por persona, con lo cobrado, pagados, pendientes y propina', () => {
+  it.skipIf(TIPS_ENABLED)('con la propina apagada: lo cobrado, pagados y pendientes, sin propina', () => {
+    render(<TeamToday summary={summary} />);
+    const rows = within(screen.getByRole('region', { name: 'Tu equipo hoy' })).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByText('$300.00')).toBeInTheDocument();
+    expect(within(rows[0]).getByText(/2 pagados · 0 pendientes/)).toBeInTheDocument();
+    expect(screen.queryByText(/propina/)).not.toBeInTheDocument();
+  });
+
+  it.skipIf(!TIPS_ENABLED)('una fila por persona, con lo cobrado, pagados, pendientes y propina', () => {
     render(<TeamToday summary={summary} />);
     const rows = within(screen.getByRole('region', { name: 'Tu equipo hoy' })).getAllByRole('listitem');
     expect(rows).toHaveLength(2);

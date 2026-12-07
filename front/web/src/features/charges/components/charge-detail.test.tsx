@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { TIPS_ENABLED } from '@/shared/config/features';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -26,7 +27,13 @@ const charge = (over: Partial<PublicCharge>): PublicCharge => ({
 });
 
 describe('ChargeDetail', () => {
-  it('el monto grande es el total y desglosa la propina', async () => {
+  it.skipIf(TIPS_ENABLED)('con la propina apagada muestra el total sin desglose', async () => {
+    render(await ChargeDetail({ charge: charge({}) }));
+    expect(screen.getByText('$115.00')).toBeInTheDocument();
+    expect(screen.queryByText(/Propina/)).not.toBeInTheDocument();
+  });
+
+  it.skipIf(!TIPS_ENABLED)('el monto grande es el total y desglosa la propina', async () => {
     render(await ChargeDetail({ charge: charge({}) }));
     expect(screen.getByText('$115.00')).toBeInTheDocument();
     expect(screen.getByText('Cobro $100.00 · Propina $15.00')).toBeInTheDocument();

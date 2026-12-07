@@ -3,7 +3,7 @@ import { siteUrl } from '@/shared/config/site-url';
 
 const title = 'Cóbrale: cobros CoDi para negocios en México';
 const description =
-  'Manda cobros CoDi al celular de tu cliente, con QR y liga de respaldo, propina y código de factura. Desde WhatsApp, la app o la web.';
+  'Manda cobros CoDi al celular de tu cliente, con QR y liga de respaldo y código de factura. Desde WhatsApp, la app o la web.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

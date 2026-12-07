@@ -8,6 +8,7 @@ import { PhoneFrame } from './phone-frame';
 import { MaskedLines, Reveal } from './reveal';
 import { AppScreen, shots } from './shot';
 import { TipPicker } from './tip-picker';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 /**
  * Propina y factura, con la imagen a la izquierda: el cobro pagado en la app (captura real,
@@ -22,11 +23,15 @@ export function Invoice() {
           <MaskedLines
             id="factura-h"
             className="font-brand text-[clamp(2.25rem,4.2vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.04em]"
-            lines={['Propina en el mismo pago.', 'Factura con un código.']}
+            lines={TIPS_ENABLED ? ['Propina en el mismo pago.', 'Factura con un código.'] : ['Factura con un código.']}
           />
           <Reveal className="mt-5 grid gap-6">
-            <p className={lede}>{methods.tip.text}</p>
-            <TipPicker />
+            {TIPS_ENABLED && (
+              <>
+                <p className={lede}>{methods.tip.text}</p>
+                <TipPicker />
+              </>
+            )}
             <p className="text-muted">{invoice.text}</p>
             <ul className="grid gap-2.5 text-[0.9375rem]">
               {invoice.facts.map((fact) => (

@@ -8,6 +8,7 @@ import { figures } from '../ui';
 import { ArrowRightIcon } from './icons';
 import { PhoneFrame } from './phone-frame';
 import { AppScreen, Shot, shots } from './shot';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 /**
  * Plan A, B y C sobre la pantalla real de "Nuevo cobro": un anillo se pasa de la opción push
@@ -28,6 +29,7 @@ const phoneSizes = '(min-width: 1024px) 290px, 62vw';
 
 function Detail({ id }: { id: (typeof plans)[number]['id'] }) {
   if (id === 'push') {
+    if (!TIPS_ENABLED) return <PushCardWithoutTip />;
     return (
       <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_0_0_1px_rgb(15_36_29/0.08)]">
         <Shot shot={shots.appNuevoCobro} crop={{ x: 0, y: 2135, width: 1170, height: 397 }} sizes="260px" />
@@ -44,8 +46,10 @@ function Detail({ id }: { id: (typeof plans)[number]['id'] }) {
   return (
     <div className="bg-[#fffdf7] px-5 py-5 text-[#16181a] [mask:radial-gradient(circle_at_7px_0,transparent_5px,#000_5.5px)_0_0/14px_51%_repeat-x,radial-gradient(circle_at_7px_100%,transparent_5px,#000_5.5px)_0_100%/14px_51%_repeat-x]">
       <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#5d6268]">Liga de pago</p>
-      <p className={`${figures} mt-3 text-[1.875rem] font-medium leading-none tracking-[-0.03em]`}>$165.00</p>
-      <p className="mt-1 text-[0.8125rem] text-[#5d6268]">Corte de pelo · con propina</p>
+      <p className={`${figures} mt-3 text-[1.875rem] font-medium leading-none tracking-[-0.03em]`}>
+        {TIPS_ENABLED ? '$165.00' : '$150.00'}
+      </p>
+      <p className="mt-1 text-[0.8125rem] text-[#5d6268]">{TIPS_ENABLED ? 'Corte de pelo · con propina' : 'Corte de pelo'}</p>
       <dl className="mt-4 grid gap-1.5 border-t border-dashed border-[#d6d3c8] pt-3 text-[0.75rem]">
         <div className="flex justify-between gap-3">
           <dt className="text-[#5d6268]">Paga con</dt>
@@ -162,8 +166,15 @@ export function MethodsSwitcher() {
         className="relative mx-auto w-full max-w-[34rem] lg:col-span-7 lg:max-w-none"
       >
         <div className="relative w-[min(62vw,16rem)] sm:w-[17rem] lg:ml-[8%] lg:w-[18rem]">
-          <PhoneFrame label={`Pantalla de nuevo cobro en la app de Cóbrale: $150 con propina del 10 %, total $165.00. Opción elegida: ${plan.label}.`}>
+          <PhoneFrame
+            label={
+              TIPS_ENABLED
+                ? `Pantalla de nuevo cobro en la app de Cóbrale: $150 con propina del 10 %, total $165.00. Opción elegida: ${plan.label}.`
+                : `Pantalla de nuevo cobro en la app de Cóbrale: $150 por corte de pelo. Opción elegida: ${plan.label}.`
+            }
+          >
             <AppScreen shot={shots.appNuevoCobro} sizes={phoneSizes} />
+            {!TIPS_ENABLED && <ScreenWithoutTip />}
             <m.span
               aria-hidden="true"
               className="pointer-events-none absolute rounded-[3.2cqw] ring-[0.9cqw] ring-pine shadow-[0_0_0_2.4cqw_rgb(4_120_87/0.12)]"
@@ -191,6 +202,59 @@ export function MethodsSwitcher() {
           </AnimatePresence>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Mientras la web no ofrece propina (TIPS_ENABLED), la captura de la app se
+ * tapa desde "Propina" hasta abajo con lo mismo sin propina: el concepto, el
+ * total de $150.00 y el botón. Coordenadas en pixeles de la captura (x(), y()).
+ */
+function ScreenWithoutTip() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#fafafa]" style={{ top: y(1580) }}>
+      <div className="absolute text-[#16181a]" style={{ left: x(50), top: x(20), fontSize: x(40) }}>
+        Concepto (opcional)
+      </div>
+      <div
+        className="absolute rounded-[2.2cqw] border-[0.25cqw] border-[#d4d4d8] bg-white text-[#16181a]"
+        style={{ left: x(50), right: x(50), top: x(85), height: x(142), paddingLeft: x(38), fontSize: x(44), lineHeight: x(137) }}
+      >
+        Corte de pelo
+      </div>
+      <div className="absolute inset-x-0 bottom-0 border-t-[0.2cqw] border-[#e4e4e7] bg-white" style={{ height: x(400) }}>
+        <div className="absolute font-semibold text-[#16181a]" style={{ left: x(50), top: x(55), fontSize: x(46) }}>
+          Total a cobrar: $150.00
+        </div>
+        <div
+          className="absolute flex items-center justify-center rounded-[2.4cqw] bg-[#059669] font-semibold text-white"
+          style={{ left: x(50), right: x(50), bottom: x(50), height: x(155), fontSize: x(46) }}
+        >
+          Cobrar $150.00 por push
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** La tarjeta del push sin propina: lo que se cobra y a quién le llega. */
+function PushCardWithoutTip() {
+  return (
+    <div className="rounded-[18px] bg-white px-5 py-5 text-[#16181a] shadow-[0_0_0_1px_rgb(15_36_29/0.08)]">
+      <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#5d6268]">Push al celular</p>
+      <p className={`${figures} mt-3 text-[1.875rem] font-medium leading-none tracking-[-0.03em]`}>$150.00</p>
+      <p className="mt-1 text-[0.8125rem] text-[#5d6268]">Corte de pelo</p>
+      <dl className="mt-4 grid gap-1.5 border-t border-[#eceae3] pt-3 text-[0.75rem]">
+        <div className="flex justify-between gap-3">
+          <dt className="text-[#5d6268]">Le llega a</dt>
+          <dd className={figures}>55 1234 5678</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-[#5d6268]">Acepta en</dt>
+          <dd>la app de su banco</dd>
+        </div>
+      </dl>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import {
 import { listGlobals } from '@/features/invoicing/services/global-invoices.service';
 import { getInvoicingSettings } from '@/features/invoicing/services/invoicing.service';
 import { FormAlert } from '@/shared/ui/form-alert';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 export const metadata: Metadata = { title: 'Facturas · Cóbrale' };
 
@@ -21,8 +22,8 @@ export default function FacturasPage({ searchParams }: PageProps<'/panel/factura
     <div className="flex w-full max-w-3xl flex-col gap-6">
       <h1 className="text-2xl font-semibold text-zinc-900">Facturas globales</h1>
       <p className="text-sm text-zinc-700">
-        Cada día, Cóbrale timbra una factura a público en general con las ventas que nadie facturó. La
-        propina no se incluye.
+        Cada día, Cóbrale timbra una factura a público en general con las ventas que nadie facturó.
+        {TIPS_ENABLED && ' La propina no se incluye.'}
       </p>
       <Suspense fallback={<p className="text-zinc-600">Cargando…</p>}>
         <Globals searchParams={searchParams} />

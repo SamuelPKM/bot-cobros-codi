@@ -7,6 +7,7 @@ import { SelectField } from '@/shared/ui/select-field';
 import { secondaryButton } from '@/shared/ui/styles';
 import { updateBusiness, type BusinessSettingsState } from '../actions/update-business.action';
 import { BUSINESS_TYPE_OPTIONS, type BusinessType } from '../constants/business-type.constants';
+import { TIPS_ENABLED } from '@/shared/config/features';
 
 const initialState: BusinessSettingsState = {};
 
@@ -25,7 +26,7 @@ export function BusinessTypeForm({ businessType }: { businessType: BusinessType 
         options={BUSINESS_TYPE_OPTIONS.map(({ value, label }) => ({ value, label }))}
         error={state.fieldErrors?.businessType}
       />
-      <p className="text-sm text-zinc-600">Solo los restaurantes cobran propina.</p>
+      {TIPS_ENABLED && <p className="text-sm text-zinc-600">Solo los restaurantes cobran propina.</p>}
       <div>
         <button type="submit" disabled={pending} className={secondaryButton}>
           {pending ? 'Guardando…' : 'Guardar giro'}
