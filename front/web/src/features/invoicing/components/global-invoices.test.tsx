@@ -147,10 +147,12 @@ describe('GenerateGlobalForm', () => {
 });
 
 describe('GlobalsRangeForm', () => {
-  it('filtra por GET con desde y hasta', () => {
+  it('filtra por GET con desde y hasta, sin recargar la página', () => {
     render(<GlobalsRangeForm from="2026-11-06" to="2026-12-05" />);
     expect(screen.getByLabelText('Desde')).toHaveValue('2026-11-06');
     expect(screen.getByLabelText('Hasta')).toHaveValue('2026-12-05');
-    expect(screen.getByRole('button', { name: 'Ver' }).closest('form')).toHaveAttribute('method', 'get');
+    const form = screen.getByRole('button', { name: 'Ver' }).closest('form');
+    expect(form).toHaveAttribute('action', '/panel/facturas');
+    expect(form?.method).toBe('get');
   });
 });

@@ -31,7 +31,7 @@ export function hourRange(hour: number): string {
 export const periodRangeLabel = (overview: ReportOverview) =>
   `Del ${rangeDate.format(asDate(overview.from))} al ${rangeDate.format(asDate(overview.to))}`;
 
-/** 7 / 30 / 90 días. Cambia la URL (?dias=), así el periodo se puede compartir. */
+/** 7 / 30 / 90 días. Cambia la URL (?dias=) para poder compartirlo, sin apilar historial. */
 export function PeriodSelector({ days }: { days: number }) {
   return (
     <nav aria-label="Periodo" className="inline-flex rounded-xl bg-zinc-100 p-1 text-sm">
@@ -39,6 +39,8 @@ export function PeriodSelector({ days }: { days: number }) {
         <Link
           key={d}
           href={d === 7 ? '/panel' : `/panel?dias=${d}`}
+          // Cambiar de periodo no deja paso en el historial: Atrás sale del inicio.
+          replace
           scroll={false}
           aria-current={d === days ? 'page' : undefined}
           className={`rounded-lg px-3 py-1.5 font-medium transition ${

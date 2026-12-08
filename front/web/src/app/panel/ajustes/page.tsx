@@ -61,6 +61,8 @@ async function Settings({ searchParams }: Pick<PageProps<'/panel/ajustes'>, 'sea
               <Link
                 key={s.id}
                 href={s.id === sections[0].id ? '/panel/ajustes' : `/panel/ajustes?seccion=${s.id}`}
+                // Cambiar de pestaña no deja paso en el historial: Atrás sale de Ajustes.
+                replace
                 scroll={false}
                 aria-current={s.id === current ? 'page' : undefined}
                 className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-medium transition ${
