@@ -71,6 +71,12 @@ export interface Env {
   WHATSAPP_INVOICE_TEMPLATE: string | undefined;
   /** Remitente verificado en Amazon SES: `Cóbrale <facturas@dominio>`. Sin él, no hay correo. */
   SES_FROM: string | undefined;
+  /**
+   * Backend del plugin "CoDi con pey para WooCommerce" (API Gateway). Con él,
+   * un negocio puede conectar su tienda en línea y ver sus QR vigentes en el
+   * panel. Sin él, la opción no aparece.
+   */
+  ONLINE_STORE_API_URL: string | undefined;
 }
 
 export interface DemoConfig {
@@ -205,6 +211,10 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   if (logoBucket && !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(logoBucket))
     errors.push('LOGO_BUCKET debe ser el nombre de un bucket de S3');
 
+  const onlineStoreApiUrl = text(raw.ONLINE_STORE_API_URL)?.replace(/\/+$/, '');
+  if (onlineStoreApiUrl && !/^https:\/\/[^/\s]+$/.test(onlineStoreApiUrl))
+    errors.push('ONLINE_STORE_API_URL debe ser https://host, sin ruta');
+
   const facturapiMode = text(raw.FACTURAPI_MODE) ?? 'test';
   if (facturapiMode !== 'test' && facturapiMode !== 'live')
     errors.push('FACTURAPI_MODE debe ser test o live');
@@ -264,5 +274,6 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     INVOICE_PORTAL_URL: invoicePortalUrl,
     WHATSAPP_INVOICE_TEMPLATE: text(raw.WHATSAPP_INVOICE_TEMPLATE),
     SES_FROM: text(raw.SES_FROM),
+    ONLINE_STORE_API_URL: onlineStoreApiUrl,
   };
 }

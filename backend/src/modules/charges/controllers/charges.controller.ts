@@ -76,6 +76,23 @@ export class ChargesController {
     return { charge: toPublicCharge(charge), link: toPublicLink(attempt) };
   }
 
+  /**
+   * QR que todavía se pueden pagar, para volver a mostrarlos (el cliente se fue
+   * y regresó, o hay que enseñarlo en otra pantalla).
+   */
+  @Get('qr-vigentes')
+  async activeQrs(
+    @CurrentUser() user: User,
+  ): Promise<{ items: { charge: PublicCharge; qr: PublicQr }[] }> {
+    const charges = await this.charges.listActiveQrs(user);
+    return {
+      items: charges.map((charge) => ({
+        charge: toPublicCharge(charge),
+        qr: toPublicQr(charge.attempts![0]),
+      })),
+    };
+  }
+
   @Get()
   async list(
     @CurrentUser() user: User,

@@ -23,6 +23,8 @@ import { FakeLogoStorage } from '../fakes/fake-logo-storage';
 import { FakeInvoiceMailer } from '../fakes/fake-invoice-mailer';
 import { InvoiceMailer } from '../../src/modules/invoicing/mail/invoice-mailer';
 import { LogoStorage } from '../../src/modules/businesses/storage/logo-storage';
+import { ONLINE_STORE_CLIENT } from '../../src/modules/online-store/constants/online-store.constants';
+import { FakeOnlineStore } from '../fakes/fake-online-store';
 
 export interface TestApp {
   app: INestApplication;
@@ -40,6 +42,8 @@ export interface TestApp {
   facturapi: FakeFacturapiClientFactory;
   /** Amazon SES simulado: correos del código de facturación. */
   mailer: FakeInvoiceMailer;
+  /** Backend del plugin de WooCommerce simulado (tienda en línea). */
+  onlineStore: FakeOnlineStore;
 }
 
 /**
@@ -64,6 +68,7 @@ export async function createTestApp(): Promise<TestApp> {
   const logos = new FakeLogoStorage();
   const facturapi = new FakeFacturapiClientFactory();
   const mailer = new FakeInvoiceMailer();
+  const onlineStore = new FakeOnlineStore();
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
   })
@@ -79,6 +84,8 @@ export async function createTestApp(): Promise<TestApp> {
     .useValue(facturapi)
     .overrideProvider(InvoiceMailer)
     .useValue(mailer)
+    .overrideProvider(ONLINE_STORE_CLIENT)
+    .useValue(onlineStore.client)
     .compile();
   const app = moduleRef.createNestApplication({ rawBody: true });
   configureApp(app);
@@ -92,6 +99,7 @@ export async function createTestApp(): Promise<TestApp> {
     logos,
     facturapi,
     mailer,
+    onlineStore,
   };
 }
 

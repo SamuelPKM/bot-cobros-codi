@@ -11,6 +11,7 @@ import { HealthModule } from './modules/health/health.module';
 import { InvoicingModule } from './modules/invoicing/invoicing.module';
 import { InvitationsModule } from './modules/invitations/invitations.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OnlineStoreModule } from './modules/online-store/online-store.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SweeperModule } from './modules/sweeper/sweeper.module';
 import { UsersModule } from './modules/users/users.module';
@@ -43,6 +44,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
     ConversationsModule,
     WebhooksModule,
     NotificationsModule,
+    OnlineStoreModule,
     SweeperModule,
     WhatsAppModule,
     DemoModule,

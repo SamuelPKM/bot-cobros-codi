@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { getCurrentUser } from '@/features/auth/services/current-user.service';
 import { ChargesTable } from '@/features/charges/components/charges-table';
@@ -6,13 +7,22 @@ import { listCharges } from '@/features/charges/services/charges.service';
 import { CsvDownloadForm } from '@/features/reports/components/csv-download-form';
 import { Card } from '@/shared/ui/card';
 import { PageHeader } from '@/shared/ui/page-header';
+import { secondaryButton } from '@/shared/ui/styles';
 
 export const metadata: Metadata = { title: 'Cobros · Cóbrale' };
 
 export default function CobrosPage() {
   return (
     <>
-      <PageHeader title="Cobros" description="Los cobros más recientes. Abre uno para ver su detalle o mandar un respaldo." />
+      <PageHeader
+        title="Cobros"
+        description="Los cobros más recientes. Abre uno para ver su detalle o mandar un respaldo."
+        actions={
+          <Link href="/panel/qr" className={secondaryButton}>
+            QR vigentes
+          </Link>
+        }
+      />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
         <Charges />
       </Suspense>

@@ -201,6 +201,32 @@ export class ChargesService {
     return query.getMany();
   }
 
+  /**
+   * Cobros pendientes con un QR que todavía se puede pagar (no ha vencido), el
+   * más nuevo primero. Cada cobro trae solo ese QR en sus intentos. El vendedor
+   * ve los suyos; el admin, los de todo el negocio.
+   */
+  listActiveQrs(user: User, limit = 50): Promise<Charge[]> {
+    const query = this.dataSource
+      .getRepository(Charge)
+      .createQueryBuilder('charge')
+      .innerJoinAndSelect(
+        'charge.attempts',
+        'attempt',
+        `attempt.kind = 'qr' AND attempt.status = 'pending' AND attempt.expires_at > now()`,
+      )
+      .leftJoinAndSelect('charge.seller', 'seller')
+      .where('charge.business_id = :businessId', {
+        businessId: user.businessId,
+      })
+      .andWhere(`charge.status = 'pending'`)
+      .orderBy('charge.createdAt', 'DESC')
+      .take(limit);
+    if (user.role !== 'admin')
+      query.andWhere('charge.seller_id = :sellerId', { sellerId: user.id });
+    return query.getMany();
+  }
+
   /** El último cobro pendiente que hizo esta persona en las últimas `hours` horas. */
   findLatestPending(user: User, hours: number): Promise<Charge | null> {
     return this.dataSource

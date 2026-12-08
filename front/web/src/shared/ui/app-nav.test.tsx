@@ -17,4 +17,12 @@ describe('menú del panel', () => {
     expect(screen.queryByRole('link', { name: 'Facturas' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Equipo' })).toBeNull();
   });
+
+  it('QR vigentes va en el menú lateral, no en la barra del celular', () => {
+    const { unmount } = render(<SideNav isAdmin={false} />);
+    expect(screen.getByRole('link', { name: 'QR vigentes' })).toHaveAttribute('href', '/panel/qr');
+    unmount();
+    render(<BottomNav isAdmin />);
+    expect(screen.queryByRole('link', { name: 'QR vigentes' })).toBeNull();
+  });
 });

@@ -80,3 +80,12 @@ export const DownloadIcon = (p: IconProps) => (
     <path d="M10 3.5v9M6 8.5l4 4 4-4M4 16.5h12" />
   </Icon>
 );
+
+export const QrIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3.5" y="3.5" width="5" height="5" rx="1" />
+    <rect x="11.5" y="3.5" width="5" height="5" rx="1" />
+    <rect x="3.5" y="11.5" width="5" height="5" rx="1" />
+    <path d="M11.5 11.5h2v2M16.5 11.5v.01M11.5 16.5h.01M14 16.5h2.5v-2.5" />
+  </Icon>
+);

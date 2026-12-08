@@ -6,6 +6,8 @@ import { BusinessProfile, PaymentNotices } from '@/features/businesses/component
 import { getMyBusiness } from '@/features/businesses/services/business.service';
 import { InvoicingSettings } from '@/features/invoicing/components/invoicing-settings';
 import { getInvoicingSettings } from '@/features/invoicing/services/invoicing.service';
+import { OnlineStoreSettings } from '@/features/online-store/components/online-store-settings';
+import { getOnlineStore } from '@/features/qr/services/qr.service';
 import { WhatsAppSettings } from '@/features/whatsapp/components/whatsapp-settings';
 import { getWhatsAppLink } from '@/features/whatsapp/services/whatsapp.service';
 import { PageHeader } from '@/shared/ui/page-header';
@@ -18,13 +20,14 @@ const SECTIONS = [
   { id: 'avisos', label: 'Avisos de pago', adminOnly: true },
   { id: 'whatsapp', label: 'WhatsApp', adminOnly: false },
   { id: 'facturacion', label: 'Facturación', adminOnly: true },
+  { id: 'tienda', label: 'Tienda en línea', adminOnly: true },
 ] as const;
 type SectionId = (typeof SECTIONS)[number]['id'];
 
 export default function AjustesPage({ searchParams }: PageProps<'/panel/ajustes'>) {
   return (
     <div className="flex w-full max-w-4xl flex-col gap-6">
-      <PageHeader title="Ajustes" description="Tu negocio, la conexión con pey, WhatsApp y facturación." />
+      <PageHeader title="Ajustes" description="Tu negocio, la conexión con pey, WhatsApp, facturación y tu tienda en línea." />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
         <Settings searchParams={searchParams} />
       </Suspense>
@@ -46,6 +49,8 @@ async function Settings({ searchParams }: Pick<PageProps<'/panel/ajustes'>, 'sea
     content = <WhatsAppSettings link={await getWhatsAppLink()} />;
   } else if (current === 'facturacion') {
     content = <InvoicingSettings invoicing={await getInvoicingSettings()} />;
+  } else if (current === 'tienda') {
+    content = <OnlineStoreSettings store={await getOnlineStore()} />;
   } else {
     const business = await getMyBusiness();
     pendingNotices = !business.webhookConfigured;

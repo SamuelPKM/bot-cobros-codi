@@ -3,18 +3,21 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentType, SVGProps } from 'react';
-import { HomeIcon, InvoiceIcon, PlusIcon, ReceiptIcon, SettingsIcon, TeamIcon } from './icons';
+import { HomeIcon, InvoiceIcon, PlusIcon, QrIcon, ReceiptIcon, SettingsIcon, TeamIcon } from './icons';
 
 interface NavItem {
   href: string;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   adminOnly?: boolean;
+  /** Solo en el menú lateral: la barra del celular no tiene lugar (se llega desde Cobros). */
+  sideOnly?: boolean;
 }
 
 const ITEMS: NavItem[] = [
   { href: '/panel', label: 'Inicio', icon: HomeIcon },
   { href: '/panel/cobros', label: 'Cobros', icon: ReceiptIcon },
+  { href: '/panel/qr', label: 'QR vigentes', icon: QrIcon, sideOnly: true },
   { href: '/panel/facturas', label: 'Facturas', icon: InvoiceIcon, adminOnly: true },
   { href: '/panel/equipo', label: 'Equipo', icon: TeamIcon, adminOnly: true },
   { href: '/panel/ajustes', label: 'Ajustes', icon: SettingsIcon },
@@ -27,7 +30,8 @@ export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const visible = (isAdmin: boolean) => ITEMS.filter((item) => isAdmin || !item.adminOnly);
+const visible = (isAdmin: boolean, bottom = false) =>
+  ITEMS.filter((item) => (isAdmin || !item.adminOnly) && !(bottom && item.sideOnly));
 
 /** Menú lateral (pantallas anchas). */
 export function SideNav({ isAdmin }: { isAdmin: boolean }) {
@@ -64,7 +68,7 @@ export function SideNav({ isAdmin }: { isAdmin: boolean }) {
 /** Barra inferior (celular): las mismas secciones con el botón de cobrar al centro. */
 export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
-  const items = visible(isAdmin);
+  const items = visible(isAdmin, true);
   const half = Math.ceil(items.length / 2);
   const link = ({ href, label, icon: ItemIcon }: NavItem) => {
     const active = isActive(pathname, href);
