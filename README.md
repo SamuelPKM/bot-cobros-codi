@@ -13,8 +13,12 @@ No es un producto oficial de pey ni de Banco de México.
 - **"Pagado" al momento:** con el webhook firmado de pey, más un barrido cada 30 s por si el webhook no llega. Avisa en la web, en la app (notificación push) y por WhatsApp.
 - **Cobrar por chat:** `cobra 150 a 5512345678 corte` desde el WhatsApp del vendedor, con confirmación antes de mandar.
 - **Equipo con roles:** el admin invita vendedores con una liga y les pone un tope por cobro. Cada vendedor ve solo sus cobros.
-- **Giro del negocio:** abarrotes o restaurante. Solo los restaurantes cobran propina.
-- **Reportes:** resumen de hoy, totales por persona y descarga en CSV.
+- **Giro del negocio:** abarrotes o restaurante. La propina (solo restaurantes) existe en la API, pero por ahora está apagada en la web (`TIPS_ENABLED`).
+- **Reportes:** resumen de hoy, los últimos 7, 30 o 90 días, cómo te pagan, hora pico, totales por persona y descarga en CSV.
+- **QR vigentes:** una pantalla con los QR que todavía se pueden pagar, con cuenta regresiva, por si el cliente regresa.
+- **Tienda en línea:** si el negocio vende en WooCommerce con el plugin «CoDi con pey» (proyecto aparte, [pey-codi-woocommerce](https://github.com/SamuelPKM/pey-codi-woocommerce)), se conecta con un código de solo lectura y sus QR aparecen junto a los de Cóbrale.
+- **Alta guiada:** un asistente para conectar pey y activar los avisos de pago, que comprueba que el webhook de verdad llegue.
+- **Ayuda sin IA:** un asistente con botones que revisa la configuración real del negocio y guía paso a paso; si no se resuelve, un buzón que contesta una persona del equipo de soporte dentro de Cóbrale.
 - **Facturación (Facturapi):**
   - el cliente se autofactura con un código;
   - factura global diaria;
@@ -52,7 +56,9 @@ Más diagramas en **[docs/arquitectura.md](docs/arquitectura.md)**:
 | Cobrar (hasta su tope) | ✅ | ✅ |
 | Ver cobros | Solo los suyos | Todos, con totales por persona |
 | Vincular WhatsApp y recibir avisos | ✅ | ✅ |
-| Equipo, ajustes del negocio, giro, facturación, conectar con pey | — | ✅ |
+| QR vigentes | Solo los suyos | Todos, y los de la tienda en línea |
+| Ayuda y buzón | ✅ | ✅ |
+| Equipo, ajustes del negocio, giro, facturación, conectar con pey, tienda en línea | — | ✅ |
 
 La API revisa cada permiso. La web y la app además esconden al vendedor lo que no puede usar.
 
@@ -100,7 +106,7 @@ App móvil (Expo Go, Node 22.13+): ver [front/mobile/README.md](front/mobile/REA
 
 ## Deploy
 
-Una instancia EC2 con la API y la web en Docker detrás de Caddy (HTTPS automático), Postgres en RDS, logos en S3 y secretos en SSM. Para actualizar el servidor, `deploy/aws/servidor/desplegar.sh` baja `main`, construye, corre las migraciones y reinicia.
+Una instancia EC2 con la API y la web en Docker detrás de Caddy (HTTPS automático), Postgres en RDS, logos en S3, correo con Amazon SES y secretos en SSM. Para actualizar el servidor, `deploy/aws/servidor/desplegar.sh` baja `main`, construye, corre las migraciones y reinicia.
 
 Paso a paso y primer cobro real de $0.01: [docs/deploy-aws.md](docs/deploy-aws.md).
 
@@ -113,3 +119,4 @@ Paso a paso y primer cobro real de $0.01: [docs/deploy-aws.md](docs/deploy-aws.m
   - [descripción](docs/entrega/descripcion.md)
   - [instrucciones de prueba](docs/entrega/instrucciones-de-prueba.md)
   - [declaración de componentes](docs/entrega/declaracion-componentes.md)
+  - [presentación para el video (PDF)](docs/entrega/presentacion-cobrale.pdf) y [guion de 3 minutos](docs/entrega/guion-video.md)

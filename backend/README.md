@@ -153,7 +153,7 @@ src/
    │  ├─ mappers/          # entidad -> respuesta pública (sin hash)
    │  └─ types/            # Role
    ├─ charges/             # cobros: una venta (Charge) con sus intentos de pago (push o QR)
-   │  ├─ controllers/      # POST /charges, POST /charges/:id/qr, GET /charges, GET /charges/:id
+   │  ├─ controllers/      # POST /charges, POST /charges/:id/qr|link, GET /charges, GET /charges/qr-vigentes, GET /charges/:id
    │  ├─ services/         # ChargesService (cobrar), ChargePaymentsService (registrar pagos), ChargeLifecycleService (vencer y avisos)
    │  ├─ entities/         # Charge, PaymentAttempt
    │  ├─ policies/         # reglas puras: concepto para quien paga, motivo de error de pey
@@ -184,6 +184,12 @@ src/
    │  └─ entities/  dto/  interfaces/  constants/
    ├─ sweeper/             # barrido cada 30 s con advisory lock de Postgres
    │  └─ services/         # concilia intentos vencidos con pey (key del negocio), vence cobros, reintenta avisos
+   ├─ online-store/        # tienda en línea (plugin de WooCommerce): código de solo lectura cifrado
+   │  ├─ controllers/      # GET/PUT/DELETE /online-store, GET /online-store/qr-vigentes (solo admin)
+   │  └─ services/         # OnlineStoreService y el cliente del backend del plugin (solo GET)
+   ├─ support/             # buzón de ayuda
+   │  ├─ controllers/      # POST /support, GET /support/mine, GET /support/inbox, POST /support/:id/reply|close, POST /public/support
+   │  └─ services/         # SupportService; el equipo de soporte sale de SUPPORT_TEAM
    ├─ pey/                 # adaptador de la API de pey (CoDi), sin credenciales propias
    │  ├─ services/         # PeyClient y PeyClientFactory (un cliente por API key)
    │  ├─ interfaces/       # contratos de la API de pey y PeyApi

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cóbrale · Hackatón México 2026</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e4e4e7; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #18181b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fafaf9; padding: 64px 80px; display: flex; flex-direction: column; break-after: page; page-break-after: always; margin: 0 auto 24px; }
+  @media print { .slide { margin: 0; } html, body { background: none; } }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .num { position: absolute; right: 48px; bottom: 32px; font-size: 14px; color: #a1a1aa; font-weight: 600; letter-spacing: .08em; }
+  .brand { position: absolute; left: 80px; bottom: 30px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #52525b; }
+  .brand svg { width: 22px; height: 22px; }
+  .kicker { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #047857; margin-bottom: 14px; }
+  h1 { font-size: 64px; line-height: 1.05; letter-spacing: -.02em; font-weight: 800; }
+  h2 { font-size: 48px; line-height: 1.1; letter-spacing: -.02em; font-weight: 800; max-width: 900px; }
+  .lead { font-size: 24px; line-height: 1.45; color: #3f3f46; margin-top: 18px; max-width: 760px; }
+  .em { color: #047857; }
+  .row { display: flex; gap: 48px; flex: 1; align-items: center; }
+  .col { flex: 1; min-width: 0; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+  .card { background: #fff; border-radius: 20px; padding: 28px; box-shadow: 0 1px 0 #e4e4e7, 0 0 0 1px #e4e4e7; }
+  .card h3 { font-size: 24px; margin-bottom: 10px; }
+  .card p { font-size: 19px; line-height: 1.45; color: #52525b; }
+  .icon { font-size: 36px; margin-bottom: 14px; }
+  .phone { width: 300px; border-radius: 34px; border: 10px solid #18181b; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35); background: #fff; }
+  .phone img { width: 100%; display: block; }
+  .shot { border-radius: 16px; overflow: hidden; box-shadow: 0 24px 50px -20px rgba(0,0,0,.35), 0 0 0 1px #e4e4e7; background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .row .shot img { max-height: 380px; object-fit: cover; object-position: top left; }
+  ul.points { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 18px; }
+  ul.points li { font-size: 22px; line-height: 1.4; color: #3f3f46; padding-left: 38px; position: relative; }
+  ul.points li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: #d1fae5; color: #047857; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  ul.points b { color: #18181b; }
+  .chat { align-self: flex-start; font-family: Consolas, "Courier New", monospace; background: #dcfce7; color: #14532d; padding: 14px 18px; border-radius: 14px; font-size: 22px; display: inline-block; margin-top: 26px; }
+  /* Portada y cierre */
+  .dark { justify-content: center; background: radial-gradient(1200px 600px at 85% -10%, #10b981 0%, transparent 60%), #052e22; color: #ecfdf5; }
+  .dark .lead { color: #a7f3d0; }
+  .dark .em { color: #bef264; }
+  .dark .brand, .dark .num { color: #6ee7b7; }
+  .logo-big { width: 96px; height: 96px; margin-bottom: 36px; }
+  .pill { align-self: flex-start; display: inline-block; margin-top: 36px; padding: 10px 20px; border-radius: 999px; background: rgba(190,242,100,.15); color: #d9f99d; font-weight: 700; font-size: 18px; }
+  .url { font-family: Consolas, monospace; font-size: 30px; color: #bef264; margin-top: 30px; }
+  /* Diagrama */
+  .flow { display: flex; align-items: center; gap: 18px; margin-top: 44px; }
+  .node { background: #fff; border-radius: 16px; padding: 18px 22px; box-shadow: 0 0 0 1px #e4e4e7; font-size: 19px; font-weight: 700; text-align: center; min-width: 170px; }
+  .node small { display: block; font-weight: 500; color: #71717a; font-size: 15px; margin-top: 4px; }
+  .node.pey { background: #ecfdf5; box-shadow: 0 0 0 2px #10b981; }
+  .arrow { font-size: 28px; color: #10b981; font-weight: 800; }
+  .duo { display: flex; gap: 24px; align-items: flex-start; }
+  .duo .shot img { height: 300px; object-fit: cover; object-position: top; }
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="slide dark">
+  <svg class="logo-big" viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g1)"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>
+  <div class="kicker" style="color:#6ee7b7">Hackatón México 2026 · CoDi con pey</div>
+  <h1>Cóbrale</h1>
+  <p class="lead" style="font-size:34px;max-width:900px">Cobra con CoDi <span class="em">escribiendo un mensaje.</span></p>
+  <span class="pill">Sin terminal · sin comisión · el dinero llega directo a tu cuenta</span>
+  <div class="num">01</div>
+</section>
+
+<!-- 2. Problema -->
+<section class="slide">
+  <div class="kicker">El problema</div>
+  <h2>Cobrar con CoDi todavía no es tan fácil como mandar un mensaje.</h2>
+  <div class="cards">
+    <div class="card"><div class="icon">💵</div><h3>Efectivo y transferencias</h3><p>Una barbería, una fonda o un plomero revisan los pagos a mano, uno por uno.</p></div>
+    <div class="card"><div class="icon">💳</div><h3>Terminales caras</h3><p>Comisión por cada venta, renta mensual y un aparato más que cargar.</p></div>
+    <div class="card"><div class="icon">⚡</div><h3>CoDi ya existe</h3><p>Gratis, al instante y desde la app del banco… pero falta la herramienta para cobrar.</p></div>
+  </div>
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#059669"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>Cóbrale</div>
+  <div class="num">02</div>
+</section>
+
+<!-- 3. Cobrar por chat -->
+<section class="slide">
+  <div class="row">
+    <div class="col">
+      <div class="kicker">Cómo funciona</div>
+      <h2>Escribes el cobro. Te avisa cuando pagan.</h2>
+      <div class="chat">cobra 150 a 5512345678 corte de pelo</div>
+      <ul class="points">
+        <li>Cóbrale confirma y pide un <b>“sí”</b> antes de mandar nada.</li>
+        <li>Al cliente le llega la solicitud <b>en la app de su banco</b>.</li>
+        <li>En segundos: <b>✅ Pagado</b>, con la clave de rastreo.</li>
+      </ul>
+    </div>
+    <div class="phone" style="width:265px"><img src="img/whatsapp-cobro.png" alt=""></div>
+  </div>
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#059669"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>Cóbrale</div>
+  <div class="num">03</div>
+</section>
+
+<!-- 4. Tres formas -->
+<section class="slide">
+  <div class="row">
+    <div class="col">
+      <div class="kicker">Siempre hay un plan B</div>
+      <h2>Tres formas de cobrar, un solo cobro.</h2>
+      <ul class="points">
+        <li><b>Push al celular:</b> la solicitud llega a la app del banco del cliente.</li>
+        <li><b>QR en el mostrador:</b> lo escanea y paga. Vence solo en 15 minutos.</li>
+        <li><b>Liga de pago:</b> por WhatsApp o correo, con CoDi o tarjeta.</li>
+        <li>Si el push no llega, <b>el mismo cobro</b> saca un QR o una liga: <b>nunca se cobra doble.</b></li>
+      </ul>
+    </div>
+    <div class="phone" style="width:250px"><img src="img/app-cobro-qr.png" alt=""></div>
+  </div>
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#059669"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>Cóbrale</div>
+  <div class="num">04</div>
+</section>
+
+<!-- 5. Panel -->
+<section class="slide">
+  <div class="kicker">Web y app para el negocio</div>
+  <h2>Todo el negocio en un panel.</h2>
+  <div class="row" style="margin-top:28px;align-items:flex-start">
+    <div class="col" style="flex:.8">
+      <ul class="points" style="margin-top:0">
+        <li><b>Lo cobrado</b> hoy y en 7, 30 o 90 días, y cómo te pagan.</li>
+        <li><b>Tu equipo</b> cobra con su usuario y un tope por cobro, sin ver tus cuentas.</li>
+        <li><b>QR vigentes:</b> los que aún se pueden pagar, con cuenta regresiva.</li>
+        <li><b>Facturación</b> con un código y CSV para tu contador.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:1.2"><div class="shot"><img src="img/qr-vigentes.jpg" alt=""></div></div>
+  </div>
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#059669"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>Cóbrale</div>
+  <div class="num">05</div>
+</section>
+
+<!-- 6. Ayuda -->
+<section class="slide">
+  <div class="kicker">Para quien no es experto</div>
+  <h2>Un asistente que revisa tu configuración. Sin IA.</h2>
+  <div class="row" style="margin-top:28px;align-items:flex-start">
+    <div class="col" style="flex:1.2"><div class="shot"><img src="img/ayuda.jpg" alt=""></div></div>
+    <div class="col" style="flex:.8">
+      <ul class="points" style="margin-top:0">
+        <li>Botones, no comandos: <b>“me pagaron y sigue pendiente”</b>.</li>
+        <li>Revisa <b>lo real</b>: avisos de pago, equipo, WhatsApp, facturación.</li>
+        <li>Te dice <b>el siguiente paso</b> y te lleva ahí.</li>
+        <li>¿No se resolvió? Un <b>buzón</b> que contesta una persona.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#059669"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>Cóbrale</div>
+  <div class="num">06</div>
+</section>
+
+<!-- 7. Tienda en línea -->
+<section class="slide">
+  <div class="kicker">También en línea</div>
+  <h2>Tu tienda en línea, también con CoDi.</h2>
+  <div class="duo" style="margin-top:28px">
+    <div class="shot" style="flex:1"><img src="img/tienda.jpg" alt=""></div>
+    <div class="shot" style="flex:1"><img src="img/tienda-qr.jpg" alt=""></div>
+  </div>
+  <p class="lead" style="font-size:21px;max-width:none">Nuestro plugin muestra el QR al pagar, marca el pedido pagado solo cuando pey lo confirma, y Cóbrale ve esos QR con una conexión de <b>solo lectura</b>.</p>
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#059669"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>Cóbrale</div>
+  <div class="num">07</div>
+</section>
+
+<!-- 8. Cómo usa pey -->
+<section class="slide">
+  <div class="kicker">Cómo usa el API de pey</div>
+  <h2>El dinero llega directo a la cuenta de cada negocio.</h2>
+  <div class="flow">
+    <div class="node">WhatsApp · web · app<small>el comerciante cobra</small></div>
+    <div class="arrow">→</div>
+    <div class="node">Cóbrale<small>API key cifrada del negocio</small></div>
+    <div class="arrow">→</div>
+    <div class="node pey">pey · CoDi<small>push · QR · liga</small></div>
+    <div class="arrow">→</div>
+    <div class="node">Banco del cliente<small>paga en su app</small></div>
+  </div>
+  <ul class="points" style="margin-top:40px">
+    <li><b>Webhooks firmados</b> (una URL por negocio) avisan del pago al momento.</li>
+    <li>Antes de avisar, <b>confirmamos cada pago y su monto</b> con el API; si un aviso no llega, un barrido revisa cada minuto.</li>
+    <li>Sin reintentos a ciegas: <b>nunca se cobra dos veces.</b></li>
+  </ul>
+  <div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#059669"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>Cóbrale</div>
+  <div class="num">08</div>
+</section>
+
+<!-- 9. Cierre -->
+<section class="slide dark">
+  <svg class="logo-big" viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g2)"/><path d="M42.6 21.4 A15 15 0 1 0 42.6 42.6" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="43.5" cy="32" r="5" fill="#bef264"/></svg>
+  <div class="kicker" style="color:#6ee7b7">Pruébalo</div>
+  <h1 style="font-size:56px">Cobra con CoDi <span class="em">escribiendo un mensaje.</span></h1>
+  <p class="url">18-226-109-208.sslip.io</p>
+  <p class="lead">Demo de chat sin cuenta en <b style="color:#ecfdf5">/demo</b> · cobros reales desde $0.01</p>
+  <div class="num">09</div>
+</section>
+
+</body>
+</html>

@@ -1,43 +1,50 @@
 # Descripción del proyecto
 
-> Borrador, máximo 500 palabras. Agrega métricas y testimonios cuando se pruebe con un negocio real.
+> Máximo 500 palabras. Agrega métricas y testimonios cuando se pruebe con un negocio real.
 
 **Cóbrale: cobra con CoDi escribiendo un mensaje.**
 
 ## El problema
 
-Quien vive de su oficio (una barbería, una fonda, un plomero) cobra en efectivo o con transferencias que revisa a mano; las terminales cobran comisión y renta. CoDi resuelve el pago (sin comisión, instantáneo, desde el banco), pero cobrar con CoDi todavía no es tan fácil como mandar un mensaje.
+Una barbería, una fonda o un plomero cobran en efectivo o con transferencias que revisan a mano; las terminales cobran comisión y renta. CoDi es gratis e instantáneo, pero cobrar con CoDi todavía no es tan fácil como mandar un mensaje.
 
 ## Qué hace
 
-Cóbrale es un asistente de chat con una web sencilla detrás. El comerciante escribe como le escribiría a alguien:
+El comerciante escribe por WhatsApp como le escribiría a alguien:
 
 > cobra 150 a 5512345678 corte de pelo
 
-El asistente le muestra el cobro, pide un "sí" y manda la solicitud de pago CoDi al celular del cliente. Cuando el cliente la aprueba en la app de su banco, el comerciante recibe "✅ Pagado", con la clave de rastreo.
+Cóbrale le muestra el cobro, pide un "sí" y manda la solicitud CoDi al celular del cliente. Cuando el cliente la aprueba en la app de su banco, llega "✅ Pagado" con la clave de rastreo.
 
-Sin el teléfono del cliente, escribe `qr 150 corte` y recibe un QR para el mostrador, o `liga 150 corte` y recibe una liga de pago para mandarla por donde quiera. Si el push no le llega al cliente, `liga` le da la liga de ese mismo cobro. Con `resumen` ve lo cobrado en el día y lo pendiente.
+Sin el teléfono del cliente, `qr 150` da un QR para el mostrador y `liga 150` una liga de pago (CoDi o tarjeta). Si el push no llega, el mismo cobro saca un QR o una liga: nunca se cobra doble.
 
-También cobra desde la web: push, QR o liga, con la página del cobro que cambia sola a "Pagado", el resumen del día y la descarga de cobros en CSV.
+Lo mismo se hace desde una **web** y una **app móvil**, con el cobro que cambia solo a "Pagado", reportes de 7, 30 o 90 días y descarga en CSV.
 
-Está pensado para pymes donde el dueño también vende: el administrador cobra, ve todo el negocio y los totales por persona, invita a su equipo con una liga y pone un tope por cobro a cada vendedor. Cada vendedor cobra desde la web o su propio WhatsApp y ve solo sus cobros.
+El administrador invita a su equipo, pone un tope por cobro y ve los totales por persona; cada vendedor ve solo sus cobros.
+
+Además:
+- **QR vigentes:** los QR que todavía se pueden pagar, con cuenta regresiva, por si el cliente regresa.
+- **Tienda en línea:** si el negocio vende en WooCommerce con nuestro plugin «CoDi con pey», ve en Cóbrale los QR de sus pedidos (conexión de solo lectura).
+- **Facturación:** el cliente se autofactura con un código y lo demás entra en la factura global.
+- **Ayuda sin IA:** un asistente con botones revisa la configuración real del negocio y guía paso a paso. Si no se resuelve, un buzón lo contesta una persona.
 
 **Cada negocio usa su propia API key de pey**, guardada cifrada: el dinero llega directo a su cuenta y nadie más lo concentra.
 
 ## Cómo usa el API de pey
 
 - **Push CoDi** (`POST /codi/pn`) para cobrar al celular del cliente.
-- **QR CoDi** (`POST /codi/qr`) para cobrar en persona; el QR se dibuja con el `qrString` tal cual.
-- **Ligas de pago** (`POST /payment-link/create`) como alternativa sin teléfono, con CoDi o tarjeta.
-- **Webhooks firmados** (Standard Webhooks), una URL por negocio, para avisar del pago al momento.
-- **Consulta de transacciones y ligas** (`GET /transaction/{id}`, `GET /transaction/codi/qr/{id}`, `GET /payment-link/{id}`) para confirmar cada pago y su monto antes de avisar, y para conciliar si un webhook no llega.
+- **QR CoDi** (`POST /codi/qr`), dibujado con el `qrString` tal cual y con 15 minutos de vigencia.
+- **Ligas de pago** (`POST /payment-link/create`) sin teléfono, con CoDi o tarjeta.
+- **Webhooks firmados** (Standard Webhooks), una URL por negocio, para avisar del pago al momento. Un asistente comprueba que de verdad lleguen.
+- **Consulta de transacciones, QR y ligas** (`GET /transaction/{id}`, `GET /transaction/codi/qr/{id}`, `GET /payment-link/{id}`) para confirmar cada pago y su monto antes de avisar, y un barrido que concilia cada minuto si un webhook no llega.
 
-Como el API no tiene llave de idempotencia, un cobro nunca se reintenta solo: si se corta la conexión, el asistente avisa antes que arriesgarse a cobrar dos veces.
+Como el API no tiene llave de idempotencia, un cobro nunca se reintenta solo: si se corta la conexión, Cóbrale avisa antes que arriesgarse a cobrar dos veces.
 
 ## Por qué importa
 
-El comerciante no instala nada: usa el chat de todos los días, o una web. Quien paga ve el nombre del negocio y el concepto en su banco, y el dinero llega al momento y sin comisión. [Agregar métricas de la prueba con un negocio real.]
+El comerciante no instala nada: usa el chat de todos los días. El dinero llega al momento y sin comisión.
 
 ## Demo
 
-La demo pública usa el mismo asistente, en una página web, con cobros reales de hasta $1.00: [URL]/demo.
+- Web: https://18-226-109-208.sslip.io (demo de chat sin cuenta en `/demo`, cobros reales de hasta $1.00).
+- Video de 3 minutos: [ENLACE].

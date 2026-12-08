@@ -46,7 +46,8 @@ src/
 ├─ app/                    # rutas: page.tsx, layout.tsx (delgadas; usan features/)
 │  ├─ entrar/  registro/  invitacion/[token]/  demo/  pago/{gracias,cancelado}/
 │  ├─ api/demo/            # Route Handlers de la demo (puente a la API con la cookie de la sesión)
-│  └─ panel/               # layout con la barra; cobros/nuevo, cobros/[id], equipo, ajustes
+│  ├─ (marketing)/         # página de inicio, /facturar (portal del cliente) y /ayuda (buzón sin sesión)
+│  └─ panel/               # layout con la barra; cobros, cobros/nuevo, cobros/[id], qr, facturas, equipo, ajustes, conectar, ayuda, soporte
 ├─ features/               # un dominio por carpeta
 │  ├─ auth/
 │  │  ├─ actions/          # Server Actions ('use server'): login, logout
@@ -63,7 +64,10 @@ src/
 │  │  ├─ components/       # NewChargeForm, ChargesTable, ChargeDetail, ChargeStatusPoller…
 │  │  ├─ services/         # server-only: listCharges, getCharge; QR a PNG
 │  │  └─ policies/  interfaces/  types/
-│  ├─ reports/             # resumen de hoy
+│  ├─ reports/             # inicio del panel: hoy, periodo, cómo te pagan, equipo
+│  ├─ qr/                  # QR vigentes de Cóbrale y de la tienda en línea, con cuenta regresiva
+│  ├─ online-store/        # conectar la tienda de WooCommerce con su código de solo lectura
+│  ├─ help/                # Ayuda: asistente con botones (guion sin IA), lista de configuración y buzón
 │  └─ demo/                # chat público: sesión en cookie httpOnly, QR dibujado en el servidor, polling cada 3 s
 └─ shared/                 # solo lo que no pertenece a un dominio
    ├─ api/                 # cliente JSON de la API y su versión server-only

@@ -160,6 +160,14 @@ Usa **tu propio celular**, registrado en CoDi en la app de tu banco (las reglas 
 
 Las variables de la API van en `/cobrale/api/<NOMBRE>` y las de la web en `/cobrale/web/<NOMBRE>`. También se pueden ver en la consola: **Systems Manager > Parameter Store**. Si cambias una ahí, aplícala con `variable.sh` o con `actualizar.sh`.
 
+Variables opcionales de la API (sin ellas, esa parte se apaga y lo demás funciona igual):
+
+| Variable | Para qué |
+| --- | --- |
+| `ONLINE_STORE_API_URL` | Backend del plugin «CoDi con pey» de WooCommerce (`https://….execute-api….amazonaws.com`): habilita la tienda en línea y sus QR vigentes |
+| `SUPPORT_TEAM` | Usuarios del equipo de soporte, separados por coma: ven y contestan el buzón de ayuda en `/panel/soporte` |
+| `SES_FROM` | Remitente verificado en Amazon SES (`Cóbrale <correo@dominio>`). El rol del servidor necesita `ses:SendEmail` sobre esa identidad. En modo de prueba de SES solo llega a direcciones verificadas |
+
 `variable.sh` no deja cambiar `ENCRYPTION_KEY`: con otra llave, las API keys de pey guardadas ya no se podrían descifrar. Tampoco deja cambiar `FRONT_PROXY_SECRET`, que debe ser igual en la API y en la web.
 
 CloudShell conserva tu carpeta entre sesiones, pero se borra si no lo abres en 120 días. Si ya no está, vuelve a hacer el `git clone` del paso 1; los guiones solo necesitan la cuenta de AWS.

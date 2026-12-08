@@ -82,6 +82,8 @@ flowchart TB
   whatsapp["whatsapp<br/>vincular · webhook de Meta"]
   conversations["conversations<br/>asistente de chat"]
   demo["demo<br/>demo pública"]
+  onlineStore["online-store<br/>tienda en línea (solo lectura)"]
+  support["support<br/>buzón de ayuda"]
   health["health"]
 
   auth --> users
@@ -97,7 +99,14 @@ flowchart TB
   demo --> conversations
   conversations --> charges
   reports --> charges
+  onlineStore -.-> plugin[("backend del plugin<br/>WooCommerce")]
 ```
+
+### Tienda en línea y ayuda
+
+- **online-store:** el admin pega un código de solo lectura (`lk_…`) que genera el plugin «CoDi con pey» de WooCommerce. Se guarda cifrado con SecretBox y la API lo usa para pedir al backend del plugin los QR que siguen vigentes (`GET /online-store/qr-vigentes`). Nunca puede crear ni cambiar nada en la tienda, y la tienda nunca recibe datos de Cóbrale. Se activa con `ONLINE_STORE_API_URL`.
+- **support:** el buzón de ayuda. Llegan mensajes desde el panel (`POST /support`) y, sin sesión, desde `/ayuda` y el plugin (`POST /public/support`, con límite por IP y trampa para bots). Lo contestan los usuarios de `SUPPORT_TEAM` en `/panel/soporte`; quien escribió ve la respuesta en su pantalla de Ayuda.
+- **El asistente de Ayuda vive en la web:** es un guion fijo (sin IA) que se arma con lo que la API ya sabe del negocio: avisos de pago, primer cobro, equipo, WhatsApp, facturación y tienda en línea.
 
 ## 3. Un cobro de principio a fin
 

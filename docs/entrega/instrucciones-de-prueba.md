@@ -1,12 +1,12 @@
 # Instrucciones para probar el proyecto
 
-> Borrador. Antes de entregar, cambia `[URL]`, `[USUARIO DE PRUEBA]` y `[CONTRASEÑA DE PRUEBA]` por los reales y revisa que sigan siendo menos de 1000 palabras.
+> Antes de entregar, cambia `[USUARIO DE PRUEBA]` y `[CONTRASEÑA DE PRUEBA]` por los reales y revisa que sigan siendo menos de 1000 palabras.
 
 Cóbrale permite a un negocio cobrar con CoDi escribiendo un mensaje o desde una web sencilla. Se prueba sin instalar nada, de dos formas: en el **panel web** con una cuenta de prueba, o en la **demo de chat**, que funciona igual que el bot de WhatsApp.
 
-- **Sitio:** [URL]
+- **Sitio:** https://18-226-109-208.sslip.io
 - **Cuenta de prueba del panel:** [USUARIO DE PRUEBA] / [CONTRASEÑA DE PRUEBA]
-- **Demo de chat, sin cuenta:** [URL]/demo
+- **Demo de chat, sin cuenta:** https://18-226-109-208.sslip.io/demo
 
 ## Antes de empezar
 
@@ -16,20 +16,22 @@ Cóbrale permite a un negocio cobrar con CoDi escribiendo un mensaje o desde una
 
 ## A. Panel web (cuenta de prueba)
 
-1. Entra a [URL], da clic en **Entrar** y usa la cuenta de prueba.
+1. Entra a https://18-226-109-208.sslip.io, da clic en **Entrar** y usa la cuenta de prueba.
 2. **Cobro al celular.** En **Nuevo cobro** elige "Push al celular", escribe tu celular, `0.01` y un concepto, y da clic en **Cobrar**. Te llega la solicitud a la app de tu banco; apruébala. La página del cobro cambia sola a **✅ Pagado**.
 3. **Plan B.** Si el push no te llega, en esa misma página usa **Mostrar QR** o **Liga de pago**: es el mismo cobro, no se cobra dos veces.
 4. **QR.** En **Nuevo cobro** elige "QR" y `0.01`. Aparece el QR, vigente 15 minutos. Escanéalo con tu banco y paga: la página cambia sola a **Pagado**.
 5. **Liga de pago.** Elige "Liga de pago" y `0.01`. Copia la liga, ábrela y paga con CoDi o con tarjeta. Al terminar, pey te regresa a una página de Cóbrale.
-6. **Panel.** Ves lo cobrado hoy, lo pendiente y lo vencido, los últimos cobros y **Descargar CSV** (hoy o un rango de hasta 93 días; abre en Excel con acentos).
-7. **Ajustes.** Ahí cada persona liga su WhatsApp con un código. El administrador además ve la URL del webhook de pey de su negocio y los últimos 4 caracteres de su API key.
-8. **Equipo** (si tu cuenta es administradora). Crea una invitación: aparece una liga de un solo uso. Ábrela en una ventana privada y crea una cuenta. Cobra como esa persona: ve solo sus cobros. En la ventana del administrador ves los cobros de los dos, quién cobró cada uno y los totales de hoy por persona. También puedes ponerle un tope por cobro o desactivarla.
+6. **Panel.** En **Inicio** ves lo cobrado hoy y en los últimos 7, 30 o 90 días, cómo te pagan y la hora pico. En **Cobros**, la lista y **Descargar CSV** (hoy o un rango de hasta 93 días; abre en Excel con acentos).
+7. **QR vigentes.** Haz un cobro con QR y no lo pagues: aparece en **QR vigentes** con su cuenta regresiva y desaparece al pagarse o vencer.
+8. **Ayuda.** Abre **Ayuda** y elige "Me pagaron y el cobro sigue pendiente": el asistente revisa la configuración real (por ejemplo, si los avisos de pago están activos) y dice qué hacer. Si eliges "No, quiero que me ayude una persona", abre el buzón con el tema elegido.
+9. **Ajustes.** Ahí cada persona liga su WhatsApp con un código. El administrador además ve la URL del webhook de pey de su negocio y los últimos 4 caracteres de su API key.
+10. **Equipo** (si tu cuenta es administradora). Crea una invitación: aparece una liga de un solo uso. Ábrela en una ventana privada y crea una cuenta. Cobra como esa persona: ve solo sus cobros. En la ventana del administrador ves los cobros de los dos, quién cobró cada uno y los totales de hoy por persona. También puedes ponerle un tope por cobro o desactivarla.
 
 También puedes registrar tu propio negocio en **Registra tu negocio**, con la API key de tu cuenta de pey: tus cobros llegan a tu cuenta.
 
 ## B. Demo de chat (sin cuenta)
 
-Abre [URL]/demo. Escribes como lo harías por WhatsApp:
+Abre https://18-226-109-208.sslip.io/demo. Escribes como lo harías por WhatsApp:
 
 | Escribe | Qué pasa |
 | --- | --- |
@@ -53,16 +55,7 @@ La demo pública **no manda cobros push** (`cobra 0.01 a <celular>` responde que
 - Quitarle el rol de administrador al único que queda: no se permite.
 - Reusar una liga de invitación: dice que ya no sirve.
 
-## Cómo usa el API de pey
-
-- **Push CoDi:** `POST /codi/pn`.
-- **QR CoDi:** `POST /codi/qr`, con 15 minutos de vigencia. El servidor dibuja el QR con el `qrString` tal cual lo entrega pey.
-- **Liga de pago:** `POST /payment-link/create`, con regreso a la web al pagar o cancelar.
-- **Cada negocio con su API key:** se verifica con pey al registrarlo y se guarda cifrada; sus cobros, consultas y webhooks usan solo esa key.
-- **Confirmación del pago:** webhooks firmados (Standard Webhooks), con una URL por negocio. Antes de avisar, el servidor confirma el pago y su monto contra la API (`GET /transaction/{id}`, `GET /payment-link/{id}`).
-- **Si un webhook no llega:** al vencer un cobro, el servidor consulta la API (`GET /transaction/{id}`, `GET /transaction/codi/qr/{id}`, `GET /payment-link/{id}`) antes de darlo por vencido.
-
-El panel, el bot de WhatsApp y la demo usan el mismo núcleo de cobros.
+El panel, el bot de WhatsApp y la demo usan el mismo núcleo de cobros. Cómo usa el API de pey: ver la descripción del proyecto.
 
 ## Si algo no funciona
 
@@ -70,4 +63,4 @@ El panel, el bot de WhatsApp y la demo usan el mismo núcleo de cobros.
 - **El sitio tarda en abrir:** puede estar despertando; espera unos segundos.
 - **Llegaste a un límite:** máximo 3 cobros push por hora al mismo celular; en la demo, 10 cobros por hora y 30 mensajes cada 10 minutos. Espera un rato.
 
-Repositorio: [ENLACE AL REPOSITORIO, opcional]
+Repositorio: https://github.com/SamuelPKM/bot-cobros-codi

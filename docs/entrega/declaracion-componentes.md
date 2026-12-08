@@ -33,7 +33,10 @@ Desde el 14 de noviembre de 2026:
 - Identidad visual: logo de Cóbrale (dibujado en SVG por el equipo), pantallas de entrada y registro con ilustración de un cobro CoDi, y estilo de botones y campos.
 - Aviso de privacidad (`/privacidad`).
 - La demo pública dejó de mandar cobros push: como no pide cuenta, cualquiera podría mandar una solicitud de pago al celular de otra persona (regla 7, cobros no solicitados). En la demo se cobra con QR y liga; el push se prueba con la cuenta de prueba del panel.
-- [Agregar aquí lo que se haga después: primer cobro real, conexión con la app de Meta, prueba con un negocio, etc.]
+- Panel rediseñado: inicio con periodos de 7, 30 y 90 días, logo del negocio (S3), asistente para conectar pey que comprueba los avisos de pago, y barrido que pregunta a pey cada minuto por los cobros pendientes.
+- QR vigentes y conexión de solo lectura con la tienda en línea (plugin «CoDi con pey» para WooCommerce, que es un proyecto aparte con su propio repositorio).
+- Ayuda: asistente con botones (sin IA) que revisa la configuración del negocio, buzón de ayuda y bandeja del equipo de soporte.
+- [Agregar aquí lo que se haga después: primer cobro real con un negocio, métricas, etc.]
 
 ## Componentes de terceros
 
