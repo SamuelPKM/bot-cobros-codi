@@ -77,6 +77,8 @@ export interface Env {
    * panel. Sin él, la opción no aparece.
    */
   ONLINE_STORE_API_URL: string | undefined;
+  /** Usuarios (separados por coma) del equipo de soporte: ven y contestan el buzón de ayuda. */
+  SUPPORT_TEAM: string[];
 }
 
 export interface DemoConfig {
@@ -275,5 +277,9 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     WHATSAPP_INVOICE_TEMPLATE: text(raw.WHATSAPP_INVOICE_TEMPLATE),
     SES_FROM: text(raw.SES_FROM),
     ONLINE_STORE_API_URL: onlineStoreApiUrl,
+    SUPPORT_TEAM: (text(raw.SUPPORT_TEAM) ?? '')
+      .split(',')
+      .map((u) => u.trim().toLowerCase())
+      .filter(Boolean),
   };
 }

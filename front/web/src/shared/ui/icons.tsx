@@ -89,3 +89,10 @@ export const QrIcon = (p: IconProps) => (
     <path d="M11.5 11.5h2v2M16.5 11.5v.01M11.5 16.5h.01M14 16.5h2.5v-2.5" />
   </Icon>
 );
+
+export const HelpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="10" cy="10" r="7" />
+    <path d="M8 7.8a2.1 2.1 0 0 1 4 .9c0 1.4-2 1.8-2 3.1M10 14.2v.01" />
+  </Icon>
+);

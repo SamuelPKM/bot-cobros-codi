@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentType, SVGProps } from 'react';
-import { HomeIcon, InvoiceIcon, PlusIcon, QrIcon, ReceiptIcon, SettingsIcon, TeamIcon } from './icons';
+import { HelpIcon, HomeIcon, InvoiceIcon, PlusIcon, QrIcon, ReceiptIcon, SettingsIcon, TeamIcon } from './icons';
 
 interface NavItem {
   href: string;
@@ -21,6 +21,7 @@ const ITEMS: NavItem[] = [
   { href: '/panel/facturas', label: 'Facturas', icon: InvoiceIcon, adminOnly: true },
   { href: '/panel/equipo', label: 'Equipo', icon: TeamIcon, adminOnly: true },
   { href: '/panel/ajustes', label: 'Ajustes', icon: SettingsIcon },
+  { href: '/panel/ayuda', label: 'Ayuda', icon: HelpIcon, sideOnly: true },
 ];
 
 /** Inicio solo cuando es exactamente /panel; las demás también en sus subpáginas (no "Nuevo cobro"). */

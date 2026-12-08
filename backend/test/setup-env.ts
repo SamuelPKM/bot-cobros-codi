@@ -24,6 +24,8 @@ process.env.WHATSAPP_APP_SECRET = 'secreto-de-la-app-de-meta';
 process.env.WHATSAPP_VERIFY_TOKEN = 'token-de-verificacion';
 // Demo pública: el primer negocio que crea cada prueba (id 1 tras reiniciar la base).
 process.env.DEMO_BUSINESS_ID = '1';
+// Equipo de soporte del buzón de ayuda (test/support.e2e-spec.ts).
+process.env.SUPPORT_TEAM = 'Soporte, otro';
 process.env.DEMO_MAX_AMOUNT = '1';
 process.env.DEMO_CHARGES_PER_HOUR = '5';
 // Cuenta de Facturapi de la plataforma (ficticia; el cliente de Facturapi se reemplaza por un fake).

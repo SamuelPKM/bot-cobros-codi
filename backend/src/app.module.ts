@@ -13,6 +13,7 @@ import { InvitationsModule } from './modules/invitations/invitations.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { OnlineStoreModule } from './modules/online-store/online-store.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { SupportModule } from './modules/support/support.module';
 import { SweeperModule } from './modules/sweeper/sweeper.module';
 import { UsersModule } from './modules/users/users.module';
 import { WebhooksModule } from './modules/webhooks/webhooks.module';
@@ -46,6 +47,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
     NotificationsModule,
     OnlineStoreModule,
     SweeperModule,
+    SupportModule,
     WhatsAppModule,
     DemoModule,
     HealthModule,

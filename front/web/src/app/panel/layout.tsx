@@ -4,7 +4,7 @@ import { logout } from '@/features/auth/actions/logout.action';
 import { getCurrentUser } from '@/features/auth/services/current-user.service';
 import { BottomNav, SideNav } from '@/shared/ui/app-nav';
 import { Avatar } from '@/shared/ui/avatar';
-import { LogoutIcon } from '@/shared/ui/icons';
+import { HelpIcon, LogoutIcon } from '@/shared/ui/icons';
 import { Logo } from '@/shared/ui/logo';
 
 /**
@@ -44,6 +44,15 @@ export default function PanelLayout({ children }: LayoutProps<'/panel'>) {
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-10">
           {children}
         </main>
+        {/* En el celular la barra de abajo no tiene lugar para Ayuda: va como botón flotante. */}
+        <Link
+          href="/panel/ayuda"
+          aria-label="Ayuda"
+          title="Ayuda"
+          className="fixed right-4 bottom-24 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-white text-emerald-700 shadow-lg ring-1 ring-zinc-200 lg:hidden"
+        >
+          <HelpIcon className="h-6 w-6" />
+        </Link>
         <Suspense fallback={null}>
           <Navigation variant="bottom" />
         </Suspense>
