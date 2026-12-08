@@ -31,7 +31,7 @@ describe('authedRequest', () => {
     await expect(authedRequest('/charges')).rejects.toThrow('NEXT_REDIRECT:/entrar');
     sessionToken.mockResolvedValue('jwt-viejo');
     apiRequest.mockRejectedValue(new ApiError(401, 'vencido'));
-    await expect(authedRequest('/charges')).rejects.toThrow('NEXT_REDIRECT:/entrar');
+    await expect(authedRequest('/charges')).rejects.toThrow('NEXT_REDIRECT:/entrar?vencida=1');
   });
 
   it('otros errores (403 de permisos, 422…) se los deja a quien llama', async () => {

@@ -35,9 +35,9 @@ describe('getCurrentUser', () => {
   it('token vencido o cuenta desactivada: manda a Entrar', async () => {
     sessionToken.mockResolvedValue('jwt-viejo');
     apiRequest.mockRejectedValue(new ApiError(401, 'Sesión vencida'));
-    await expect(getCurrentUser()).rejects.toThrow('NEXT_REDIRECT:/entrar');
+    await expect(getCurrentUser()).rejects.toThrow('NEXT_REDIRECT:/entrar?vencida=1');
     apiRequest.mockRejectedValue(new ApiError(403, 'Desactivada'));
-    await expect(getCurrentUser()).rejects.toThrow('NEXT_REDIRECT:/entrar');
+    await expect(getCurrentUser()).rejects.toThrow('NEXT_REDIRECT:/entrar?vencida=1');
   });
 
   it('si la API está caída no oculta el error', async () => {

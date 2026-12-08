@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { ApiError } from '@/shared/api/api-client';
 import type { PublicUser } from '@/shared/interfaces/public-user.interface';
+import { EXPIRED_SESSION_PATH } from '../policies/session-route.policy';
 import { authedRequest } from './authed-api.service';
 
 /**
@@ -20,7 +21,7 @@ export const getCurrentUser = cache(async (): Promise<PublicUser> => {
     const { user } = await authedRequest<{ user: PublicUser }>('/me');
     return user;
   } catch (error) {
-    if (error instanceof ApiError && error.status === 403) redirect('/entrar');
+    if (error instanceof ApiError && error.status === 403) redirect(EXPIRED_SESSION_PATH);
     throw error;
   }
 });
