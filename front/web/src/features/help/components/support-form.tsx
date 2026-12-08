@@ -13,7 +13,16 @@ const input = 'w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm';
  * Buzón: lo que el asistente no resolvió lo contesta una persona. En el panel
  * ya sabemos quién eres; en la página pública pedimos nombre y correo.
  */
-export function SupportForm({ defaultTopic, publicForm = false }: { defaultTopic?: SupportTopic; publicForm?: boolean }) {
+export function SupportForm({
+  defaultTopic,
+  publicForm = false,
+  source = 'web',
+}: {
+  defaultTopic?: SupportTopic;
+  publicForm?: boolean;
+  /** Solo en el formulario público: de dónde llega la persona. */
+  source?: 'web' | 'plugin';
+}) {
   const [state, action, pending] = useActionState<SupportFormState, FormData>(
     publicForm ? sendPublicSupportMessage : sendSupportMessage,
     {},
@@ -41,6 +50,7 @@ export function SupportForm({ defaultTopic, publicForm = false }: { defaultTopic
         {!publicForm && <input type="hidden" name="page" value="/panel/ayuda" />}
         {publicForm && (
           <>
+            <input type="hidden" name="source" value={source} />
             {/* Trampa para bots: oculta para las personas. */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
             <label className="flex flex-col gap-1 text-sm font-medium text-zinc-800">

@@ -57,7 +57,7 @@ export async function sendPublicSupportMessage(_prev: SupportFormState, form: Fo
   try {
     await apiRequest('/public/support', {
       method: 'POST',
-      body: { ...values, source: 'web', website: field(form, 'website') },
+      body: { ...values, source: field(form, 'source') === 'plugin' ? 'plugin' : 'web', website: field(form, 'website') },
     });
   } catch (error) {
     return { values, formError: error instanceof ApiError ? error.message : UNEXPECTED_ERROR };
