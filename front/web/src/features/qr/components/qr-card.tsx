@@ -17,7 +17,7 @@ interface QrCardProps {
 export async function QrCard({ qrString, amount, expiresAt, title, footer }: QrCardProps) {
   const image = await qrDataUrl(qrString);
   return (
-    <li className="flex flex-col items-center gap-3 rounded-2xl bg-white p-5 text-center ring-1 ring-zinc-200/80">
+    <li className="flex flex-col items-center gap-3 rounded-2xl bg-card p-5 text-center ring-1 ring-line/80">
       {/* eslint-disable-next-line @next/next/no-img-element -- data URL generada en el servidor */}
       <img
         src={image}
@@ -27,9 +27,9 @@ export async function QrCard({ qrString, amount, expiresAt, title, footer }: QrC
         className="h-52 w-52 rounded-lg"
       />
       <div className="flex flex-col gap-0.5">
-        <span className="text-2xl font-semibold tracking-tight tabular-nums text-zinc-900">{formatMoney(amount)}</span>
-        <span className="truncate text-sm text-zinc-700">{title}</span>
-        <span className="text-xs text-zinc-500">
+        <span className="text-2xl font-semibold tracking-tight tabular-nums text-ink">{formatMoney(amount)}</span>
+        <span className="truncate text-sm text-ink">{title}</span>
+        <span className="text-xs text-muted">
           <ExpiresCountdown expiresAt={expiresAt} />
         </span>
       </div>

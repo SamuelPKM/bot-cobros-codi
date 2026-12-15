@@ -21,23 +21,23 @@ export function TeamToday({ summary }: { summary: DailySummary }) {
             <Avatar name={person.name} size={36} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-sm font-medium text-zinc-900">{person.name}</span>
-                <span className="text-sm font-semibold tabular-nums text-zinc-900">
+                <span className="truncate text-sm font-medium text-ink">{person.name}</span>
+                <span className="text-sm font-semibold tabular-nums text-ink">
                   {formatMoney(person.paidAmount)}
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-zinc-100" aria-hidden="true">
+              <div className="mt-1.5 h-1.5 rounded-full bg-band" aria-hidden="true">
                 <div
-                  className="h-1.5 rounded-full bg-emerald-500"
+                  className="h-1.5 rounded-full bg-pine"
                   style={{ width: top > 0 && person.paidAmount > 0 ? `${(person.paidAmount / top) * 100}%` : 0 }}
                 />
               </div>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-muted">
                 {person.paidCount} {person.paidCount === 1 ? 'pagado' : 'pagados'} · {person.pendingCount}{' '}
                 {person.pendingCount === 1 ? 'pendiente' : 'pendientes'}
                 {TIPS_ENABLED && person.paidTips > 0 && ` · ${formatMoney(person.paidTips)} de propina`}
                 {i === 0 && person.paidAmount > 0 && (
-                  <span className="ml-1.5 rounded-full bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
+                  <span className="ml-1.5 rounded-full bg-pine-soft px-1.5 py-0.5 font-medium text-pine">
                     Más cobró
                   </span>
                 )}

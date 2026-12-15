@@ -47,16 +47,16 @@ export function BusinessHeader({ businessName, logoVersion, userName, role, now,
           src={logoVersion ? logoUrl(logoVersion) : null}
           size={52}
           tone="brand"
-          className="ring-1 ring-zinc-200"
+          className="ring-1 ring-line"
         />
         <div className="min-w-0">
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-muted">
             {greeting(now)}, {firstName} · <span className="inline-block first-letter:uppercase">{date}</span>
           </p>
-          <h1 className="flex items-center gap-2 truncate text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="flex items-center gap-2 truncate text-2xl font-semibold tracking-tight text-ink">
             {businessName}
             <span className="sr-only">,</span>
-            <span className="hidden rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 sm:inline">
+            <span className="hidden rounded-full bg-band px-2 py-0.5 text-xs font-medium text-muted sm:inline">
               {role === 'admin' ? 'Administrador' : 'Vendedor'}
             </span>
           </h1>

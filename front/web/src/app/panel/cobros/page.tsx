@@ -23,7 +23,7 @@ export default function CobrosPage() {
           </Link>
         }
       />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/70" />}>
         <Charges />
       </Suspense>
       <Card title="Exportar a Excel" titleId="export-title" subtitle="Para tu contador o tus propios reportes.">

@@ -16,7 +16,7 @@ export function WebhookReminder({ business }: { business: PublicBusiness }) {
   return (
     <aside
       className={`flex flex-col items-start gap-2 rounded-2xl border p-5 text-sm ${
-        rejected ? 'border-red-200 bg-red-50 text-red-950' : 'border-amber-300 bg-amber-50 text-amber-950'
+        rejected ? 'border-expired/30 bg-expired/10 text-expired' : 'border-pending/30 bg-pending/10 text-pending'
       }`}
     >
       <p className="font-medium">

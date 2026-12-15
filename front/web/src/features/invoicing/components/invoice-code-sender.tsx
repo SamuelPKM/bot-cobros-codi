@@ -84,12 +84,12 @@ export function InvoiceCodeSender({ chargeId, payerPhone, deliveries }: Props) {
       )}
 
       {state.notice && (
-        <p role="status" className="text-sm font-medium text-emerald-800">
+        <p role="status" className="text-sm font-medium text-pine">
           {state.notice}
         </p>
       )}
       {state.fallbackUrl && (
-        <div role="status" className="flex flex-col items-start gap-2 text-sm text-zinc-700">
+        <div role="status" className="flex flex-col items-start gap-2 text-sm text-ink">
           <p>WhatsApp automático aún no está activo. Ábrelo tú para mandarlo:</p>
           <a
             href={state.fallbackUrl}
@@ -103,7 +103,7 @@ export function InvoiceCodeSender({ chargeId, payerPhone, deliveries }: Props) {
       )}
 
       {sentDeliveries.length > 0 && (
-        <p className="text-xs text-zinc-600">
+        <p className="text-xs text-muted">
           {deliveryLine(sentDeliveries[0])}
           {sentDeliveries.length > 1 ? ` y ${sentDeliveries.length - 1} más` : ''}
         </p>

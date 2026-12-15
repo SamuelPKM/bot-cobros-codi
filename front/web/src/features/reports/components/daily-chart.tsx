@@ -46,16 +46,16 @@ export function DailyChart({ daily }: { daily: DayTotal[] }) {
     <div className="flex flex-col gap-2">
       <div className="relative flex gap-3">
         {/* Eje: tope, mitad y cero, en tinta tenue. */}
-        <div aria-hidden="true" className="flex h-44 w-16 shrink-0 flex-col justify-between text-right text-xs tabular-nums text-zinc-400">
+        <div aria-hidden="true" className="flex h-44 w-16 shrink-0 flex-col justify-between text-right text-xs tabular-nums text-muted/70">
           <span className="-translate-y-1/2">{formatMoney(max)}</span>
           <span>{formatMoney(max / 2)}</span>
           <span className="translate-y-1/2">$0</span>
         </div>
         <div className="relative h-44 flex-1">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col justify-between">
-            <div className="border-t border-dashed border-zinc-200" />
-            <div className="border-t border-dashed border-zinc-200" />
-            <div className="border-t border-zinc-300" />
+            <div className="border-t border-dashed border-line" />
+            <div className="border-t border-dashed border-line" />
+            <div className="border-t border-line" />
           </div>
           <ol
             aria-hidden="true"
@@ -72,7 +72,7 @@ export function DailyChart({ daily }: { daily: DayTotal[] }) {
                 >
                   <span
                     className={`w-full max-w-10 rounded-t-[4px] transition-colors ${
-                      active === i ? 'bg-emerald-700' : 'bg-emerald-600'
+                      active === i ? 'bg-pine' : 'bg-pine'
                     }`}
                     style={{ height: d.amount > 0 ? `max(${height}%, 3px)` : 0 }}
                   />
@@ -83,17 +83,17 @@ export function DailyChart({ daily }: { daily: DayTotal[] }) {
           {hovered && active !== null && (
             <div
               role="status"
-              className="pointer-events-none absolute -top-2 z-10 w-max -translate-x-1/2 -translate-y-full rounded-lg bg-zinc-900 px-3 py-2 text-xs text-white shadow-lg"
+              className="pointer-events-none absolute -top-2 z-10 w-max -translate-x-1/2 -translate-y-full rounded-lg bg-ink px-3 py-2 text-xs text-paper shadow-lg"
               style={{ left: `${((active + 0.5) / daily.length) * 100}%` }}
             >
               <div className="font-medium first-letter:uppercase">{fullDate.format(asDate(hovered.date))}</div>
               <div className="mt-0.5 text-sm font-semibold tabular-nums">{formatMoney(hovered.amount)}</div>
-              <div className="text-zinc-300">{plural(hovered.count)}</div>
+              <div className="text-muted/50">{plural(hovered.count)}</div>
             </div>
           )}
         </div>
       </div>
-      <div aria-hidden="true" className="ml-[4.75rem] flex gap-0.5 text-[11px] text-zinc-500">
+      <div aria-hidden="true" className="ml-[4.75rem] flex gap-0.5 text-[11px] text-muted">
         {daily.map((d, i) => (
           <span key={d.date} className="flex-1 truncate text-center">
             {i % every === 0 || i === daily.length - 1
@@ -106,25 +106,28 @@ export function DailyChart({ daily }: { daily: DayTotal[] }) {
       </div>
 
       {/* La misma información, para lectores de pantalla y teclado. */}
-      <table className="sr-only">
-        <caption>Cobrado por día</caption>
-        <thead>
-          <tr>
-            <th scope="col">Día</th>
-            <th scope="col">Cobrado</th>
-            <th scope="col">Cobros pagados</th>
-          </tr>
-        </thead>
-        <tbody>
-          {daily.map((d) => (
-            <tr key={d.date}>
-              <th scope="row">{fullDate.format(asDate(d.date))}</th>
-              <td>{formatMoney(d.amount)}</td>
-              <td>{d.count}</td>
+      {/* En un div: una tabla no se encoge con sr-only y desbordaba la pantalla del celular. */}
+      <div className="sr-only">
+        <table>
+          <caption>Cobrado por día</caption>
+          <thead>
+            <tr>
+              <th scope="col">Día</th>
+              <th scope="col">Cobrado</th>
+              <th scope="col">Cobros pagados</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {daily.map((d) => (
+              <tr key={d.date}>
+                <th scope="row">{fullDate.format(asDate(d.date))}</th>
+                <td>{formatMoney(d.amount)}</td>
+                <td>{d.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

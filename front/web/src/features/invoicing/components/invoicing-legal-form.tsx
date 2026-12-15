@@ -34,7 +34,7 @@ export function InvoicingLegalForm({ legal }: { legal: InvoicingSettings['legal'
         defaultValue={v('legalName')}
         error={state.fieldErrors?.legalName}
       />
-      <p className="-mt-2 text-sm text-zinc-600">
+      <p className="-mt-2 text-sm text-muted">
         Exactamente como aparece en tu Constancia de Situación Fiscal, sin «S.A. de C.V.»
       </p>
       <TextField

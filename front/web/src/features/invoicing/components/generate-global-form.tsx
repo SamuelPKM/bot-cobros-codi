@@ -17,7 +17,7 @@ export function GenerateGlobalForm({ maxDate }: { maxDate: string }) {
       <FormNotice message={state.notice} />
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="font-medium text-zinc-800">Día</span>
+          <span className="font-medium text-ink">Día</span>
           <input
             type="date"
             name="date"
@@ -25,14 +25,14 @@ export function GenerateGlobalForm({ maxDate }: { maxDate: string }) {
             defaultValue={state.values?.date}
             required
             aria-invalid={state.fieldErrors?.date ? true : undefined}
-            className="rounded-md border border-zinc-300 px-2 py-1.5"
+            className="rounded-md border border-line px-2 py-1.5"
           />
         </label>
         <button type="submit" disabled={pending} className={primaryButton}>
           {pending ? 'Generando…' : 'Generar'}
         </button>
       </div>
-      {state.fieldErrors?.date && <p className="text-red-700">{state.fieldErrors.date}</p>}
+      {state.fieldErrors?.date && <p className="text-expired">{state.fieldErrors.date}</p>}
     </form>
   );
 }

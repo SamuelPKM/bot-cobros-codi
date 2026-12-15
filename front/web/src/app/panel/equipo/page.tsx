@@ -20,7 +20,7 @@ export default function EquipoPage() {
         title="Equipo"
         description="Quién cobra en tu negocio. Cada persona ve solo sus cobros y puede tener un tope por cobro."
       />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/70" />}>
         <Team />
       </Suspense>
     </>
@@ -52,8 +52,8 @@ async function Team() {
           subtitle="La persona elige su usuario y contraseña. La liga dura 7 días y sirve una sola vez."
         >
           <InviteForm />
-          <div className="mt-5 border-t border-zinc-100 pt-4">
-            <h3 className="mb-2 text-sm font-medium text-zinc-900">Invitaciones vigentes</h3>
+          <div className="mt-5 border-t border-line pt-4">
+            <h3 className="mb-2 text-sm font-medium text-ink">Invitaciones vigentes</h3>
             <InvitationsList invitations={invitations} />
           </div>
         </Card>

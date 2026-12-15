@@ -2,10 +2,10 @@ import { statusLabel } from '../policies/charge-view.policy';
 import type { ChargeStatus } from '../types/charge.types';
 
 const COLORS: Record<ChargeStatus, string> = {
-  pending: 'bg-amber-100 text-amber-900',
-  paid: 'bg-emerald-100 text-emerald-900',
-  expired: 'bg-zinc-200 text-zinc-700',
-  cancelled: 'bg-zinc-200 text-zinc-700',
+  pending: 'bg-pending/15 text-pending',
+  paid: 'bg-pine-soft text-pine',
+  expired: 'bg-line text-ink',
+  cancelled: 'bg-line text-ink',
 };
 
 export function ChargeStatusBadge({ status }: { status: ChargeStatus }) {

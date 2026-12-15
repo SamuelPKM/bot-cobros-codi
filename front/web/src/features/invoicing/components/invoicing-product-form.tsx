@@ -30,7 +30,7 @@ export function InvoicingProductForm({ invoicing }: { invoicing: InvoicingSettin
         defaultValue={product.productDescription}
         error={state.fieldErrors?.productDescription}
       />
-      <p className="-mt-2 text-sm text-zinc-600">Ej. Consumo de alimentos</p>
+      <p className="-mt-2 text-sm text-muted">Ej. Consumo de alimentos</p>
       <TextField
         label="Clave de producto del SAT"
         name="productKey"
@@ -39,14 +39,14 @@ export function InvoicingProductForm({ invoicing }: { invoicing: InvoicingSettin
         defaultValue={product.productKey}
         error={state.fieldErrors?.productKey}
       />
-      <p className="-mt-2 text-sm text-zinc-600">
+      <p className="-mt-2 text-sm text-muted">
         8 dígitos. Para restaurantes suele ser 90101501.
       </p>
       <fieldset className="flex flex-col gap-1">
-        <legend className="text-sm font-medium text-zinc-800">IVA</legend>
+        <legend className="text-sm font-medium text-ink">IVA</legend>
         <div className="flex gap-6">
           {rates.map((o) => (
-            <label key={o.value} className="flex items-center gap-2 text-zinc-900">
+            <label key={o.value} className="flex items-center gap-2 text-ink">
               <input
                 type="radio"
                 name="taxRate"
@@ -58,7 +58,7 @@ export function InvoicingProductForm({ invoicing }: { invoicing: InvoicingSettin
           ))}
         </div>
         {state.fieldErrors?.taxRate && (
-          <p className="text-sm text-red-700">{state.fieldErrors.taxRate}</p>
+          <p className="text-sm text-expired">{state.fieldErrors.taxRate}</p>
         )}
       </fieldset>
       <div>

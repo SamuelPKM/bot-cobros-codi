@@ -49,7 +49,7 @@ export function BusinessSettingForm({
         defaultValue={secret ? undefined : defaultValue}
         error={state.fieldErrors?.[field]}
       />
-      {hint && <p className="text-sm text-zinc-600">{hint}</p>}
+      {hint && <p className="text-sm text-muted">{hint}</p>}
       <div>
         <button type="submit" disabled={pending} className={secondaryButton}>
           {pending ? 'Guardando…' : submitLabel}

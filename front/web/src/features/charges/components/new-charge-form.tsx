@@ -89,8 +89,8 @@ const NEXT_STEP: Record<ChargeMethod, string> = {
   link: "Te damos una liga para copiar y mandarla por WhatsApp o donde quieras.",
 };
 
-const section = "rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80 sm:p-6";
-const sectionTitle = "mb-4 text-sm font-semibold text-zinc-900";
+const section = "rounded-2xl bg-card p-5 ring-1 ring-line/80 sm:p-6";
+const sectionTitle = "mb-4 text-sm font-semibold text-ink";
 const initialState: NewChargeState = {};
 
 interface NewChargeFormProps {
@@ -134,10 +134,10 @@ export function NewChargeForm({
             {METHODS.map((option) => (
               <label
                 key={option.value}
-                className={`relative flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition sm:items-start sm:gap-2 sm:p-4 sm:text-left has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-600 ${
+                className={`relative flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border p-3 text-center transition sm:items-start sm:gap-2 sm:p-4 sm:text-left has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pine ${
                   method === option.value
-                    ? "border-emerald-600 bg-emerald-50/60 ring-1 ring-emerald-600"
-                    : "border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50"
+                    ? "border-pine bg-pine-soft/60 ring-1 ring-pine"
+                    : "border-line hover:border-ink/30 hover:bg-band"
                 }`}
               >
                 <input
@@ -153,16 +153,16 @@ export function NewChargeForm({
                 <span
                   className={
                     method === option.value
-                      ? "text-emerald-700"
-                      : "text-zinc-500"
+                      ? "text-pine"
+                      : "text-muted"
                   }
                 >
                   {option.icon}
                 </span>
-                <span className="text-sm font-medium text-zinc-900 sm:text-base">
+                <span className="text-sm font-medium text-ink sm:text-base">
                   {option.label}
                 </span>
-                <span className="hidden text-xs leading-snug text-zinc-500 sm:block">
+                <span className="hidden text-xs leading-snug text-muted sm:block">
                   {option.hint}
                 </span>
               </label>
@@ -200,7 +200,7 @@ export function NewChargeForm({
           {tips && (
             <>
               <fieldset className="flex flex-col gap-1.5">
-                <legend className="mb-1 text-sm font-medium text-zinc-800">
+                <legend className="mb-1 text-sm font-medium text-ink">
                   Propina
                 </legend>
                 <div
@@ -221,10 +221,10 @@ export function NewChargeForm({
                         className="peer sr-only"
                       />
                       <span
-                        className={`block rounded-full border px-3.5 py-1.5 font-medium transition peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-600 ${
+                        className={`block rounded-full border px-3.5 py-1.5 font-medium transition peer-focus-visible:ring-2 peer-focus-visible:ring-pine ${
                           tipOption === option.value
-                            ? "border-emerald-600 bg-emerald-600 text-white"
-                            : "border-zinc-200 text-zinc-700 hover:border-zinc-300"
+                            ? "border-pine bg-pine text-paper"
+                            : "border-line text-ink hover:border-ink/30"
                         }`}
                       >
                         {option.label}
@@ -246,7 +246,7 @@ export function NewChargeForm({
                 />
               )}
               {state.fieldErrors?.tip && tipOption !== "custom" && (
-                <p className="text-sm text-red-700">{state.fieldErrors.tip}</p>
+                <p className="text-sm text-expired">{state.fieldErrors.tip}</p>
               )}
             </>
           )}
@@ -264,12 +264,12 @@ export function NewChargeForm({
       {/* Resumen: en pantallas anchas se queda a la vista mientras llenas el formulario. */}
       <aside className={`${section} flex flex-col gap-4 lg:sticky lg:top-10`}>
         <div aria-live="polite">
-          <p aria-hidden="true" className="text-sm font-medium text-zinc-500">
+          <p aria-hidden="true" className="text-sm font-medium text-muted">
             Total
           </p>
           <p
             aria-hidden="true"
-            className="text-4xl font-semibold tracking-tight tabular-nums text-zinc-900"
+            className="text-4xl font-semibold tracking-tight tabular-nums text-ink"
           >
             {formatMoney(preview?.total ?? 0)}
           </p>
@@ -279,7 +279,7 @@ export function NewChargeForm({
                 Total a cobrar: {formatMoney(preview.total)}
               </p>
               {preview.tip > 0 && (
-                <p className="mt-1 text-sm text-zinc-500">
+                <p className="mt-1 text-sm text-muted">
                   Cobro {formatMoney(preview.subtotal)} + propina{" "}
                   {formatMoney(preview.tip)}
                 </p>
@@ -287,7 +287,7 @@ export function NewChargeForm({
             </>
           )}
         </div>
-        <p className="rounded-xl bg-zinc-50 p-3 text-sm text-zinc-600">
+        <p className="rounded-xl bg-band p-3 text-sm text-muted">
           {NEXT_STEP[method]}
         </p>
         <button

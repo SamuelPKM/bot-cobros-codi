@@ -15,7 +15,7 @@ export default function ConectarPage() {
         title="Conectar con pey"
         description="Tres pasos para que tus cobros lleguen a tu cuenta y se marquen como pagados solos."
       />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/70" />}>
         <Wizard />
       </Suspense>
     </div>

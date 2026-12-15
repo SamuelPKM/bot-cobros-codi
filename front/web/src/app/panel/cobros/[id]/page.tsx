@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: 'Cobro · Cóbrale' };
 export default function CobroPage({ params }: PageProps<'/panel/cobros/[id]'>) {
   return (
     <>
-      <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-line/70" />}>
         <Charge params={params} />
       </Suspense>
     </>
@@ -27,7 +27,7 @@ async function Charge({ params }: { params: PageProps<'/panel/cobros/[id]'>['par
       <PageHeader
         title={`Cobro #${charge.id}`}
         back={
-          <Link href="/panel/cobros" className="text-sm font-medium text-zinc-500 hover:text-zinc-900">
+          <Link href="/panel/cobros" className="text-sm font-medium text-muted hover:text-ink">
             ← Cobros
           </Link>
         }

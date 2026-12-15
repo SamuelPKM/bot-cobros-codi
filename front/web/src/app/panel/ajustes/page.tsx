@@ -28,7 +28,7 @@ export default function AjustesPage({ searchParams }: PageProps<'/panel/ajustes'
   return (
     <div className="flex w-full max-w-4xl flex-col gap-6">
       <PageHeader title="Ajustes" description="Tu negocio, la conexión con pey, WhatsApp, facturación y tu tienda en línea." />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/70" />}>
         <Settings searchParams={searchParams} />
       </Suspense>
     </div>
@@ -61,7 +61,7 @@ async function Settings({ searchParams }: Pick<PageProps<'/panel/ajustes'>, 'sea
     <div className="flex flex-col gap-6">
       {sections.length > 1 && (
         <nav aria-label="Secciones de ajustes" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <div className="inline-flex min-w-max gap-1 rounded-xl bg-zinc-100 p-1 text-sm">
+          <div className="inline-flex min-w-max gap-1 rounded-xl bg-band p-1 text-sm">
             {sections.map((s) => (
               <Link
                 key={s.id}
@@ -71,12 +71,12 @@ async function Settings({ searchParams }: Pick<PageProps<'/panel/ajustes'>, 'sea
                 scroll={false}
                 aria-current={s.id === current ? 'page' : undefined}
                 className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-medium transition ${
-                  s.id === current ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
+                  s.id === current ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'
                 }`}
               >
                 {s.label}
                 {s.id === 'avisos' && pendingNotices && (
-                  <span className="h-2 w-2 rounded-full bg-amber-500" aria-label="pendiente" />
+                  <span className="h-2 w-2 rounded-full bg-pending" aria-label="pendiente" />
                 )}
               </Link>
             ))}
@@ -86,7 +86,7 @@ async function Settings({ searchParams }: Pick<PageProps<'/panel/ajustes'>, 'sea
       {current === 'avisos' && (
         <Link
           href="/panel/conectar"
-          className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 px-5 py-4 text-sm text-emerald-900 ring-1 ring-emerald-200 transition hover:bg-emerald-100"
+          className="flex items-center justify-between gap-3 rounded-2xl bg-pine-soft px-5 py-4 text-sm text-pine ring-1 ring-pine/30 transition hover:ring-pine/60"
         >
           <span>
             <strong className="block">Asistente para conectar con pey</strong>
@@ -95,7 +95,7 @@ async function Settings({ searchParams }: Pick<PageProps<'/panel/ajustes'>, 'sea
           <span aria-hidden="true">→</span>
         </Link>
       )}
-      <div className="rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80 sm:p-8">{content}</div>
+      <div className="rounded-2xl bg-card p-5 ring-1 ring-line/80 sm:p-8">{content}</div>
     </div>
   );
 }

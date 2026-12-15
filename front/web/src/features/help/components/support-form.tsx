@@ -7,7 +7,7 @@ import { primaryButton } from '@/shared/ui/styles';
 import { sendPublicSupportMessage, sendSupportMessage, type SupportFormState } from '../actions/support.action';
 import { SUPPORT_TOPICS, type SupportTopic } from '../interfaces/help.interface';
 
-const input = 'w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm';
+const input = 'w-full rounded-lg border border-line px-3 py-2 text-sm';
 
 /**
  * Buzón: lo que el asistente no resolvió lo contesta una persona. En el panel
@@ -29,7 +29,7 @@ export function SupportForm({
   );
   const error = (name: 'topic' | 'message' | 'name' | 'email') =>
     state.fieldErrors?.[name] && (
-      <p id={`support-${name}-error`} className="text-sm text-red-700">
+      <p id={`support-${name}-error`} className="text-sm text-expired">
         {state.fieldErrors[name]}
       </p>
     );
@@ -37,12 +37,12 @@ export function SupportForm({
     state.fieldErrors?.[name] ? { 'aria-invalid': true, 'aria-describedby': `support-${name}-error` } : {};
 
   return (
-    <section aria-labelledby="mailbox-title" className="flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80">
+    <section aria-labelledby="mailbox-title" className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-line/80">
       <div>
-        <h2 id="mailbox-title" className="text-base font-semibold text-zinc-900">
+        <h2 id="mailbox-title" className="text-base font-semibold text-ink">
           Buzón de ayuda
         </h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
+        <p className="mt-0.5 text-sm text-muted">
           ¿No se resolvió con el asistente? Escríbenos y te contesta una persona del equipo.
         </p>
       </div>
@@ -53,19 +53,19 @@ export function SupportForm({
             <input type="hidden" name="source" value={source} />
             {/* Trampa para bots: oculta para las personas. */}
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-            <label className="flex flex-col gap-1 text-sm font-medium text-zinc-800">
+            <label className="flex flex-col gap-1 text-sm font-medium text-ink">
               Tu nombre
               <input name="name" autoComplete="name" defaultValue={state.values?.name} className={input} {...described('name')} />
             </label>
             {error('name')}
-            <label className="flex flex-col gap-1 text-sm font-medium text-zinc-800">
+            <label className="flex flex-col gap-1 text-sm font-medium text-ink">
               Tu correo (para contestarte)
               <input name="email" type="email" autoComplete="email" defaultValue={state.values?.email} className={input} {...described('email')} />
             </label>
             {error('email')}
           </>
         )}
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-800">
+        <label className="flex flex-col gap-1 text-sm font-medium text-ink">
           ¿De qué se trata?
           <select name="topic" defaultValue={state.values?.topic ?? defaultTopic ?? ''} className={input} {...described('topic')}>
             <option value="" disabled>
@@ -79,7 +79,7 @@ export function SupportForm({
           </select>
         </label>
         {error('topic')}
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-800">
+        <label className="flex flex-col gap-1 text-sm font-medium text-ink">
           Cuéntanos qué pasó
           <textarea
             name="message"

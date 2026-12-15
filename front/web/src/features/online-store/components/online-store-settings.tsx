@@ -12,12 +12,12 @@ export function OnlineStoreSettings({ store }: { store: OnlineStoreStatus }) {
   return (
     <section aria-labelledby="online-store-title" className="flex flex-col gap-4">
       <div>
-        <h2 id="online-store-title" className="text-lg font-semibold text-zinc-900">
+        <h2 id="online-store-title" className="text-lg font-semibold text-ink">
           Tienda en línea
         </h2>
-        <p className="mt-1 max-w-2xl text-sm text-zinc-600">
+        <p className="mt-1 max-w-2xl text-sm text-muted">
           ¿Vendes en tu tienda de WooCommerce con el plugin «CoDi con pey»? Conéctala y verás en{' '}
-          <Link href="/panel/qr" className="font-medium text-emerald-700 underline">
+          <Link href="/panel/qr" className="font-medium text-pine underline">
             QR vigentes
           </Link>{' '}
           los QR de tus pedidos que siguen esperando pago. La conexión es de solo lectura: Cóbrale no puede crear ni cambiar
@@ -25,19 +25,19 @@ export function OnlineStoreSettings({ store }: { store: OnlineStoreStatus }) {
         </p>
       </div>
       {store.linked ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-pine-soft px-4 py-3 text-sm text-pine ring-1 ring-pine/30">
           <span>
             Conectada con <strong>{store.storeName}</strong>
             {store.linkedAt && <> desde el {formatDateTime(store.linkedAt)}</>}.
           </span>
           <form action={unlinkOnlineStore}>
-            <button type="submit" className="font-medium text-red-700 underline">
+            <button type="submit" className="font-medium text-expired underline">
               Desconectar
             </button>
           </form>
         </div>
       ) : (
-        <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-zinc-700">
+        <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-ink">
           <li>En WordPress entra a WooCommerce → Ajustes → Pagos → CoDi (pey).</li>
           <li>En la sección «Cóbrale», da clic en «Generar código para Cóbrale».</li>
           <li>Copia el código (empieza con lk_) y pégalo aquí.</li>

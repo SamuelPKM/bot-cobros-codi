@@ -20,12 +20,12 @@ export const metadata: Metadata = { title: 'Facturas · Cóbrale' };
 export default function FacturasPage({ searchParams }: PageProps<'/panel/facturas'>) {
   return (
     <div className="flex w-full max-w-3xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold text-zinc-900">Facturas globales</h1>
-      <p className="text-sm text-zinc-700">
+      <h1 className="text-2xl font-semibold text-ink">Facturas globales</h1>
+      <p className="text-sm text-ink">
         Cada día, Cóbrale timbra una factura a público en general con las ventas que nadie facturó.
         {TIPS_ENABLED && ' La propina no se incluye.'}
       </p>
-      <Suspense fallback={<p className="text-zinc-600">Cargando…</p>}>
+      <Suspense fallback={<p className="text-muted">Cargando…</p>}>
         <Globals searchParams={searchParams} />
       </Suspense>
     </div>
@@ -46,7 +46,7 @@ async function Globals({ searchParams }: { searchParams: PageProps<'/panel/factu
   return (
     <>
       {!settings.ready && (
-        <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p role="status" className="rounded-md bg-pending/10 px-3 py-2 text-sm text-pending">
           Todavía falta terminar de configurar tu facturación.{' '}
           <Link href="/panel/ajustes#facturacion" className="font-medium underline">
             Ir a Ajustes → Facturación
@@ -54,13 +54,13 @@ async function Globals({ searchParams }: { searchParams: PageProps<'/panel/factu
         </p>
       )}
       <section aria-labelledby="generar-title" className="flex flex-col gap-3">
-        <h2 id="generar-title" className="text-lg font-semibold text-zinc-900">
+        <h2 id="generar-title" className="text-lg font-semibold text-ink">
           Generar la global de un día
         </h2>
         <GenerateGlobalForm maxDate={yesterdayInMexicoCity()} />
       </section>
       <section aria-labelledby="lista-title" className="flex flex-col gap-3">
-        <h2 id="lista-title" className="text-lg font-semibold text-zinc-900">
+        <h2 id="lista-title" className="text-lg font-semibold text-ink">
           Tus facturas
         </h2>
         <GlobalsRangeForm

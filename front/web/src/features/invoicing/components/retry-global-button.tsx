@@ -16,7 +16,7 @@ export function RetryGlobalButton({ date }: { date: string }) {
         {pending ? 'Reintentando…' : 'Reintentar'}
       </button>
       {state.formError && (
-        <p role="alert" className="text-xs text-red-800">
+        <p role="alert" className="text-xs text-expired">
           {state.formError}
         </p>
       )}

@@ -26,7 +26,7 @@ export function BusinessTypeForm({ businessType }: { businessType: BusinessType 
         options={BUSINESS_TYPE_OPTIONS.map(({ value, label }) => ({ value, label }))}
         error={state.fieldErrors?.businessType}
       />
-      {TIPS_ENABLED && <p className="text-sm text-zinc-600">Solo los restaurantes cobran propina.</p>}
+      {TIPS_ENABLED && <p className="text-sm text-muted">Solo los restaurantes cobran propina.</p>}
       <div>
         <button type="submit" disabled={pending} className={secondaryButton}>
           {pending ? 'Guardando…' : 'Guardar giro'}
