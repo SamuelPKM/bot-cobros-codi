@@ -7,6 +7,7 @@ Push al celular, QR o liga de pago desde WhatsApp, la web o la app. El dinero ll
   <a href="https://18-226-109-208.sslip.io">Sitio en producción</a> ·
   <a href="https://18-226-109-208.sslip.io/demo">Demo sin cuenta</a> ·
   <a href="docs/entrega/presentacion-cobrale.pdf">Presentación (PDF)</a> ·
+  <a href="docs/entrega/documentacion-cobrale.pdf">Documentación (PDF)</a> ·
   <a href="docs/entrega/instrucciones-de-prueba.md">Cómo probarlo</a> ·
   <a href="https://github.com/SamuelPKM/pey-codi-woocommerce">Plugin de WooCommerce</a>
 </p>
@@ -258,7 +259,7 @@ Una instancia EC2 con la API y la web en Docker detrás de Caddy, Postgres en RD
 ### Documentación
 
 - [Arquitectura y diagramas](docs/arquitectura.md) · [Deploy en AWS](docs/deploy-aws.md) · [API de facturación pública](backend/docs/api-facturacion-publica.md)
-- Entrega: [descripción](docs/entrega/descripcion.md) · [instrucciones de prueba](docs/entrega/instrucciones-de-prueba.md) · [declaración de componentes](docs/entrega/declaracion-componentes.md) · [presentación (PDF)](docs/entrega/presentacion-cobrale.pdf) · [guion del video](docs/entrega/guion-video.md)
+- Entrega: [descripción](docs/entrega/descripcion.md) · [instrucciones de prueba](docs/entrega/instrucciones-de-prueba.md) · [declaración de componentes](docs/entrega/declaracion-componentes.md) · [presentación (PDF)](docs/entrega/presentacion-cobrale.pdf) · [esta documentación en PDF](docs/entrega/documentacion-cobrale.pdf) · [guion del video](docs/entrega/guion-video.md)
 
 ## Equipo
 
