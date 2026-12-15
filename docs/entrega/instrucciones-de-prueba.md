@@ -1,11 +1,9 @@
 # Instrucciones para probar el proyecto
 
-> Antes de entregar, cambia `[USUARIO DE PRUEBA]` y `[CONTRASEÑA DE PRUEBA]` por los reales y revisa que sigan siendo menos de 1000 palabras.
-
 Cóbrale permite a un negocio cobrar con CoDi escribiendo un mensaje o desde una web sencilla. Se prueba sin instalar nada, de dos formas: en el **panel web** con una cuenta de prueba, o en la **demo de chat**, que funciona igual que el bot de WhatsApp.
 
 - **Sitio:** https://18-226-109-208.sslip.io
-- **Cuenta de prueba del panel:** [USUARIO DE PRUEBA] / [CONTRASEÑA DE PRUEBA]
+- **Cuenta de prueba del panel:** `samramos01` / `U34709576o/`
 - **Demo de chat, sin cuenta:** https://18-226-109-208.sslip.io/demo
 
 ## Antes de empezar
