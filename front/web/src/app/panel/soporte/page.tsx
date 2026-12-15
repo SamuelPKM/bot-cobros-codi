@@ -27,7 +27,7 @@ export default function SoportePage({ searchParams }: PageProps<'/panel/soporte'
         title="Buzón de soporte"
         description="Lo que el asistente no resolvió. Quien escribió desde el panel ve tu respuesta en su pantalla de Ayuda; a quien escribió sin sesión, contéstale a su correo."
       />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/70" />}>
         <Inbox searchParams={searchParams} />
       </Suspense>
     </>
@@ -46,30 +46,30 @@ async function Inbox({ searchParams }: Pick<PageProps<'/panel/soporte'>, 'search
   }
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label="Filtro" className="inline-flex self-start rounded-xl bg-zinc-100 p-1 text-sm">
+      <nav aria-label="Filtro" className="inline-flex self-start rounded-xl bg-band p-1 text-sm">
         {FILTERS.map((f) => (
           <Link
             key={f.status}
             href={`/panel/soporte?estado=${f.status}`}
             replace
             aria-current={f.status === status ? 'page' : undefined}
-            className={`rounded-lg px-3 py-1.5 font-medium ${f.status === status ? 'bg-white shadow-sm' : 'text-zinc-600'}`}
+            className={`rounded-lg px-3 py-1.5 font-medium ${f.status === status ? 'bg-card shadow-sm' : 'text-muted'}`}
           >
             {f.label}
           </Link>
         ))}
       </nav>
       {messages.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-zinc-200 px-6 py-10 text-center text-sm text-zinc-500">
+        <p className="rounded-xl border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
           No hay mensajes aquí.
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
           {messages.map((m) => (
-            <li key={m.id} className="flex flex-col gap-3 rounded-2xl bg-white p-5 ring-1 ring-zinc-200/80">
-              <div className="flex flex-wrap justify-between gap-2 text-xs text-zinc-500">
+            <li key={m.id} className="flex flex-col gap-3 rounded-2xl bg-card p-5 ring-1 ring-line/80">
+              <div className="flex flex-wrap justify-between gap-2 text-xs text-muted">
                 <span>
-                  <strong className="text-zinc-900">{m.name}</strong>
+                  <strong className="text-ink">{m.name}</strong>
                   {m.contactEmail && (
                     <>
                       {' · '}
@@ -85,11 +85,11 @@ async function Inbox({ searchParams }: Pick<PageProps<'/panel/soporte'>, 'search
                   {m.page && ` · ${m.page}`}
                 </span>
               </div>
-              <p className="text-sm whitespace-pre-line text-zinc-800">{m.body}</p>
+              <p className="text-sm whitespace-pre-line text-ink">{m.body}</p>
               <ReplyForm id={m.id} current={m.reply} />
               {m.status !== 'cerrado' && (
                 <form action={closeSupportMessage.bind(null, m.id)}>
-                  <button type="submit" className="text-xs font-medium text-zinc-500 underline">
+                  <button type="submit" className="text-xs font-medium text-muted underline">
                     Cerrar sin contestar
                   </button>
                 </form>

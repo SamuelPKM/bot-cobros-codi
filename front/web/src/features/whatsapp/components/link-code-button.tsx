@@ -20,10 +20,10 @@ export function LinkCodeButton({ linked }: { linked: boolean }) {
       </form>
       <FormAlert message={state.formError} />
       {state.code && (
-        <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm">
+        <div className="rounded-lg border border-pine/30 bg-pine-soft p-4 text-sm">
           <p>Manda este mensaje desde tu WhatsApp al número de Cóbrale:</p>
           <p className="my-2 text-2xl font-semibold tracking-wider">{state.code.message}</p>
-          <p className="text-emerald-900">
+          <p className="text-pine">
             Vence a las {formatDateTime(state.code.expiresAt)} y sirve una sola vez.
           </p>
         </div>

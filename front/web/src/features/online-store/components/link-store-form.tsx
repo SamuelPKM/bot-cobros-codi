@@ -11,7 +11,7 @@ export function LinkStoreForm({ linked }: { linked: boolean }) {
   const [state, action, pending] = useActionState<LinkStoreState, FormData>(linkOnlineStore, {});
   return (
     <form action={action} className="flex max-w-xl flex-col gap-2" noValidate>
-      <label htmlFor="online-store-code" className="text-sm font-medium text-zinc-800">
+      <label htmlFor="online-store-code" className="text-sm font-medium text-ink">
         {linked ? 'Conectar otra tienda (código nuevo)' : 'Código de tu tienda'}
       </label>
       <div className="flex flex-wrap gap-2">
@@ -24,14 +24,14 @@ export function LinkStoreForm({ linked }: { linked: boolean }) {
           placeholder="lk_…"
           aria-invalid={state.fieldErrors?.code ? true : undefined}
           aria-describedby={state.fieldErrors?.code ? 'online-store-code-error' : undefined}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-3 py-2 font-mono text-sm"
+          className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2 font-mono text-sm"
         />
         <button type="submit" className={secondaryButton} disabled={pending}>
           {pending ? 'Conectando…' : 'Conectar'}
         </button>
       </div>
       {state.fieldErrors?.code && (
-        <p id="online-store-code-error" className="text-sm text-red-700">
+        <p id="online-store-code-error" className="text-sm text-expired">
           {state.fieldErrors.code}
         </p>
       )}

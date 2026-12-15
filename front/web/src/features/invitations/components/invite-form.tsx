@@ -25,13 +25,13 @@ export function InviteForm() {
       </form>
       <FormAlert message={state.formError} />
       {state.created && (
-        <div className="flex flex-col gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm">
-          <p className="font-medium text-emerald-950">
+        <div className="flex flex-col gap-2 rounded-lg border border-pine/30 bg-pine-soft p-4 text-sm">
+          <p className="font-medium text-pine">
             Invitación para {ROLE_LABELS[state.created.role].toLowerCase()}. Vence el{' '}
             {formatDateTime(state.created.expiresAt)} y sirve una sola vez.
           </p>
-          <p className="break-all rounded bg-white px-3 py-2">{state.created.url}</p>
-          <p className="text-emerald-900">
+          <p className="break-all rounded bg-card px-3 py-2">{state.created.url}</p>
+          <p className="text-pine">
             Cópiala y mándala por donde quieras: solo se muestra esta vez.
           </p>
           <div>

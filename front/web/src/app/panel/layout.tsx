@@ -6,18 +6,25 @@ import { BottomNav, SideNav } from '@/shared/ui/app-nav';
 import { Avatar } from '@/shared/ui/avatar';
 import { GlobeIcon, HelpIcon, LogoutIcon } from '@/shared/ui/icons';
 import { Logo } from '@/shared/ui/logo';
+import { ThemeScript } from '@/shared/ui/theme-script';
+import { ThemeToggle } from '@/shared/ui/theme-toggle';
 
 /**
  * Marco del panel: menú lateral en pantallas anchas; en celular, barra arriba
- * con el logo y barra de secciones abajo con el botón de cobrar.
+ * con el logo y barra de secciones abajo con el botón de cobrar. Usa el mismo tema claro
+ * u oscuro que la landing (ThemeScript lo aplica antes de pintar).
  */
 export default function PanelLayout({ children }: LayoutProps<'/panel'>) {
   return (
-    <div className="flex min-h-dvh flex-1 bg-band">
+    <div suppressHydrationWarning className="landing flex min-h-dvh flex-1 bg-band font-brand text-ink">
+      <ThemeScript />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line bg-paper px-4 py-5 lg:flex">
-        <Link href="/panel" aria-label="Cóbrale, inicio del panel" className="mb-8 px-2">
-          <Logo size={32} />
-        </Link>
+        <div className="mb-8 flex items-center justify-between gap-2 pl-2">
+          <Link href="/panel" aria-label="Cóbrale, inicio del panel">
+            <Logo size={32} />
+          </Link>
+          <ThemeToggle className={themeButton} />
+        </div>
         {/* Leen la sesión: dentro de Suspense para no detener el resto. */}
         <Suspense fallback={<NavSkeleton />}>
           <Navigation variant="side" />
@@ -42,6 +49,7 @@ export default function PanelLayout({ children }: LayoutProps<'/panel'>) {
             <Logo size={28} />
           </Link>
           <div className="flex items-center gap-4">
+            <ThemeToggle className={themeButton} />
             <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink">
               <GlobeIcon className="h-5 w-5" />
               Sitio
@@ -73,6 +81,10 @@ export default function PanelLayout({ children }: LayoutProps<'/panel'>) {
     </div>
   );
 }
+
+/** Botón de tema del panel: más discreto que el de la landing. */
+const themeButton =
+  'grid size-9 flex-none place-items-center rounded-full text-muted transition hover:bg-band hover:text-ink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine';
 
 /** Mientras se lee la sesión: la forma del menú, sin leer la URL (no puede, fuera de Suspense). */
 function NavSkeleton() {

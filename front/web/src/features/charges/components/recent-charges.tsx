@@ -24,7 +24,7 @@ export function RecentCharges({ charges, showSeller }: { charges: PublicCharge[]
         charges.length > 0 && (
           <Link
             href="/panel/cobros"
-            className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:text-emerald-800"
+            className="inline-flex items-center gap-1 text-sm font-medium text-pine hover:underline"
           >
             Ver todos <ArrowRightIcon className="h-4 w-4" />
           </Link>
@@ -32,26 +32,26 @@ export function RecentCharges({ charges, showSeller }: { charges: PublicCharge[]
       }
     >
       {charges.length === 0 ? (
-        <p className="px-5 pb-6 text-sm text-zinc-500">Aún no hay cobros. Haz el primero con «Cobrar».</p>
+        <p className="px-5 pb-6 text-sm text-muted">Aún no hay cobros. Haz el primero con «Cobrar».</p>
       ) : (
-        <ul className="divide-y divide-zinc-100">
+        <ul className="divide-y divide-line">
           {charges.map((charge) => (
             <li key={charge.id}>
               <Link
                 href={`/panel/cobros/${charge.id}`}
-                className="flex items-center gap-4 px-5 py-3 transition hover:bg-zinc-50"
+                className="flex items-center gap-4 px-5 py-3 transition hover:bg-band"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-zinc-900">
+                  <p className="truncate text-sm font-medium text-ink">
                     {charge.concept ?? (charge.payerPhone ? formatPhone(charge.payerPhone) : `Cobro #${charge.id}`)}
                   </p>
-                  <p className="truncate text-xs text-zinc-500">
+                  <p className="truncate text-xs text-muted">
                     {time.format(new Date(charge.createdAt))}
                     {showSeller && ` · ${charge.seller.name}`}
                   </p>
                 </div>
                 <ChargeStatusBadge status={charge.status} />
-                <span className="w-24 text-right text-sm font-semibold tabular-nums text-zinc-900">
+                <span className="w-24 text-right text-sm font-semibold tabular-nums text-ink">
                   {formatMoney(charge.amount)}
                 </span>
               </Link>

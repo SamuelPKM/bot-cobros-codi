@@ -13,29 +13,29 @@ export function SetupChecklist({ facts }: { facts: HelpFacts }) {
       titleId="configuracion"
       subtitle={done === steps.length ? '¡Todo listo!' : `${done} de ${steps.length} pasos`}
     >
-      <div className="mb-4 h-2 rounded-full bg-zinc-100" aria-hidden="true">
-        <div className="h-2 rounded-full bg-emerald-600" style={{ width: `${(done / steps.length) * 100}%` }} />
+      <div className="mb-4 h-2 rounded-full bg-band" aria-hidden="true">
+        <div className="h-2 rounded-full bg-pine" style={{ width: `${(done / steps.length) * 100}%` }} />
       </div>
-      <ol className="flex flex-col divide-y divide-zinc-100">
+      <ol className="flex flex-col divide-y divide-line">
         {steps.map((step) => (
           <li key={step.id} className="flex items-start gap-3 py-3">
             <span
               aria-hidden="true"
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                step.done ? 'bg-emerald-600 text-white' : 'border-2 border-zinc-300 text-transparent'
+                step.done ? 'bg-pine text-paper' : 'border-2 border-line text-transparent'
               }`}
             >
               ✓
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-zinc-900">
+              <p className="text-sm font-medium text-ink">
                 {step.title}
                 <span className="sr-only">{step.done ? ': listo' : ': pendiente'}</span>
-                {step.optional && !step.done && <span className="ml-2 text-xs font-normal text-zinc-500">opcional</span>}
+                {step.optional && !step.done && <span className="ml-2 text-xs font-normal text-muted">opcional</span>}
               </p>
-              <p className="text-sm text-zinc-600">{step.detail}</p>
+              <p className="text-sm text-muted">{step.detail}</p>
             </div>
-            <Link href={step.href} className="shrink-0 text-sm font-medium text-emerald-700 underline">
+            <Link href={step.href} className="shrink-0 text-sm font-medium text-pine underline">
               {step.action}
             </Link>
           </li>

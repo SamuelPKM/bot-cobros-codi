@@ -10,7 +10,7 @@ export default function NuevoCobroPage() {
   return (
     <div className="flex w-full max-w-4xl flex-col gap-6">
       <PageHeader title="Nuevo cobro" description="Elige cómo te van a pagar, escribe el monto y listo." />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line/70" />}>
         <Form />
       </Suspense>
     </div>

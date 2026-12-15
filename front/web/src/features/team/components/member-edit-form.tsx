@@ -40,8 +40,8 @@ export function MemberEditForm({ member }: { member: PublicUser }) {
         autoComplete="new-password"
         error={errors.password}
       />
-      <label className="flex items-center gap-2 text-sm text-zinc-800">
-        <input type="checkbox" name="active" defaultChecked={member.active} className="accent-emerald-700" />
+      <label className="flex items-center gap-2 text-sm text-ink">
+        <input type="checkbox" name="active" defaultChecked={member.active} className="accent-pine" />
         Puede cobrar (activa)
       </label>
       <div className="sm:text-right">

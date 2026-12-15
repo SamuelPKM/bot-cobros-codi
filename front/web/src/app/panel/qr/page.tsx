@@ -12,7 +12,7 @@ import { PageHeader } from '@/shared/ui/page-header';
 export const metadata: Metadata = { title: 'QR vigentes · Cóbrale' };
 
 const grid = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-3';
-const skeleton = <div className="h-72 animate-pulse rounded-2xl bg-zinc-200/70" />;
+const skeleton = <div className="h-72 animate-pulse rounded-2xl bg-line/70" />;
 
 /**
  * Los QR que todavía se pueden pagar: los de Cóbrale y, si el negocio conectó
@@ -49,7 +49,7 @@ async function CobraleQrs() {
       {items.length === 0 ? (
         <Empty>
           No hay QR esperando pago.{' '}
-          <Link href="/panel/cobros/nuevo" className="font-medium text-emerald-700 underline">
+          <Link href="/panel/cobros/nuevo" className="font-medium text-pine underline">
             Haz un cobro con QR
           </Link>
           .
@@ -64,9 +64,9 @@ async function CobraleQrs() {
               expiresAt={qr.expiresAt}
               title={charge.concept || `Cobro #${charge.id}`}
               footer={
-                <span className="flex flex-wrap justify-center gap-x-3 text-xs text-zinc-500">
+                <span className="flex flex-wrap justify-center gap-x-3 text-xs text-muted">
                   {isAdmin && <span>Cobró {charge.seller.name}</span>}
-                  <Link href={`/panel/cobros/${charge.id}`} className="font-medium text-emerald-700 underline">
+                  <Link href={`/panel/cobros/${charge.id}`} className="font-medium text-pine underline">
                     Ver cobro
                   </Link>
                 </span>
@@ -91,7 +91,7 @@ async function StoreQrs() {
       <Card title="De tu tienda en línea" titleId="store-qr-title">
         <Empty>
           ¿Vendes en WooCommerce con el plugin «CoDi con pey»?{' '}
-          <Link href="/panel/ajustes?seccion=tienda" className="font-medium text-emerald-700 underline">
+          <Link href="/panel/ajustes?seccion=tienda" className="font-medium text-pine underline">
             Conecta tu tienda
           </Link>{' '}
           y aquí verás los QR de tus pedidos en línea.
@@ -117,7 +117,7 @@ async function StoreQrs() {
       {!result.reachable ? (
         <Empty>
           Tu tienda ya no reconoce el código de conexión.{' '}
-          <Link href="/panel/ajustes?seccion=tienda" className="font-medium text-emerald-700 underline">
+          <Link href="/panel/ajustes?seccion=tienda" className="font-medium text-pine underline">
             Conéctala otra vez
           </Link>
           .
@@ -133,7 +133,7 @@ async function StoreQrs() {
               amount={qr.amount}
               expiresAt={qr.expiresAt}
               title={`Pedido #${qr.orderId}`}
-              footer={<span className="text-xs text-zinc-500">Tienda en línea</span>}
+              footer={<span className="text-xs text-muted">Tienda en línea</span>}
             />
           ))}
         </ul>
@@ -144,7 +144,7 @@ async function StoreQrs() {
 
 function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl border border-dashed border-zinc-200 px-6 py-10 text-center text-sm text-zinc-500">
+    <p className="rounded-xl border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
       {children}
     </p>
   );

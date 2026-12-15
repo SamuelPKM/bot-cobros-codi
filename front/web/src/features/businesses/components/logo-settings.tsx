@@ -43,8 +43,8 @@ export function LogoSettings({ businessName, logoVersion, enabled }: LogoSetting
   if (!enabled)
     return (
       <div className="flex flex-col gap-2">
-        <h3 className="font-medium text-zinc-900">Logo</h3>
-        <p className="text-sm text-zinc-600">
+        <h3 className="font-medium text-ink">Logo</h3>
+        <p className="text-sm text-muted">
           Los logos no están activos en este servidor. Mientras tanto, el panel muestra las iniciales del negocio.
         </p>
       </div>
@@ -57,11 +57,11 @@ export function LogoSettings({ businessName, logoVersion, enabled }: LogoSetting
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="font-medium text-zinc-900">Logo</h3>
+      <h3 className="font-medium text-ink">Logo</h3>
       <div className="flex flex-wrap items-center gap-5">
-        <Avatar name={businessName} src={shown} size={80} tone="brand" className="ring-1 ring-zinc-200" />
+        <Avatar name={businessName} src={shown} size={80} tone="brand" className="ring-1 ring-line" />
         <form action={uploadAction} className="flex flex-col gap-2">
-          <label htmlFor={inputId} className="text-sm text-zinc-700">
+          <label htmlFor={inputId} className="text-sm text-ink">
             PNG, JPG o WebP de máximo 1 MB. Se ve mejor cuadrado.
           </label>
           <input
@@ -78,7 +78,7 @@ export function LogoSettings({ businessName, logoVersion, enabled }: LogoSetting
               setChosen(file && !problem ? { url: URL.createObjectURL(file), forVersion: logoVersion } : null);
               if (problem) event.target.value = '';
             }}
-            className="text-sm text-zinc-700 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:font-medium file:text-zinc-800 hover:file:bg-zinc-200"
+            className="text-sm text-ink file:mr-3 file:rounded-lg file:border-0 file:bg-band file:px-3 file:py-2 file:font-medium file:text-ink hover:file:bg-line"
           />
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={busy || !preview} className={primaryButton}>

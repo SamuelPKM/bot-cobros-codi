@@ -21,7 +21,7 @@ export default function AyudaPage() {
         title="Ayuda"
         description="Te guiamos para dejar todo listo y resolver lo más común. Si no se resuelve, escríbenos y te contesta una persona."
       />
-      <Suspense fallback={<div className="h-[32rem] animate-pulse rounded-2xl bg-zinc-200/70" />}>
+      <Suspense fallback={<div className="h-[32rem] animate-pulse rounded-2xl bg-line/70" />}>
         <Help />
       </Suspense>
     </>
@@ -33,7 +33,7 @@ async function Help() {
   return (
     <>
       {staff && (
-        <p className="rounded-xl bg-zinc-900 px-4 py-3 text-sm text-white">
+        <p className="rounded-xl bg-ink px-4 py-3 text-sm text-paper">
           Eres parte del equipo de soporte.{' '}
           <Link href="/panel/soporte" className="font-semibold underline">
             Ver el buzón de todos

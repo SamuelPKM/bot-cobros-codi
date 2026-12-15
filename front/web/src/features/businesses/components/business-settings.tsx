@@ -10,7 +10,7 @@ import { ScrollToSection } from './scroll-to-section';
 export function BusinessSettings({ business }: { business: PublicBusiness }) {
   return (
     <section aria-labelledby="business-title" className="flex flex-col gap-6">
-      <h2 id="business-title" className="text-lg font-semibold text-zinc-900">
+      <h2 id="business-title" className="text-lg font-semibold text-ink">
         Negocio
       </h2>
       <BusinessProfile business={business} />
@@ -58,7 +58,7 @@ const peyLink = (
     href="https://portal.pey.mx"
     target="_blank"
     rel="noopener noreferrer"
-    className="font-medium text-emerald-700 underline"
+    className="font-medium text-pine underline"
   >
     portal.pey.mx
   </a>
@@ -85,7 +85,7 @@ export function PaymentNotices({ business }: { business: PublicBusiness }) {
       title: 'Copia tu dirección de avisos',
       body: (
         <div className="flex flex-col gap-2">
-          <p className="break-all rounded bg-zinc-50 px-3 py-2 text-sm">{business.webhookUrl}</p>
+          <p className="break-all rounded bg-band px-3 py-2 text-sm">{business.webhookUrl}</p>
           <div>
             <CopyButton text={business.webhookUrl} label="Copiar dirección" />
           </div>
@@ -122,14 +122,14 @@ export function PaymentNotices({ business }: { business: PublicBusiness }) {
         <h3
           id="avisos-title"
           tabIndex={-1}
-          className="text-base font-semibold text-zinc-900 outline-none"
+          className="text-base font-semibold text-ink outline-none"
         >
           Avisos de pago
         </h3>
         <ScrollToSection sectionId="avisos-de-pago" headingId="avisos-title" />
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            ready ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'
+            ready ? 'bg-pine-soft text-pine' : 'bg-pending/15 text-pending'
           }`}
         >
           {ready ? '✅ Listo' : 'Pendiente'}
@@ -137,12 +137,12 @@ export function PaymentNotices({ business }: { business: PublicBusiness }) {
       </div>
       {ready ? (
         <>
-          <p className="text-sm text-zinc-700">
+          <p className="text-sm text-ink">
             Listo. pey le avisa a Cóbrale cada pago al instante. Haz un cobro de $0.01 a tu celular
             para probarlo.
           </p>
-          <details className="rounded-lg border border-zinc-200 p-3 text-sm">
-            <summary className="cursor-pointer font-medium text-zinc-900">
+          <details className="rounded-lg border border-line p-3 text-sm">
+            <summary className="cursor-pointer font-medium text-ink">
               Cambiar la clave secreta
             </summary>
             <div className="mt-3">{secretForm()}</div>
@@ -150,7 +150,7 @@ export function PaymentNotices({ business }: { business: PublicBusiness }) {
         </>
       ) : (
         <>
-          <p className="text-sm text-zinc-700">
+          <p className="text-sm text-ink">
             Conecta Cóbrale con pey para que tus cobros se marquen como pagados en segundos. Solo
             se hace una vez.
           </p>
@@ -159,18 +159,18 @@ export function PaymentNotices({ business }: { business: PublicBusiness }) {
               <li key={step.title} className="flex gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-lg font-bold text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine text-lg font-bold text-paper"
                 >
                   {i + 1}
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm text-zinc-700">
-                  <p className="text-base font-medium text-zinc-900">{step.title}</p>
+                <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm text-ink">
+                  <p className="text-base font-medium text-ink">{step.title}</p>
                   {step.body}
                 </div>
               </li>
             ))}
           </ol>
-          <p className="text-xs text-zinc-600">
+          <p className="text-xs text-muted">
             ¿Esa API key ya tenía un aviso para otro sistema? En pey cada API key tiene uno solo:
             crea una API key nueva para Cóbrale y cámbiala arriba.
           </p>

@@ -34,7 +34,7 @@ export const periodRangeLabel = (overview: ReportOverview) =>
 /** 7 / 30 / 90 días. Cambia la URL (?dias=) para poder compartirlo, sin apilar historial. */
 export function PeriodSelector({ days }: { days: number }) {
   return (
-    <nav aria-label="Periodo" className="inline-flex rounded-xl bg-zinc-100 p-1 text-sm">
+    <nav aria-label="Periodo" className="inline-flex rounded-xl bg-band p-1 text-sm">
       {OVERVIEW_DAYS.map((d) => (
         <Link
           key={d}
@@ -44,7 +44,7 @@ export function PeriodSelector({ days }: { days: number }) {
           scroll={false}
           aria-current={d === days ? 'page' : undefined}
           className={`rounded-lg px-3 py-1.5 font-medium transition ${
-            d === days ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'
+            d === days ? 'bg-card text-ink shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
           {d} días
@@ -56,10 +56,10 @@ export function PeriodSelector({ days }: { days: number }) {
 
 function Kpi({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex min-w-0 flex-col gap-1 rounded-2xl bg-white p-4 ring-1 ring-zinc-200/80 sm:p-5">
-      <span className="text-xs font-medium text-zinc-500 sm:text-sm">{label}</span>
-      <span className="truncate text-xl font-semibold tracking-tight tabular-nums text-zinc-900 sm:text-3xl">{value}</span>
-      {detail && <span className="text-xs text-zinc-500 sm:text-sm">{detail}</span>}
+    <div role="group" aria-label={label} className="flex min-w-0 flex-col gap-1 rounded-2xl bg-card p-4 ring-1 ring-line/80 sm:p-5">
+      <span className="text-xs font-medium text-muted sm:text-sm">{label}</span>
+      <span className="truncate text-xl font-semibold tracking-tight tabular-nums text-ink sm:text-3xl">{value}</span>
+      {detail && <span className="text-xs text-muted sm:text-sm">{detail}</span>}
     </div>
   );
 }
@@ -70,7 +70,7 @@ function Change({ change, days }: { change: number | null; days: number }) {
   if (Math.abs(change) < 0.005) return <>Igual que los {days} días anteriores</>;
   const up = change > 0;
   return (
-    <span className={up ? 'text-emerald-700' : 'text-red-700'}>
+    <span className={up ? 'text-pine' : 'text-expired'}>
       <span aria-hidden="true">{up ? '▲' : '▼'} </span>
       {up ? '+' : '−'}
       {percent.format(Math.abs(change))} vs. {days} días anteriores
@@ -152,18 +152,18 @@ export function PaymentMethodsCard({ overview }: { overview: ReportOverview }) {
             return (
               <li key={m.method} className="flex flex-col gap-2">
                 <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="font-medium text-zinc-800">{METHOD_LABELS[m.method]}</span>
-                  <span className="tabular-nums text-zinc-600">
+                  <span className="font-medium text-ink">{METHOD_LABELS[m.method]}</span>
+                  <span className="tabular-nums text-muted">
                     {formatMoney(m.amount)} · {percent.format(share)}
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-zinc-100" aria-hidden="true">
+                <div className="h-2 rounded-full bg-band" aria-hidden="true">
                   <div
-                    className="h-2 rounded-full bg-emerald-600"
+                    className="h-2 rounded-full bg-pine"
                     style={{ width: m.amount > 0 ? `max(${share * 100}%, 4px)` : 0 }}
                   />
                 </div>
-                <span className="text-xs text-zinc-500">{charges(m.count)}</span>
+                <span className="text-xs text-muted">{charges(m.count)}</span>
               </li>
             );
           })}
@@ -175,7 +175,7 @@ export function PaymentMethodsCard({ overview }: { overview: ReportOverview }) {
 
 function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-zinc-200 px-6 text-center text-sm text-zinc-500">
+    <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-line px-6 text-center text-sm text-muted">
       {children}
     </div>
   );

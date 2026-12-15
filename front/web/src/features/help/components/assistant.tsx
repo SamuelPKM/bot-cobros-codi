@@ -44,23 +44,23 @@ export function Assistant({
     <section
       id="asistente"
       aria-labelledby="assistant-title"
-      className="flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-200/80"
+      className="flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-line/80"
     >
-      <header className="flex items-center gap-3 border-b border-zinc-100 px-5 py-4">
-        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-lg text-white">
+      <header className="flex items-center gap-3 border-b border-line px-5 py-4">
+        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-pine text-lg text-paper">
           ?
         </span>
         <div>
-          <h2 id="assistant-title" className="text-base font-semibold text-zinc-900">
+          <h2 id="assistant-title" className="text-base font-semibold text-ink">
             Asistente de Cóbrale
           </h2>
-          <p className="text-xs text-zinc-500">Te guío paso a paso. Si no se resuelve, te paso con una persona.</p>
+          <p className="text-xs text-muted">Te guío paso a paso. Si no se resuelve, te paso con una persona.</p>
         </div>
       </header>
       <div ref={log} role="log" aria-live="polite" className="flex max-h-[28rem] flex-col gap-3 overflow-y-auto px-5 py-4">
         {turns.map((turn, i) =>
           turn.from === 'you' ? (
-            <p key={i} className="self-end rounded-2xl rounded-br-md bg-emerald-600 px-4 py-2 text-sm text-white">
+            <p key={i} className="self-end rounded-2xl rounded-br-md bg-pine px-4 py-2 text-sm text-paper">
               {turn.text}
             </p>
           ) : (
@@ -69,7 +69,7 @@ export function Assistant({
                 ? ['Te abrí el buzón aquí al lado con el tema elegido. Cuéntanos qué pasó y te contesta una persona del equipo en «Tus mensajes».']
                 : (script[turn.node]?.says ?? [])
               ).map((line, j) => (
-                <p key={j} className="rounded-2xl rounded-bl-md bg-zinc-100 px-4 py-2 text-sm whitespace-pre-line text-zinc-800">
+                <p key={j} className="rounded-2xl rounded-bl-md bg-band px-4 py-2 text-sm whitespace-pre-line text-ink">
                   {line}
                 </p>
               ))}
@@ -77,14 +77,14 @@ export function Assistant({
           ),
         )}
       </div>
-      <div className="flex flex-wrap gap-2 border-t border-zinc-100 px-5 py-4" role="group" aria-label="Opciones">
+      <div className="flex flex-wrap gap-2 border-t border-line px-5 py-4" role="group" aria-label="Opciones">
         {(current.node === 'buzon' ? BACK : options).map(
           (option) =>
             'href' in option ? (
               <Link
                 key={option.label}
                 href={option.href}
-                className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+                className="rounded-full bg-pine px-4 py-2 text-sm font-medium text-paper transition hover:brightness-110"
               >
                 {option.label}
               </Link>
@@ -93,7 +93,7 @@ export function Assistant({
                 key={option.label}
                 type="button"
                 onClick={() => choose(option)}
-                className="rounded-full border border-emerald-600 px-4 py-2 text-sm font-medium text-emerald-800 transition hover:bg-emerald-50"
+                className="rounded-full border border-pine px-4 py-2 text-sm font-medium text-pine transition hover:bg-pine-soft"
               >
                 {option.label}
               </button>
