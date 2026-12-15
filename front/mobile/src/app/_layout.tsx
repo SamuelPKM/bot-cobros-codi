@@ -1,12 +1,24 @@
-import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
+import { DMMono_500Medium } from '@expo-google-fonts/dm-mono';
+import {
+  HankenGrotesk_400Regular,
+  HankenGrotesk_500Medium,
+  HankenGrotesk_600SemiBold,
+  HankenGrotesk_700Bold,
+  useFonts,
+} from '@expo-google-fonts/hanken-grotesk';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SessionProvider, useSession } from '@/features/auth/context/session-provider';
 import { forgetPushToken, usePushNotifications } from '@/features/notifications/hooks/use-push-notifications';
 import { createAppApi } from '@/shared/api/app-api';
+import { AnimatedSplash } from '@/shared/ui/animated-splash';
 import { fonts, palette, spacing } from '@/shared/ui/theme';
+
+// El splash nativo se queda hasta que AnimatedSplash pinta su primer cuadro (igual al nativo).
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const navigationTheme = {
   ...DefaultTheme,
@@ -22,24 +34,36 @@ const navigationTheme = {
 };
 
 export default function RootLayout() {
-  const [fontsReady, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
+  const [fontsReady, fontError] = useFonts({
+    HankenGrotesk_400Regular,
+    HankenGrotesk_500Medium,
+    HankenGrotesk_600SemiBold,
+    HankenGrotesk_700Bold,
+    DMMono_500Medium,
+  });
   const api = useMemo(() => createAppApi(), []);
   const onSignOut = useMemo(() => (api.ok ? forgetPushToken(api.request) : undefined), [api]);
+  const [splashDone, setSplashDone] = useState(false);
+  const finishSplash = useCallback(() => setSplashDone(true), []);
+
+  // Mientras cargan las letras sigue el splash nativo: sin ellas no se puede dibujar el nombre.
+  if (!fontsReady && !fontError) return null;
 
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="dark" />
-      {!fontsReady && !fontError ? (
-        <Loading />
-      ) : api.ok ? (
-        <SessionProvider api={api} onSignOut={onSignOut}>
-          <RootNavigator />
-        </SessionProvider>
-      ) : (
-        <Centered>
-          <Text style={styles.error}>{api.error}</Text>
-        </Centered>
-      )}
+      <View style={styles.root}>
+        {api.ok ? (
+          <SessionProvider api={api} onSignOut={onSignOut}>
+            <RootNavigator />
+          </SessionProvider>
+        ) : (
+          <Centered>
+            <Text style={styles.error}>{api.error}</Text>
+          </Centered>
+        )}
+        {!splashDone && <AnimatedSplash onDone={finishSplash} />}
+      </View>
     </ThemeProvider>
   );
 }
@@ -85,6 +109,7 @@ function Centered({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: palette.background },
   centered: {
     flex: 1,
     alignItems: 'center',
