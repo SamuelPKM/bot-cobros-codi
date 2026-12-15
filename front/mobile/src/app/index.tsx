@@ -1,6 +1,6 @@
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { useSession, useSignedInUser } from '@/features/auth/context/session-provider';
 import { BusinessHeader } from '@/features/businesses/components/business-header';
 import { getBusinessHeader, type BusinessHeaderData } from '@/features/businesses/services/business.api';
@@ -13,9 +13,10 @@ import { getTodaySummary } from '@/features/reports/services/reports.api';
 import { messageFor } from '@/shared/api/error-message';
 import { Notice } from '@/shared/ui/notice';
 import { Screen } from '@/shared/ui/screen';
-import { fonts, palette, spacing } from '@/shared/ui/theme';
+import { fonts, spacing, themedStyles } from '@/shared/ui/theme';
 
 export default function PanelScreen() {
+  const styles = useStyles();
   const router = useRouter();
   const user = useSignedInUser();
   const { state, authedRequest, signOut, apiBaseUrl } = useSession();
@@ -98,7 +99,7 @@ export default function PanelScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   signOut: { fontFamily: fonts.medium, color: palette.primaryPressed, fontSize: 16 },
   heading: { fontFamily: fonts.semibold, fontSize: 18, color: palette.text, marginTop: spacing.sm },
-});
+}));

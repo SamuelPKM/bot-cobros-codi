@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMoney, formatTime } from '@/shared/format/format';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, usePalette } from '@/shared/ui/theme';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 import { statusLabel } from '../policies/charge-view.policy';
 import { ChargeStatusBadge } from './charge-status-badge';
@@ -13,6 +13,7 @@ interface ChargesListProps {
 }
 
 export function ChargesList({ charges, onOpen, showSeller = false }: ChargesListProps) {
+  const palette = usePalette();
   if (charges.length === 0)
     return <Text style={[styles.empty, { color: palette.muted }]}>Todavía no hay cobros.</Text>;
 

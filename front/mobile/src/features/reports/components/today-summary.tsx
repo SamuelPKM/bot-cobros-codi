@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { formatMoney } from '@/shared/format/format';
 import { Avatar } from '@/shared/ui/avatar';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, themedStyles, usePalette } from '@/shared/ui/theme';
 import type { DailySummary } from '../interfaces/daily-summary.interface';
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -32,6 +32,8 @@ function TileIcon({ kind, color }: { kind: IconKind; color: string }) {
 }
 
 export function TodaySummary({ summary }: { summary: DailySummary }) {
+  const palette = usePalette();
+  const styles = useStyles();
   const tiles: { label: string; value: string; detail: string | null; icon: IconKind; bg: string; fg: string }[] = [
     {
       label: 'Cobrado hoy',
@@ -111,7 +113,7 @@ export function TodaySummary({ summary }: { summary: DailySummary }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   wrap: { gap: spacing.sm },
   title: { fontFamily: fonts.semibold, fontSize: 18, color: palette.text },
   tiles: { gap: spacing.sm },
@@ -143,4 +145,4 @@ const styles = StyleSheet.create({
   personDetail: { fontFamily: fonts.regular, fontSize: 12, color: palette.muted, fontVariant: ['tabular-nums'] },
   top: { backgroundColor: palette.brandSoft, borderRadius: radius.full, paddingHorizontal: 8, paddingVertical: 2 },
   topText: { fontFamily: fonts.medium, fontSize: 11, color: palette.success },
-});
+}));

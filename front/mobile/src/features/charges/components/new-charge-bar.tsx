@@ -1,6 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { formatMoney } from '@/shared/format/format';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, themedStyles, usePalette } from '@/shared/ui/theme';
 import type { ChargeMethod } from '../types/charge.types';
 
 const VIA: Record<ChargeMethod, string> = { push: 'por push', qr: 'por QR', link: 'con liga' };
@@ -16,6 +16,8 @@ interface Props {
 
 /** Barra fija con el total en vivo y el botón principal. */
 export function NewChargeBar({ method, preview, busy, bottomInset, onPress }: Props) {
+  const palette = usePalette();
+  const styles = useStyles();
   const label = preview ? `Cobrar ${formatMoney(preview.total)} ${VIA[method]}` : 'Cobrar';
   return (
     <View style={[styles.bar, { paddingBottom: spacing.md + bottomInset }]}>
@@ -45,7 +47,7 @@ export function NewChargeBar({ method, preview, busy, bottomInset, onPress }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   bar: {
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
@@ -59,4 +61,4 @@ const styles = StyleSheet.create({
   detail: { fontFamily: fonts.regular, fontSize: 14, color: palette.muted, fontVariant: ['tabular-nums'] },
   button: { minHeight: 52, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
   label: { fontFamily: fonts.semibold, fontSize: 16, color: palette.onPrimary, fontVariant: ['tabular-nums'] },
-});
+}));

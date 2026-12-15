@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { formatMoney } from '@/shared/format/format';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, themedStyles, usePalette } from '@/shared/ui/theme';
 import { useReduceMotion } from '../hooks/use-reduce-motion';
 import type { PublicCharge } from '../interfaces/public-charge.interface';
 import { useCountdown } from '../hooks/use-countdown';
@@ -15,6 +15,7 @@ interface ChargeHeroProps {
 }
 
 function PulsingDot({ reduceMotion }: { reduceMotion: boolean }) {
+  const styles = useStyles();
   const [pulse] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -41,6 +42,8 @@ function PulsingDot({ reduceMotion }: { reduceMotion: boolean }) {
 }
 
 function PaidCheck({ animate }: { animate: boolean }) {
+  const styles = useStyles();
+  const palette = usePalette();
   const [grow] = useState(() => new Animated.Value(animate ? 0 : 1));
 
   useEffect(() => {
@@ -51,13 +54,15 @@ function PaidCheck({ animate }: { animate: boolean }) {
   return (
     <Animated.View testID="hero-check" style={[styles.check, { transform: [{ scale: grow }], opacity: grow }]}>
       <Svg width={44} height={44} viewBox="0 0 24 24">
-        <Path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#ffffff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={palette.surface} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
     </Animated.View>
   );
 }
 
 export function ChargeHero({ charge, celebrate }: ChargeHeroProps) {
+  const palette = usePalette();
+  const styles = useStyles();
   const reduceMotion = useReduceMotion();
   const hero = heroFor(charge);
   const countdown = useCountdown(currentAttempt(charge)?.expiresAt ?? null);
@@ -87,7 +92,7 @@ export function ChargeHero({ charge, celebrate }: ChargeHeroProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   card: {
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -109,4 +114,4 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.semibold, fontSize: 20 },
   amount: { fontFamily: fonts.bold, fontSize: 40, fontVariant: ['tabular-nums'] },
   hint: { fontFamily: fonts.regular, fontSize: 14, textAlign: 'center' },
-});
+}));

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { fonts, palette } from './theme';
+import { fonts, usePalette } from './theme';
 
 /** "Tacos La Esquina" → "TL": primera letra o dígito de hasta dos palabras. */
 export function initials(name: string): string {
@@ -23,6 +23,7 @@ interface AvatarProps {
 }
 
 export function Avatar({ name, size = 40, tone = 'brand', source }: AvatarProps) {
+  const palette = usePalette();
   const gradientId = `avatar-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const showImage = source && failedUri !== source.uri;
@@ -45,8 +46,9 @@ export function Avatar({ name, size = 40, tone = 'brand', source }: AvatarProps)
             <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
               <Defs>
                 <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0" stopColor={palette.brandBright} />
-                  <Stop offset="1" stopColor={palette.primaryPressed} />
+                  {/* El degradado del logo, igual en los dos temas. */}
+                  <Stop offset="0" stopColor="#10b981" />
+                  <Stop offset="1" stopColor="#047857" />
                 </LinearGradient>
               </Defs>
               <Rect width={size} height={size} fill={`url(#${gradientId})`} />

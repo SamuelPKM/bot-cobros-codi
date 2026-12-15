@@ -6,32 +6,36 @@ import {
   HankenGrotesk_700Bold,
   useFonts,
 } from '@expo-google-fonts/hanken-grotesk';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View, useColorScheme } from 'react-native';
 import { SessionProvider, useSession } from '@/features/auth/context/session-provider';
 import { forgetPushToken, usePushNotifications } from '@/features/notifications/hooks/use-push-notifications';
 import { createAppApi } from '@/shared/api/app-api';
 import { AnimatedSplash } from '@/shared/ui/animated-splash';
-import { fonts, palette, spacing } from '@/shared/ui/theme';
+import { darkPalette, fonts, lightPalette, spacing, themedStyles, usePalette, type Palette } from '@/shared/ui/theme';
 
 // El splash nativo se queda hasta que AnimatedSplash pinta su primer cuadro (igual al nativo).
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-const navigationTheme = {
-  ...DefaultTheme,
-  dark: false,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: palette.primaryPressed,
-    background: palette.background,
-    card: palette.surface,
-    text: palette.text,
-    border: palette.border,
-  },
-};
+/** Los colores de la navegación (encabezados, fondo entre pantallas) con la paleta de cada tema. */
+function navigationTheme(base: typeof DefaultTheme, palette: Palette) {
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: palette.primaryPressed,
+      background: palette.background,
+      card: palette.surface,
+      text: palette.text,
+      border: palette.border,
+    },
+  };
+}
+const lightNavigation = navigationTheme(DefaultTheme, lightPalette);
+const darkNavigation = navigationTheme(DarkTheme, darkPalette);
 
 export default function RootLayout() {
   const [fontsReady, fontError] = useFonts({
@@ -45,13 +49,15 @@ export default function RootLayout() {
   const onSignOut = useMemo(() => (api.ok ? forgetPushToken(api.request) : undefined), [api]);
   const [splashDone, setSplashDone] = useState(false);
   const finishSplash = useCallback(() => setSplashDone(true), []);
+  const dark = useColorScheme() === 'dark';
+  const styles = useStyles();
 
   // Mientras cargan las letras sigue el splash nativo: sin ellas no se puede dibujar el nombre.
   if (!fontsReady && !fontError) return null;
 
   return (
-    <ThemeProvider value={navigationTheme}>
-      <StatusBar style="dark" />
+    <ThemeProvider value={dark ? darkNavigation : lightNavigation}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <View style={styles.root}>
         {api.ok ? (
           <SessionProvider api={api} onSignOut={onSignOut}>
@@ -69,6 +75,7 @@ export default function RootLayout() {
 }
 
 function Loading() {
+  const palette = usePalette();
   return (
     <Centered>
       <ActivityIndicator accessibilityLabel="Cargando" color={palette.primary} />
@@ -79,6 +86,7 @@ function Loading() {
 function RootNavigator() {
   const { state, authedRequest } = useSession();
   usePushNotifications(authedRequest, state.status === 'signedIn' ? state.user.id : null);
+  const palette = usePalette();
 
   if (state.status === 'loading') return <Loading />;
 
@@ -105,10 +113,11 @@ function RootNavigator() {
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
+  const styles = useStyles();
   return <View style={styles.centered}>{children}</View>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   root: { flex: 1, backgroundColor: palette.background },
   centered: {
     flex: 1,
@@ -118,4 +127,4 @@ const styles = StyleSheet.create({
     backgroundColor: palette.background,
   },
   error: { fontFamily: fonts.regular, fontSize: 16, textAlign: 'center', color: palette.danger },
-});
+}));

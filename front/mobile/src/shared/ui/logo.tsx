@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { fonts, palette } from './theme';
+import { fonts, usePalette } from './theme';
 
 /** La marca de Cóbrale: igual que el logo de la web. */
 export function LogoMark({ size = 36 }: { size?: number }) {
@@ -28,6 +28,7 @@ export function LogoMark({ size = 36 }: { size?: number }) {
 }
 
 export function Logo({ size = 36, tone = 'dark' }: { size?: number; tone?: 'dark' | 'light' }) {
+  const palette = usePalette();
   return (
     <View accessible accessibilityRole="image" accessibilityLabel="Cóbrale" style={styles.row}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

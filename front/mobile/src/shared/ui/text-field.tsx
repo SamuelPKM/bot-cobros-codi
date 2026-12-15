@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { fonts, palette, radius } from './theme';
+import { fonts, radius, themedStyles, usePalette } from './theme';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
@@ -14,6 +14,8 @@ interface TextFieldProps extends Omit<TextInputProps, 'style'> {
  * un botón con un ojo para ver u ocultar lo que se escribió, como en la web.
  */
 export function TextField({ label, error, hint, onFocus, onBlur, secureTextEntry, ...input }: TextFieldProps) {
+  const palette = usePalette();
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
   const isPassword = Boolean(secureTextEntry);
@@ -65,6 +67,7 @@ export function TextField({ label, error, hint, onFocus, onBlur, secureTextEntry
 
 // Los mismos íconos de línea que la web (front/web/src/shared/ui/icons.tsx).
 function EyeIcon() {
+  const palette = usePalette();
   return (
     <Svg width={22} height={22} viewBox="0 0 20 20" fill="none" stroke={palette.muted} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M1.75 10S4.75 4.25 10 4.25 18.25 10 18.25 10 15.25 15.75 10 15.75 1.75 10 1.75 10Z" />
@@ -74,6 +77,7 @@ function EyeIcon() {
 }
 
 function EyeOffIcon() {
+  const palette = usePalette();
   return (
     <Svg width={22} height={22} viewBox="0 0 20 20" fill="none" stroke={palette.muted} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M8.2 4.45A8 8 0 0 1 10 4.25C15.25 4.25 18.25 10 18.25 10a14 14 0 0 1-2.1 2.85M5.3 5.8C3 7.3 1.75 10 1.75 10S4.75 15.75 10 15.75c1.6 0 3-.5 4.2-1.3" />
@@ -82,7 +86,7 @@ function EyeOffIcon() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   field: { gap: 6 },
   label: { fontFamily: fonts.medium, fontSize: 14, color: palette.textStrong },
   input: {
@@ -109,4 +113,4 @@ const styles = StyleSheet.create({
   },
   togglePressed: { backgroundColor: palette.neutralSurface },
   help: { fontFamily: fonts.regular, fontSize: 14 },
-});
+}));

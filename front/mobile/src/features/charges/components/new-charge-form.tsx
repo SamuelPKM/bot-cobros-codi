@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { acceptsTips, CONCEPT_EXAMPLES, type BusinessType } from '@/features/businesses/constants/business-type.constants';
 import { messageFor } from '@/shared/api/error-message';
 import { Notice } from '@/shared/ui/notice';
 import { TextField } from '@/shared/ui/text-field';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, themedStyles, usePalette } from '@/shared/ui/theme';
 import { formatMoney } from '@/shared/format/format';
 import {
   formatPhone,
@@ -39,6 +39,8 @@ interface Props {
 }
 
 export function NewChargeForm({ onSubmit, bottomInset = 0, businessType = 'restaurante' }: Props) {
+  const palette = usePalette();
+  const styles = useStyles();
   const tips = businessType !== null && acceptsTips(businessType);
   const [values, setValues] = useState<NewChargeValues>({
     method: 'push',
@@ -210,7 +212,7 @@ export function NewChargeForm({ onSubmit, bottomInset = 0, businessType = 'resta
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   root: { flex: 1, backgroundColor: palette.background },
   scroll: { flex: 1 },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.lg },
@@ -243,4 +245,4 @@ const styles = StyleSheet.create({
   },
   chipActive: { borderColor: palette.primary, backgroundColor: palette.brandSoft },
   chipText: { fontFamily: fonts.medium, fontSize: 14, fontVariant: ['tabular-nums'] },
-});
+}));
