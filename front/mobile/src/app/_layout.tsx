@@ -1,4 +1,11 @@
-import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold, useFonts } from '@expo-google-fonts/geist';
+import { DMMono_500Medium } from '@expo-google-fonts/dm-mono';
+import {
+  HankenGrotesk_400Regular,
+  HankenGrotesk_500Medium,
+  HankenGrotesk_600SemiBold,
+  HankenGrotesk_700Bold,
+  useFonts,
+} from '@expo-google-fonts/hanken-grotesk';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
@@ -22,7 +29,13 @@ const navigationTheme = {
 };
 
 export default function RootLayout() {
-  const [fontsReady, fontError] = useFonts({ Geist_400Regular, Geist_500Medium, Geist_600SemiBold, Geist_700Bold });
+  const [fontsReady, fontError] = useFonts({
+    HankenGrotesk_400Regular,
+    HankenGrotesk_500Medium,
+    HankenGrotesk_600SemiBold,
+    HankenGrotesk_700Bold,
+    DMMono_500Medium,
+  });
   const api = useMemo(() => createAppApi(), []);
   const onSignOut = useMemo(() => (api.ok ? forgetPushToken(api.request) : undefined), [api]);
 

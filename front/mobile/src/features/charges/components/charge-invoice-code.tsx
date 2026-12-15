@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Linking, Platform, Share, StyleSheet, Text, View } from 'react-native';
+import { Linking, Share, StyleSheet, Text, View } from 'react-native';
 import { messageFor } from '@/shared/api/error-message';
 import { Button } from '@/shared/ui/button';
 import { Notice } from '@/shared/ui/notice';
@@ -156,5 +156,5 @@ const styles = StyleSheet.create({
   small: { fontFamily: fonts.regular, fontSize: 12 },
   form: { gap: spacing.sm },
   // iOS no tiene la familia 'monospace': Menlo es su monoespaciada del sistema.
-  code: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 32, letterSpacing: 6, textAlign: 'center' },
+  code: { fontFamily: fonts.figures, fontSize: 30, letterSpacing: 4, textAlign: 'center' },
 });

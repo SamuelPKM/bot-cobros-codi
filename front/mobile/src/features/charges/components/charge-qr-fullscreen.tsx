@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { formatMoney } from '@/shared/format/format';
 import { Button } from '@/shared/ui/button';
-import { fonts, spacing } from '@/shared/ui/theme';
+import { fonts, palette, spacing } from '@/shared/ui/theme';
 import { QrCode } from './qr-code';
 
 /** Botón "Mostrar en grande" y el QR a pantalla completa para que lo escaneen de lejos. */
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
   },
-  amount: { fontFamily: fonts.bold, fontSize: 36, color: '#18181b', fontVariant: ['tabular-nums'] },
-  hint: { fontFamily: fonts.regular, fontSize: 14, color: '#52525b' },
+  amount: { fontFamily: fonts.bold, fontSize: 36, color: palette.text, fontVariant: ['tabular-nums'] },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: palette.muted },
   close: { alignSelf: 'stretch' },
 });
