@@ -9,7 +9,7 @@ import { PortalSteps } from '@/features/invoice-portal/components/portal-steps';
 import { PurchaseSummary } from '@/features/invoice-portal/components/purchase-summary';
 import { cleanCode } from '@/features/invoice-portal/policies/invoice-form.policy';
 import { getCatalogs, getPurchase } from '@/features/invoice-portal/services/invoice-portal.service';
-import { ThemeToggle } from '@/features/landing/components/theme-toggle';
+import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { footer, routes } from '@/features/landing/content';
 import { lede, wrap } from '@/features/landing/styles';
 import { ApiError } from '@/shared/api/api-client';

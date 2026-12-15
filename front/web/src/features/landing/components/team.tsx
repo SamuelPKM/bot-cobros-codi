@@ -1,4 +1,4 @@
-import { team } from '../content';
+import { siteDomain, team } from '../content';
 import { container, lede } from '../ui';
 import { BrowserFrame } from './browser-frame';
 import { PhoneFrame } from './phone-frame';
@@ -30,7 +30,7 @@ export function Team() {
         <div className="relative mt-12 pr-[18%] sm:pr-[14%] lg:mt-14 lg:pr-[12%]">
           <Reveal>
             <BrowserFrame
-              url="cobrale.mx/equipo"
+              url={`${siteDomain}/equipo`}
               label="El panel web de Cóbrale, página Equipo: Ana Ramírez como administradora, Luis Herrera y Karla Méndez como vendedores con su tope por cobro, e invitación con una liga que dura 7 días."
             >
               <Shot shot={shots.panelEquipo} crop={{ x: 0, y: 0, width: 2880, height: 1180 }} sizes="(min-width: 1280px) 1000px, 88vw" />

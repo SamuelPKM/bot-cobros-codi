@@ -52,7 +52,7 @@ export function Logo({ size = 36, tone = 'dark', className }: LogoProps) {
     <span className={`inline-flex items-center gap-2.5 ${className ?? ''}`}>
       <LogoMark size={size} />
       <span
-        className={`font-semibold tracking-tight ${tone === 'light' ? 'text-white' : 'text-zinc-900'}`}
+        className={`font-brand font-semibold tracking-[-0.03em] ${tone === 'light' ? 'text-on-deep' : 'text-ink'}`}
         style={{ fontSize: Math.round(size * 0.62) }}
       >
         Cóbrale

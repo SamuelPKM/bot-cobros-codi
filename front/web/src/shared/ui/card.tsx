@@ -14,17 +14,17 @@ interface CardProps {
   flush?: boolean;
 }
 
-/** La caja de todo el panel: fondo blanco, borde suave y el mismo espaciado. */
+/** La caja de todo el panel: fondo de tarjeta, borde suave y el mismo espaciado. */
 export function Card({ title, titleId, subtitle, action, children, className, flush }: CardProps) {
   const header = (title || action) && (
     <div className={`flex items-start justify-between gap-3 ${flush ? 'px-5 pt-5 pb-3' : 'mb-4'}`}>
       <div className="min-w-0">
         {title && (
-          <h2 id={titleId} className="text-base font-semibold text-zinc-900">
+          <h2 id={titleId} className="text-base font-semibold tracking-[-0.01em] text-ink">
             {title}
           </h2>
         )}
-        {subtitle && <p className="mt-0.5 text-sm text-zinc-500">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -32,7 +32,7 @@ export function Card({ title, titleId, subtitle, action, children, className, fl
   return (
     <section
       aria-labelledby={titleId}
-      className={`rounded-2xl bg-white ring-1 ring-zinc-200/80 ${flush ? '' : 'p-5'} ${className ?? ''}`}
+      className={`rounded-3xl bg-card ring-1 ring-line ${flush ? '' : 'p-5 sm:p-6'} ${className ?? ''}`}
     >
       {header}
       {children}

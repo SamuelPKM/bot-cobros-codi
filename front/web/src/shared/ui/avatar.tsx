@@ -32,14 +32,14 @@ export function Avatar({ name, size = 40, tone = 'neutral', src, className }: Av
         alt=""
         width={size}
         height={size}
-        className={`shrink-0 rounded-full bg-white object-cover ${className ?? ''}`}
+        className={`shrink-0 rounded-full bg-card object-cover ${className ?? ''}`}
         style={{ width: size, height: size }}
       />
     );
   const toneClass =
     tone === 'brand'
-      ? 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-sm shadow-emerald-900/20'
-      : 'bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200';
+      ? 'bg-gradient-to-br from-[#10b981] to-pine text-white shadow-sm shadow-pine/30'
+      : 'bg-pine-soft text-pine ring-1 ring-pine/15';
   return (
     <span
       aria-hidden="true"

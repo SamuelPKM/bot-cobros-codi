@@ -2,7 +2,7 @@
 export function FormNotice({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+    <p role="status" className="rounded-xl bg-pine-soft px-3.5 py-2.5 text-sm text-pine ring-1 ring-pine/15">
       {message}
     </p>
   );

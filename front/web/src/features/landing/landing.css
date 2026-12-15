@@ -1,66 +1,12 @@
 /*
  * Estilos de la landing que no caben en clases de Tailwind: los valores de los colores
  * en cada tema y unos pocos detalles (animación del chat, recibo dentado, preguntas).
- * Los nombres de color (`bg-paper`, `text-ink`...) están en src/app/globals.css.
+ * Los valores de los colores y sus nombres (`bg-paper`, `text-ink`...) están en src/app/globals.css.
  *
  * Tema: claro por defecto (quien la ve suele estar en el celular, de día); el botón pone
  * data-theme="dark" para el oscuro, y la elección se guarda.
  */
 
-.landing {
-  --l-paper: #fcfdfc;
-  --l-card: #ffffff;
-  --l-ink: #0f241d;
-  --l-muted: #55675f;
-  --l-line: #e2e9e5;
-  --l-pine: #047857;
-  --l-pine-soft: #e7f6ef;
-  --l-band: #f1f8f4;
-  --l-lime: #4d7c0f;
-  --l-lime-dot: #bef264;
-  --l-lime-soft: #eefad6;
-  --l-bubble: #e3f5ec;
-  --l-paid: #047857;
-  --l-pending: #a16207;
-  --l-expired: #9f3a2c;
-  /* Banda oscura (Cómo funciona y el cierre): el punto fuerte de la página en los dos temas. */
-  --l-deep: #0f2a21;
-  --l-on-deep: #eef7f2;
-  --l-on-deep-muted: #a9c6b8;
-  color-scheme: light;
-}
-
-.landing[data-theme='dark'] {
-  --l-paper: #0b1612;
-  --l-card: #12201a;
-  --l-ink: #e6eee9;
-  --l-muted: #95a79f;
-  --l-line: #23352e;
-  --l-pine: #5bbf95;
-  --l-pine-soft: #153027;
-  --l-band: #0f201a;
-  --l-lime: #bef264;
-  --l-lime-soft: #23321a;
-  --l-bubble: #1a3a2d;
-  --l-paid: #4ade80;
-  --l-pending: #facc15;
-  --l-expired: #f0907f;
-  --l-deep: #133b2e;
-  --l-on-deep: #eef7f2;
-  --l-on-deep-muted: #b0cdbf;
-  color-scheme: dark;
-}
-
-/* Botón de tema: luna en claro, sol en oscuro. */
-.landing .theme-sun {
-  display: none;
-}
-.landing[data-theme='dark'] .theme-sun {
-  display: block;
-}
-.landing[data-theme='dark'] .theme-moon {
-  display: none;
-}
 /* Al saltar a una sección desde el menú, que el título no quede bajo la barra fija. */
 .landing [id] {
   scroll-margin-top: 5rem;

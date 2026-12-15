@@ -44,9 +44,17 @@ export const defaultIncludes = [
   'Reportes y descarga en CSV',
 ];
 
+/**
+ * Dominio que se ve en las barras de navegador de las ilustraciones. Por ahora es la
+ * dirección que crea deploy/aws/crear.sh (<ip>.sslip.io); cámbialo al tener dominio propio.
+ */
+export const siteDomain = '18-226-109-208.sslip.io';
+
 export const routes = {
   register: '/registro',
   login: '/entrar',
+  /** Con la sesión iniciada, la barra lleva aquí. */
+  panel: '/panel',
   demo: '/demo',
   privacy: '/privacidad',
   /** Portal donde el cliente final saca su factura con el código de su compra. */

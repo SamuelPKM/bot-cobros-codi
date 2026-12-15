@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import { FormAlert } from '@/shared/ui/form-alert';
 import { primaryButton } from '@/shared/ui/styles';
 import { TextField } from '@/shared/ui/text-field';
 import { login } from '../actions/login.action';
@@ -13,11 +14,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
-      {state.formError && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 ring-1 ring-red-200">
-          {state.formError}
-        </p>
-      )}
+      <FormAlert message={state.formError} />
       <TextField
         label="Usuario"
         name="username"

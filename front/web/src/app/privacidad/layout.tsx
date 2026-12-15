@@ -1,6 +1,6 @@
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
 import { MotionRoot } from '@/features/landing/components/motion-root';
-import { ThemeScript } from '@/features/landing/components/theme-script';
+import { ThemeScript } from '@/shared/ui/theme-script';
 import '@/features/landing/landing.css';
 
 // Las mismas letras y colores que la página de facturación, con su tema claro u oscuro.

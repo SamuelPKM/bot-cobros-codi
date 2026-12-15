@@ -1,4 +1,3 @@
-import { DM_Mono, Hanken_Grotesk } from 'next/font/google';
 import { contact as defaultContact, navLinks, pricing as defaultPricing, type Contact, type Plan } from './content';
 import { Audience } from './components/audience';
 import { ChargeLife } from './components/charge-life';
@@ -10,17 +9,12 @@ import { Invoice } from './components/invoice';
 import { Methods } from './components/methods';
 import { MotionRoot } from './components/motion-root';
 import { Pricing } from './components/pricing';
-import { ThemeScript } from './components/theme-script';
+import { ThemeScript } from '@/shared/ui/theme-script';
 import { Safety } from './components/safety';
 import { SiteHeader } from './components/site-header';
 import { Steps } from './components/steps';
 import { Team } from './components/team';
 import './landing.css';
-
-// Letras de la página: Hanken Grotesk para todo y DM Mono para montos, claves y comandos.
-const text = Hanken_Grotesk({ subsets: ['latin'], weight: 'variable', variable: '--font-hanken' });
-// La mono aparece más abajo y en datos chicos: no se precarga.
-const mono = DM_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-dmmono', preload: false });
 
 /** Sin JavaScript, lo que entra con animación se muestra quieto desde el principio. */
 const noScriptCss = '.landing [style*="opacity:0"],.landing [style*="opacity: 0"]{opacity:1!important}.landing [style*="transform"]{transform:none!important}';
@@ -48,7 +42,7 @@ export function LandingPage({
   return (
     <div
       suppressHydrationWarning
-      className={`landing ${text.variable} ${mono.variable} flex-1 bg-paper font-brand text-[1.0625rem] leading-normal text-ink antialiased`}
+      className={`landing flex-1 bg-paper font-brand text-[1.0625rem] leading-normal text-ink antialiased`}
     >
       <ThemeScript />
       <noscript>

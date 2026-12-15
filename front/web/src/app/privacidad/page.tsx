@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Reveal, RevealGroup, RevealItem } from '@/features/landing/components/reveal';
-import { ThemeToggle } from '@/features/landing/components/theme-toggle';
+import { ThemeToggle } from '@/shared/ui/theme-toggle';
 import { wrap } from '@/features/landing/styles';
 import { PrivacyToc } from '@/features/privacy/components/privacy-toc';
 import { LogoMark } from '@/shared/ui/logo';

@@ -1,5 +1,5 @@
 import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from 'next/font/google';
-import { ThemeScript } from '@/features/landing/components/theme-script';
+import { ThemeScript } from '@/shared/ui/theme-script';
 import '@/features/landing/landing.css';
 
 // Tipografías de la página de facturación (las de la landing anterior); el resto de la
