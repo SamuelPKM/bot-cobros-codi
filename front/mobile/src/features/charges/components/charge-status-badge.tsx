@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { fonts, palette, radius } from '@/shared/ui/theme';
+import { fonts, radius, usePalette } from '@/shared/ui/theme';
 import { statusLabel } from '../policies/charge-view.policy';
 import type { ChargeStatus } from '../types/charge.types';
 
 export function ChargeStatusBadge({ status }: { status: ChargeStatus }) {
+  const palette = usePalette();
   const colors =
     status === 'paid'
       ? { bg: palette.brandSofter, fg: palette.brandText }

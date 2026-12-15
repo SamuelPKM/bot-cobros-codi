@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
-import { palette, spacing } from './theme';
+import { spacing, usePalette } from './theme';
 
 interface ScreenProps {
   children: ReactNode;
@@ -10,6 +10,7 @@ interface ScreenProps {
 }
 
 export function Screen({ children, onRefresh, refreshing = false }: ScreenProps) {
+  const palette = usePalette();
   return (
     <ScrollView
       style={{ backgroundColor: palette.background }}

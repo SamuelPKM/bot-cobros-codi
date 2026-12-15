@@ -1,11 +1,12 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { useSession } from '@/features/auth/context/session-provider';
 import { Logo } from '@/shared/ui/logo';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, themedStyles } from '@/shared/ui/theme';
 
 export default function EntrarScreen() {
+  const styles = useStyles();
   const { state, signIn } = useSession();
   const notice = state.status === 'signedOut' ? state.notice : undefined;
 
@@ -30,7 +31,7 @@ export default function EntrarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   safe: { flex: 1, backgroundColor: palette.background },
   flex: { flex: 1 },
   body: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.lg, gap: spacing.lg },
@@ -47,4 +48,4 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.semibold, fontSize: 24, color: palette.text },
   subtitle: { fontFamily: fonts.regular, fontSize: 14, color: palette.muted },
   footer: { fontFamily: fonts.regular, fontSize: 14, color: palette.muted, textAlign: 'center' },
-});
+}));

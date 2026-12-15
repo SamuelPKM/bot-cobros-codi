@@ -4,7 +4,7 @@ import { messageFor } from '@/shared/api/error-message';
 import { Button } from '@/shared/ui/button';
 import { Notice } from '@/shared/ui/notice';
 import { TextField } from '@/shared/ui/text-field';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, usePalette } from '@/shared/ui/theme';
 import type {
   InvoiceChannel,
   InvoiceDelivery,
@@ -40,6 +40,7 @@ export function ChargeInvoiceCode({
   creditNote = null,
   onSend,
 }:ChargeInvoiceCodeProps) {
+  const palette = usePalette();
   const spelled = code.split('').join(' ');
   const message = `Para pedir tu factura${businessName ? ` de ${businessName}` : ''} usa este código: ${code}`;
   const [channel, setChannel] = useState<InvoiceChannel | null>(null);

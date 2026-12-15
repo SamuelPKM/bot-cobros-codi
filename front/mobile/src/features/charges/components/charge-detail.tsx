@@ -4,7 +4,7 @@ import { messageFor } from '@/shared/api/error-message';
 import { formatDateTime, formatMoney, formatPhone, formatTime } from '@/shared/format/format';
 import { Button } from '@/shared/ui/button';
 import { Notice } from '@/shared/ui/notice';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, usePalette } from '@/shared/ui/theme';
 import { usePaidCelebration } from '../hooks/use-paid-celebration';
 import type { InvoiceChannel, InvoiceDelivery, PublicCharge } from '../interfaces/public-charge.interface';
 import { activeLink, activeQr, isWaitingPayment, kindLabel } from '../policies/charge-view.policy';
@@ -22,6 +22,7 @@ interface ChargeDetailProps {
 }
 
 export function ChargeDetail({ charge, onFallback, onSendInvoiceCode }: ChargeDetailProps) {
+  const palette = usePalette();
   const [busy, setBusy] = useState<'qr' | 'link' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const waiting = isWaitingPayment(charge);

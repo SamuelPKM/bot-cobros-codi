@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type { Role } from '@/shared/interfaces/public-user.interface';
 import { Avatar } from '@/shared/ui/avatar';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, lightPalette, radius, spacing, themedStyles } from '@/shared/ui/theme';
 import { headerGreeting } from '../policies/greeting.policy';
 
 interface BusinessHeaderProps {
@@ -17,6 +17,7 @@ interface BusinessHeaderProps {
 const ROLE_LABEL: Record<Role, string> = { admin: 'Administrador', seller: 'Vendedor' };
 
 export function BusinessHeader({ businessName, userName, role, logo, now = new Date(), onNewCharge }: BusinessHeaderProps) {
+  const styles = useStyles();
   return (
     <View style={styles.block}>
       <View style={styles.top}>
@@ -42,7 +43,7 @@ export function BusinessHeader({ businessName, userName, role, logo, now = new D
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   block: { backgroundColor: palette.brandDark, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   info: { flex: 1, gap: 4 },
@@ -64,5 +65,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
-  buttonText: { fontFamily: fonts.semibold, fontSize: 16, color: palette.primaryDark },
-});
+  // El botón es blanco en los dos temas: su texto va en el verde oscuro fijo.
+  buttonText: { fontFamily: fonts.semibold, fontSize: 16, color: lightPalette.primaryDark },
+}));

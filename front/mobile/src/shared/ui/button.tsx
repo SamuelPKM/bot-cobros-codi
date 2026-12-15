@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { fonts, palette, radius, spacing } from './theme';
+import { fonts, radius, spacing, usePalette } from './theme';
 
 interface ButtonProps {
   label: string;
@@ -10,6 +10,7 @@ interface ButtonProps {
 }
 
 export function Button({ label, onPress, variant = 'primary', busy = false, disabled = false }: ButtonProps) {
+  const palette = usePalette();
   const primary = variant === 'primary';
   const inactive = disabled || busy;
   return (

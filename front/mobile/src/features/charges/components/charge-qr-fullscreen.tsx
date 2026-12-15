@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { formatMoney } from '@/shared/format/format';
 import { Button } from '@/shared/ui/button';
-import { fonts, palette, spacing } from '@/shared/ui/theme';
+import { fonts, lightPalette, spacing } from '@/shared/ui/theme';
 import { QrCode } from './qr-code';
 
 /** Botón "Mostrar en grande" y el QR a pantalla completa para que lo escaneen de lejos. */
@@ -29,6 +29,7 @@ export function ChargeQrFullscreen({ value, amount }: { value: string; amount: n
   );
 }
 
+// Blanca con texto oscuro en los dos temas: así el QR se escanea mejor de lejos.
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
   },
-  amount: { fontFamily: fonts.bold, fontSize: 36, color: palette.text, fontVariant: ['tabular-nums'] },
-  hint: { fontFamily: fonts.regular, fontSize: 14, color: palette.muted },
+  amount: { fontFamily: fonts.bold, fontSize: 36, color: lightPalette.text, fontVariant: ['tabular-nums'] },
+  hint: { fontFamily: fonts.regular, fontSize: 14, color: lightPalette.muted },
   close: { alignSelf: 'stretch' },
 });

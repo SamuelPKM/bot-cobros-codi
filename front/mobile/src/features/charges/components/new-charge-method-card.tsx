@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, themedStyles, usePalette } from '@/shared/ui/theme';
 import { kindLabel } from '../policies/charge-view.policy';
 import type { ChargeMethod } from '../types/charge.types';
 
@@ -43,6 +43,8 @@ interface Props {
 }
 
 export function NewChargeMethodCard({ method, selected, onSelect }: Props) {
+  const palette = usePalette();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="radio"
@@ -62,7 +64,7 @@ export function NewChargeMethodCard({ method, selected, onSelect }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -87,4 +89,4 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 2 },
   title: { fontFamily: fonts.semibold, fontSize: 16, color: palette.text },
   description: { fontFamily: fonts.regular, fontSize: 14, color: palette.muted },
-});
+}));

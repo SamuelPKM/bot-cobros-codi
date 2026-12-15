@@ -1,8 +1,14 @@
+import { StyleSheet, useColorScheme, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
+
+/** Lo que acepta StyleSheet.create: estilos con nombre. */
+type NamedStyles = Record<string, ViewStyle | TextStyle | ImageStyle>;
+
 /**
- * Mismos colores y letras que la web (front/web/src/app/globals.css, tema claro): verde pino,
- * tinta verdosa y fondos casi blancos. Solo modo claro.
+ * Mismos colores y letras que la web (front/web/src/app/globals.css): verde pino, tinta
+ * verdosa y fondos casi blancos en claro; verde bosque y texto claro en oscuro. La app sigue
+ * el tema del celular: los componentes leen la paleta con `usePalette()` o `themedStyles()`.
  */
-export const palette = {
+export const lightPalette = {
   // Fondos y texto
   background: '#fcfdfc', // paper
   surface: '#ffffff', // card
@@ -41,7 +47,73 @@ export const palette = {
   dangerSurface: '#fbefec',
   dangerBorder: '#efc8bf',
   dangerText: '#83301f',
-} as const;
+};
+
+export type Palette = typeof lightPalette;
+
+/** El tema oscuro de la web: fondo verde bosque, texto claro y el pino más brillante. */
+export const darkPalette: Palette = {
+  // Fondos y texto
+  background: '#0b1612', // paper
+  surface: '#12201a', // card
+  text: '#e6eee9', // ink
+  textStrong: '#e6eee9',
+  textSoft: '#c3d1ca',
+  muted: '#95a79f', // muted
+  subtle: '#7f9189',
+  border: '#23352e', // line
+  borderInput: '#33493f',
+  neutralSurface: '#17281f',
+
+  // Marca
+  primary: '#5bbf95', // pine
+  primaryPressed: '#4aa983',
+  primaryDark: '#8fdcb9',
+  brandDark: '#133b2e', // deep
+  brandSoft: '#153027', // pine-soft
+  brandSofter: '#1c3d31',
+  brandText: '#8fdcb9',
+  brandBright: '#10b981',
+  accent: '#bef264', // lime-dot
+  onPrimary: '#0b1612', // sobre el pino claro va texto oscuro, como en la web
+
+  // Estados
+  success: '#4ade80', // paid
+  successSurface: '#132b22',
+  successBorder: '#245441',
+  warning: '#facc15', // pending
+  warningSurface: '#262210',
+  warningBorder: '#4a4119',
+  pendingSurface: '#3a3212',
+  pendingText: '#fde68a',
+  danger: '#f0907f', // expired
+  dangerInput: '#f0907f',
+  dangerSurface: '#2c1814',
+  dangerBorder: '#5a2a22',
+  dangerText: '#f6b3a6',
+};
+
+/** La paleta del tema que tiene el celular (claro si no dice). */
+export function usePalette(): Palette {
+  return useColorScheme() === 'dark' ? darkPalette : lightPalette;
+}
+
+/**
+ * Estilos que dependen del tema: se crean una vez por paleta y se reusan.
+ * Uso: `const useStyles = themedStyles((palette) => ({ ... }))` y, en el componente,
+ * `const styles = useStyles()`.
+ */
+export function themedStyles<S extends NamedStyles>(make: (palette: Palette) => S & NamedStyles) {
+  const cache = new Map<Palette, Readonly<S>>();
+  return function useStyles(): Readonly<S> {
+    const palette = usePalette();
+    const cached = cache.get(palette);
+    if (cached) return cached;
+    const styles = StyleSheet.create(make(palette));
+    cache.set(palette, styles);
+    return styles;
+  };
+}
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
 export const radius = { sm: 8, md: 12, lg: 16, full: 999 } as const;

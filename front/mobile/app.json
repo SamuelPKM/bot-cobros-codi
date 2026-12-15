@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "cobrale",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "mx.cobrale.app",
@@ -29,7 +29,11 @@
         {
           "backgroundColor": "#fcfdfc",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 96
+          "imageWidth": 96,
+          "dark": {
+            "backgroundColor": "#0b1612",
+            "image": "./assets/images/splash-icon.png"
+          }
         }
       ],
       [

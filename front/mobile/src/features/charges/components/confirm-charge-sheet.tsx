@@ -1,7 +1,7 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { formatMoney } from '@/shared/format/format';
 import { Button } from '@/shared/ui/button';
-import { fonts, palette, radius, spacing } from '@/shared/ui/theme';
+import { fonts, radius, spacing, themedStyles } from '@/shared/ui/theme';
 import { formatPhone, type NewChargeInput } from '../policies/new-charge-form.policy';
 
 interface Props {
@@ -15,6 +15,7 @@ interface Props {
 
 /** Hoja de confirmación antes de mandar un cobro push al celular del cliente. */
 export function ConfirmChargeSheet({ charge, busy, bottomInset, onConfirm, onCancel }: Props) {
+  const styles = useStyles();
   const tip = charge?.tip ?? 0;
   return (
     <Modal visible={charge !== null} transparent animationType="slide" onRequestClose={onCancel}>
@@ -44,7 +45,7 @@ export function ConfirmChargeSheet({ charge, busy, bottomInset, onConfirm, onCan
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   backdrop: { flex: 1, justifyContent: 'flex-end' },
   dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(24,24,27,0.5)' },
   sheet: {
@@ -59,4 +60,4 @@ const styles = StyleSheet.create({
   details: { gap: 4, alignItems: 'center' },
   detail: { fontFamily: fonts.regular, fontSize: 16, color: palette.muted, textAlign: 'center', fontVariant: ['tabular-nums'] },
   actions: { gap: spacing.sm },
-});
+}));

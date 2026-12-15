@@ -1,8 +1,8 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useId, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, Easing } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { fonts, palette } from './theme';
+import { fonts, themedStyles } from './theme';
 
 /** Lado del ícono: el mismo `imageWidth` del splash nativo en app.json, para que el cambio no se note. */
 const MARK = 96;
@@ -24,6 +24,7 @@ const EASE_IN_EXPO = Easing.bezier(0.7, 0, 0.84, 0);
  * el lector de pantalla no la lee y no bloquea toques.
  */
 export function AnimatedSplash({ onDone }: { onDone: () => void }) {
+  const styles = useStyles();
   const gradientId = `splash-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [zoom] = useState(() => new Animated.Value(1));
   const [tilt] = useState(() => new Animated.Value(0));
@@ -138,7 +139,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
 /** El punto del logo: centro en (43.5, 32) y radio 5, en una caja de 64. */
 const DOT = (5 / 64) * MARK * 2;
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((palette) => ({
   overlay: {
     position: 'absolute',
     top: 0,
@@ -172,4 +173,4 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
     color: palette.text,
   },
-});
+}));
