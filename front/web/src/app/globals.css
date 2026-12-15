@@ -46,10 +46,6 @@
   --color-on-deep: var(--l-on-deep);
   --color-on-deep-muted: var(--l-on-deep-muted);
 
-  --font-display: var(--font-bricolage), "Segoe UI", system-ui, sans-serif;
-  --font-text: var(--font-instrument), "Segoe UI", system-ui, sans-serif;
-  --font-tech: var(--font-jetbrains), ui-monospace, Consolas, monospace;
-
   /* Las letras de Cóbrale: Hanken Grotesk para todo y DM Mono para montos, claves y
      comandos (las carga src/app/layout.tsx con next/font). */
   --font-brand: var(--font-hanken), "Segoe UI", system-ui, sans-serif;

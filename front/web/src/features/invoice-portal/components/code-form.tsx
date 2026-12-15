@@ -24,7 +24,7 @@ export function CodeForm({ defaultValue = '' }: { defaultValue?: string }) {
           maxLength={20}
           placeholder="ABCD-2345"
           aria-describedby="invoice-code-hint"
-          className={`${input} mt-1 py-4 font-tech text-xl uppercase tracking-[0.22em] focus:ring-4 focus:ring-pine/15`}
+          className={`${input} mt-1 py-4 font-figures text-xl uppercase tracking-[0.22em] focus:ring-4 focus:ring-pine/15`}
         />
       </label>
       <p id="invoice-code-hint" className={`${fieldHint} -mt-2 sm:col-span-2`}>

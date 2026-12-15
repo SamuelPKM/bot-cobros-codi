@@ -60,7 +60,7 @@ export function PrivacyToc({ items }: { items: { id: string; title: string }[] }
                     transition={{ type: 'spring', stiffness: 420, damping: 36 }}
                   />
                 )}
-                <span className="font-tech text-[0.75rem] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-figures text-[0.75rem] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                 {item.title}
               </a>
             </li>

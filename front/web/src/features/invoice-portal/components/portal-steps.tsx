@@ -18,7 +18,7 @@ export function PortalSteps({ current }: { current: 1 | 2 | 3 }) {
               }`}
             >
               <span
-                className={`grid size-6 place-items-center rounded-full font-tech text-[0.75rem] ${
+                className={`grid size-6 place-items-center rounded-full font-figures text-[0.75rem] ${
                   state === 'now' ? 'bg-paper/20' : state === 'done' ? 'bg-pine text-paper' : 'bg-band'
                 }`}
               >

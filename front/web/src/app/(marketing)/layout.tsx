@@ -30,8 +30,8 @@ export const viewport: Viewport = {
 };
 
 /**
- * La página de inicio y la de facturación. Cada una trae su envoltura con sus letras y el
- * tema: la de inicio en landing-page.tsx, la de facturación en facturar/layout.tsx.
+ * La página de inicio, la de facturación y la de ayuda. Las letras son las de toda la web
+ * (app/layout.tsx); el tema lo pone cada envoltura: landing-page.tsx y facturar/layout.tsx.
  */
 export default function MarketingLayout({ children }: LayoutProps<'/'>) {
   return children;

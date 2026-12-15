@@ -43,7 +43,7 @@ export default function FacturarPage({ searchParams }: PageProps<'/facturar'>) {
     <>
       <header className="border-b border-line">
         <div className={`${wrap} flex items-center gap-4 py-3`}>
-          <Link href="/" className="flex items-center gap-2 font-display text-[1.375rem] font-extrabold tracking-[-0.03em]">
+          <Link href="/" className="flex items-center gap-2 font-brand text-[1.375rem] font-semibold tracking-[-0.03em]">
             <LogoMark size={32} />
             Cóbrale
           </Link>
@@ -62,7 +62,7 @@ export default function FacturarPage({ searchParams }: PageProps<'/facturar'>) {
         <div className={`${wrap} grid gap-12 py-12 md:py-16 lg:grid-cols-12 lg:gap-10 lg:py-20`}>
           <div className="grid content-start gap-8 lg:col-span-7">
             <div className="grid gap-4">
-              <h1 className="font-display text-[clamp(2.5rem,5.5vw,3.75rem)] font-extrabold leading-[1] tracking-[-0.035em] text-balance">
+              <h1 className="font-brand text-[clamp(2.5rem,5.5vw,3.75rem)] font-semibold leading-[1] tracking-[-0.045em] text-balance">
                 Factura tu compra <span className="text-pine">en un minuto</span>
               </h1>
               <p className={lede}>

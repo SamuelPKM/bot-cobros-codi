@@ -43,7 +43,7 @@ export default function PrivacidadPage() {
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-40 border-b border-on-deep/10 bg-deep/95 text-on-deep backdrop-blur">
         <div className={`${wrap} flex h-16 items-center gap-4`}>
-          <Link href="/" className="flex min-h-11 items-center gap-2 font-display text-[1.25rem] font-extrabold tracking-[-0.03em]">
+          <Link href="/" className="flex min-h-11 items-center gap-2 font-brand text-[1.25rem] font-semibold tracking-[-0.03em]">
             <LogoMark size={30} />
             Cóbrale
           </Link>
@@ -69,7 +69,7 @@ export default function PrivacidadPage() {
             <p className="w-fit rounded-full bg-lime-dot px-3 py-1 text-[0.75rem] font-semibold text-[#0f241d]">
               Actualizado el {UPDATED_AT}
             </p>
-            <h1 className="font-display text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-[1] tracking-[-0.035em]">
+            <h1 className="font-brand text-[clamp(2.5rem,6vw,4rem)] font-semibold leading-[1] tracking-[-0.045em]">
               Aviso de privacidad
             </h1>
             <p className="text-[1.125rem] text-on-deep-muted">
@@ -169,7 +169,7 @@ export default function PrivacidadPage() {
                   { name: 'Amazon Web Services', text: 'Hospeda la aplicación y la base de datos en servidores en Estados Unidos.' },
                 ].map((partner) => (
                   <RevealItem as="li" key={partner.name} className="rounded-2xl border border-line bg-band p-4">
-                    <p className="font-display text-[1.125rem] font-bold">{partner.name}</p>
+                    <p className="font-brand text-[1.125rem] font-semibold">{partner.name}</p>
                     <p className="mt-1 text-[0.9375rem] text-muted">{partner.text}</p>
                   </RevealItem>
                 ))}
@@ -189,7 +189,7 @@ export default function PrivacidadPage() {
                   { letter: 'O', word: 'Oponerte', tone: 'bg-[#fdf3dc] text-[#8a5a00]' },
                 ].map((right) => (
                   <RevealItem as="li" key={right.letter} className={`rounded-2xl p-4 ${right.tone}`}>
-                    <span aria-hidden="true" className="block font-display text-[2.25rem] font-extrabold leading-none">
+                    <span aria-hidden="true" className="block font-brand text-[2.25rem] font-semibold leading-none">
                       {right.letter}
                     </span>
                     <span className="mt-2 block font-semibold">{right.word}</span>
@@ -252,8 +252,8 @@ function Section({ id, children }: { id: SectionId; children: ReactNode }) {
           {icon}
         </span>
         <div>
-          <p className="font-tech text-[0.75rem] tabular-nums text-pine">{String(index + 1).padStart(2, '0')}</p>
-          <h2 className="font-display text-[1.375rem] font-bold leading-tight tracking-[-0.015em]">{title}</h2>
+          <p className="font-figures text-[0.75rem] tabular-nums text-pine">{String(index + 1).padStart(2, '0')}</p>
+          <h2 className="font-brand text-[1.375rem] font-semibold leading-tight tracking-[-0.025em]">{title}</h2>
         </div>
       </div>
       <div className="mt-5 grid gap-4 text-ink/85">{children}</div>

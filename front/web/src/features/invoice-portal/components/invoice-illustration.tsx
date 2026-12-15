@@ -72,12 +72,12 @@ function Scene() {
       >
         <p className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-[#5d6268]">Comprobante</p>
         <p className="mt-1 text-[0.8125rem] font-semibold">Barbería El Faro</p>
-        <div className="mt-2 flex justify-between border-t border-dashed border-black/15 pt-2 font-tech text-[0.75rem] tabular-nums">
+        <div className="mt-2 flex justify-between border-t border-dashed border-black/15 pt-2 font-figures text-[0.75rem] tabular-nums">
           <span className="text-[#5d6268]">Corte de pelo</span>
           <span>$150.00</span>
         </div>
         <p className="mt-3 text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-[#5d6268]">Código de factura</p>
-        <p className="mt-1 h-7 rounded-md bg-[#e7f6ef] px-2 py-1 font-tech text-[0.9375rem] font-semibold tracking-[0.14em] text-[#047857]">
+        <p className="mt-1 h-7 rounded-md bg-[#e7f6ef] px-2 py-1 font-figures text-[0.9375rem] font-semibold tracking-[0.14em] text-[#047857]">
           {code.slice(0, shown)}
           {stage === 1 && shown < code.length && <span className="ml-0.5 inline-block h-3.5 w-px animate-pulse bg-[#047857] align-middle" />}
         </p>
@@ -144,14 +144,14 @@ function Scene() {
           ))}
         </div>
         <div className="mt-3 flex items-end justify-between border-t border-line pt-2">
-          <span className="font-tech text-[0.6875rem] tracking-[0.1em] text-muted">{code}</span>
-          <span className="font-tech text-[1rem] font-semibold tabular-nums">$150.00</span>
+          <span className="font-figures text-[0.6875rem] tracking-[0.1em] text-muted">{code}</span>
+          <span className="font-figures text-[1rem] font-semibold tabular-nums">$150.00</span>
         </div>
         <div className="mt-3 flex gap-2">
           {['PDF', 'XML'].map((f, i) => (
             <m.span
               key={f}
-              className="rounded-md bg-pine-soft px-2.5 py-1 font-tech text-[0.6875rem] font-semibold text-pine"
+              className="rounded-md bg-pine-soft px-2.5 py-1 font-figures text-[0.6875rem] font-semibold text-pine"
               initial={false}
               animate={stage >= 4 ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
               transition={{ delay: stage >= 4 ? 0.2 + i * 0.1 : 0, type: 'spring', stiffness: 380, damping: 24 }}
