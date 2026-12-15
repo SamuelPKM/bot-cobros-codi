@@ -106,15 +106,15 @@ export function DemoChat() {
         ref={list}
         aria-label="Conversación"
         aria-live="polite"
-        className="flex h-[28rem] flex-col gap-2 overflow-y-auto rounded-lg border border-zinc-200 bg-zinc-50 p-3"
+        className="flex h-[28rem] flex-col gap-2 overflow-y-auto rounded-3xl bg-band p-4 ring-1 ring-line"
       >
         {messages.map((message) => (
           <li
             key={message.id}
-            className={`max-w-[85%] whitespace-pre-line rounded-lg px-3 py-2 text-sm ${
+            className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[0.9375rem] leading-snug ${
               message.sender === 'visitor'
-                ? 'self-end bg-emerald-700 text-white'
-                : 'self-start bg-white text-zinc-900 shadow-sm'
+                ? 'self-end rounded-br-md bg-pine text-paper'
+                : 'self-start rounded-bl-md bg-card text-ink shadow-sm ring-1 ring-line'
             }`}
           >
             {chatSegments(message.text).map((segment, i) =>
@@ -127,7 +127,7 @@ export function DemoChat() {
                 alt="QR CoDi para pagar"
                 width={200}
                 height={200}
-                className="mt-2 rounded border border-zinc-200 bg-white"
+                className="mt-2 rounded-xl border border-line bg-white"
               />
             )}
             {message.url && (
@@ -156,7 +156,7 @@ export function DemoChat() {
           maxLength={300}
           autoComplete="off"
           placeholder="qr 0.01 prueba"
-          className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-zinc-900 focus:ring-2 focus:ring-emerald-600"
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-card px-4 py-2.5 text-ink outline-none transition placeholder:text-muted/70 hover:border-ink/30 focus:border-pine focus:ring-3 focus:ring-pine/20"
         />
         <button type="submit" disabled={sending} className={primaryButton}>
           Enviar
