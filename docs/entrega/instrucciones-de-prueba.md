@@ -8,7 +8,7 @@ Cóbrale permite a un negocio cobrar con CoDi escribiendo un mensaje o desde una
 
 ## Antes de empezar
 
-- Los cobros son **reales**: usan el ambiente productivo de pey. El dinero llega a la cuenta del negocio de demostración del equipo y no se devuelve, así que prueba con **$0.01**. La cuenta de prueba y la demo no aceptan más de $1.00 por cobro.
+- Los cobros son **reales**: usan el ambiente productivo de pey. El dinero llega a la cuenta del negocio de demostración del equipo y no se devuelve, así que prueba con **$0.01**. La demo de chat no acepta más de $1.00 por cobro.
 - Para el cobro al celular necesitas un número con CoDi activo en la app de tu banco.
 - Para el QR necesitas una app bancaria que escanee códigos CoDi. Si solo tienes un dispositivo, abre el sitio en una computadora y escanea con tu celular.
 
@@ -45,7 +45,7 @@ La demo pública **no manda cobros push** (`cobra 0.01 a <celular>` responde que
 
 ## Qué más puedes probar
 
-- Un monto mayor a $1.00: se rechaza con el tope.
+- En la demo de chat, un monto mayor a $1.00: se rechaza con el tope.
 - Un teléfono con lada o espacios (`+52 55 1234 5678`): se entiende igual.
 - Por WhatsApp, enviar dos veces "sí": no se manda un segundo cobro.
 - Abrir el enlace de un cobro de otro negocio, o de otro vendedor siendo vendedor: no se muestra.
