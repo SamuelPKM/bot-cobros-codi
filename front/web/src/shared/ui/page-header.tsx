@@ -16,8 +16,8 @@ export function PageHeader({ title, description, actions, back }: PageHeaderProp
       {back}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-          {description && <p className="mt-1 max-w-2xl text-sm text-zinc-500">{description}</p>}
+          <h1 className="text-[clamp(1.75rem,3vw,2.25rem)] font-semibold leading-tight tracking-[-0.035em] text-ink">{title}</h1>
+          {description && <p className="mt-1.5 max-w-2xl text-[0.9375rem] text-muted">{description}</p>}
         </div>
         {actions}
       </div>

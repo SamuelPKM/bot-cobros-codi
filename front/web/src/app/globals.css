@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-hanken), "Segoe UI", system-ui, sans-serif;
 }
 
 /* Flotado suave de la ilustración de la pantalla de entrada (solo con motion-safe). */
@@ -21,9 +21,10 @@
 }
 
 /*
- * Colores y tipografías de la página de inicio (la landing). Cada color apunta a una
- * variable que define src/features/landing/landing.css para el tema claro y el oscuro,
- * así que una clase como `bg-paper` cambia sola con el tema. Solo existen dentro de `.landing`.
+ * Colores y tipografías de Cóbrale, los mismos en toda la web (landing, entrada, panel...).
+ * Cada color apunta a una variable de abajo, con su valor en tema claro y en oscuro, así
+ * que una clase como `bg-paper` cambia sola con el tema. El oscuro solo se aplica dentro
+ * de un contenedor `.landing` con data-theme="dark" (lo pone ThemeScript).
  */
 @theme inline {
   --color-paper: var(--l-paper);
@@ -49,8 +50,8 @@
   --font-text: var(--font-instrument), "Segoe UI", system-ui, sans-serif;
   --font-tech: var(--font-jetbrains), ui-monospace, Consolas, monospace;
 
-  /* La página de inicio: Hanken Grotesk para todo y DM Mono para montos, claves y comandos
-     (las carga landing-page.tsx con next/font). */
+  /* Las letras de Cóbrale: Hanken Grotesk para todo y DM Mono para montos, claves y
+     comandos (las carga src/app/layout.tsx con next/font). */
   --font-brand: var(--font-hanken), "Segoe UI", system-ui, sans-serif;
   --font-figures: var(--font-dmmono), ui-monospace, Consolas, monospace;
 
@@ -59,8 +60,65 @@
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+/* Valores de los colores: claro por defecto en toda la web; oscuro donde se eligió. */
+:root,
+.landing {
+  --l-paper: #fcfdfc;
+  --l-card: #ffffff;
+  --l-ink: #0f241d;
+  --l-muted: #55675f;
+  --l-line: #e2e9e5;
+  --l-pine: #047857;
+  --l-pine-soft: #e7f6ef;
+  --l-band: #f1f8f4;
+  --l-lime: #4d7c0f;
+  --l-lime-dot: #bef264;
+  --l-lime-soft: #eefad6;
+  --l-bubble: #e3f5ec;
+  --l-paid: #047857;
+  --l-pending: #a16207;
+  --l-expired: #9f3a2c;
+  /* Banda oscura (Cómo funciona y el cierre): el punto fuerte de la página en los dos temas. */
+  --l-deep: #0f2a21;
+  --l-on-deep: #eef7f2;
+  --l-on-deep-muted: #a9c6b8;
+  color-scheme: light;
+}
+
+.landing[data-theme='dark'] {
+  --l-paper: #0b1612;
+  --l-card: #12201a;
+  --l-ink: #e6eee9;
+  --l-muted: #95a79f;
+  --l-line: #23352e;
+  --l-pine: #5bbf95;
+  --l-pine-soft: #153027;
+  --l-band: #0f201a;
+  --l-lime: #bef264;
+  --l-lime-soft: #23321a;
+  --l-bubble: #1a3a2d;
+  --l-paid: #4ade80;
+  --l-pending: #facc15;
+  --l-expired: #f0907f;
+  --l-deep: #133b2e;
+  --l-on-deep: #eef7f2;
+  --l-on-deep-muted: #b0cdbf;
+  color-scheme: dark;
+}
+
+/* Botón de tema: luna en claro, sol en oscuro. */
+.landing .theme-sun {
+  display: none;
+}
+.landing[data-theme='dark'] .theme-sun {
+  display: block;
+}
+.landing[data-theme='dark'] .theme-moon {
+  display: none;
+}
+
 body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-hanken), "Segoe UI", system-ui, sans-serif;
 }
 
 /*

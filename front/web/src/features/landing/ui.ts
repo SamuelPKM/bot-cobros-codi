@@ -1,6 +1,6 @@
 // Clases de Tailwind de la página de inicio. Los colores (`paper`, `ink`, `pine`...) cambian
-// solos con el tema (landing.css); las letras son `font-brand` y `font-figures` (globals.css).
-// /facturar sigue usando styles.ts.
+// solos con el tema; colores y letras (`font-brand`, `font-figures`) están en globals.css.
+// Los botones del resto de la web están en shared/ui/styles.ts, con la misma forma.
 
 /** Contenedor de cada sección: 76rem de ancho, con margen que respeta la muesca del celular. */
 export const container =

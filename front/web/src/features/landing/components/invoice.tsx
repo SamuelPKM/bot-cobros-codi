@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { invoice, methods, routes } from '../content';
+import { invoice, methods, routes, siteDomain } from '../content';
 import { container, lede } from '../ui';
 import { BrowserFrame } from './browser-frame';
 import { ArrowRightIcon, CheckIcon } from './icons';
@@ -57,7 +57,7 @@ export function Invoice() {
         <div className="grid gap-8 sm:grid-cols-[minmax(0,12.5rem)_minmax(0,1fr)] sm:items-center sm:gap-8 lg:col-span-7 lg:row-start-1 lg:self-center xl:gap-10">
           <Reveal className="sm:order-2">
             <BrowserFrame
-              url="cobrale.mx/facturar"
+              url={`${siteDomain}/facturar`}
               label="La página de facturación: el cliente escribe el código H3TZ8PWD, captura su RFC, régimen y uso del CFDI, y descarga su factura en PDF y XML"
             >
               <InvoiceDemo />

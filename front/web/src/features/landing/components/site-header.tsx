@@ -6,8 +6,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { LogoMark } from '@/shared/ui/logo';
 import { mainAction, routes } from '../content';
 import { duration, ease } from '../motion';
-import { buttonPrimary, container } from '../ui';
-import { ThemeToggle } from './theme-toggle';
+import { buttonArrow, buttonPrimary, container } from '../ui';
+import { ThemeToggle } from '@/shared/ui/theme-toggle';
+import { ArrowRightIcon } from './icons';
+import { useSignedIn } from './use-signed-in';
 
 interface SiteHeaderProps {
   links: { href: string; label: string }[];
@@ -45,7 +47,8 @@ function useActiveSection(ids: string[]) {
 /**
  * La barra de arriba. Transparente sobre la portada; al bajar toma fondo y borde. Debajo
  * corre una línea con el avance de la lectura, y el enlace de la sección a la vista queda
- * marcado. Abajo de 1024 px los enlaces, Entrar y el tema pasan a un menú.
+ * marcado. Abajo de 1024 px los enlaces, Entrar y el tema pasan a un menú. Con la sesión
+ * iniciada, Entrar y Registrar se cambian por un aviso y el botón para volver al panel.
  */
 export function SiteHeader({ links }: SiteHeaderProps) {
   const { scrollY, scrollYProgress } = useScroll();
@@ -57,6 +60,7 @@ export function SiteHeader({ links }: SiteHeaderProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const [ids] = useState(() => links.map((link) => link.href.slice(1)));
   const active = useActiveSection(ids);
+  const signedIn = useSignedIn();
 
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 12));
 
@@ -135,17 +139,36 @@ export function SiteHeader({ links }: SiteHeaderProps) {
           <span className="hidden xl:contents">
             <ThemeToggle />
           </span>
-          <Link href={routes.login} className="hidden min-h-11 items-center px-2 text-[0.9375rem] font-semibold hover:text-pine sm:flex">
-            Entrar
-          </Link>
-          <Link href={routes.register} aria-label={mainAction} className={`${buttonPrimary} min-h-11! gap-2! px-4! text-[0.9375rem]!`}>
-            <span aria-hidden="true" className="sm:hidden">
-              Registrarme
-            </span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              {mainAction}
-            </span>
-          </Link>
+          {signedIn ? (
+            <>
+              <span className="hidden items-center gap-2 whitespace-nowrap px-2 text-[0.875rem] font-semibold text-muted sm:flex">
+                <span aria-hidden="true" className="relative flex size-2.5">
+                  <span className="absolute inset-0 rounded-full bg-paid/40 motion-safe:animate-ping" />
+                  <span className="relative size-2.5 rounded-full bg-paid" />
+                </span>
+                Sesión iniciada
+              </span>
+              <Link href={routes.panel} className={`${buttonPrimary} min-h-11! gap-2! px-4! text-[0.9375rem]!`}>
+                <span className="sm:hidden">Mi panel</span>
+                <span className="hidden sm:inline">Ir a mi panel</span>
+                <ArrowRightIcon className={buttonArrow} />
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href={routes.login} className="hidden min-h-11 items-center px-2 text-[0.9375rem] font-semibold hover:text-pine sm:flex">
+                Entrar
+              </Link>
+              <Link href={routes.register} aria-label={mainAction} className={`${buttonPrimary} min-h-11! gap-2! px-4! text-[0.9375rem]!`}>
+                <span aria-hidden="true" className="sm:hidden">
+                  Registrarme
+                </span>
+                <span aria-hidden="true" className="hidden sm:inline">
+                  {mainAction}
+                </span>
+              </Link>
+            </>
+          )}
           <button
             ref={toggleRef}
             type="button"
@@ -202,9 +225,16 @@ export function SiteHeader({ links }: SiteHeaderProps) {
                 </a>
               ))}
               <div className="flex items-center justify-between gap-4 pt-3">
-                <Link href={routes.login} className="flex min-h-11 items-center font-semibold hover:text-pine">
-                  Entrar
-                </Link>
+                {signedIn ? (
+                  <Link href={routes.panel} className="flex min-h-11 items-center gap-2 font-semibold text-pine">
+                    <span aria-hidden="true" className="size-2 rounded-full bg-paid" />
+                    Sesión iniciada · Ir a mi panel
+                  </Link>
+                ) : (
+                  <Link href={routes.login} className="flex min-h-11 items-center font-semibold hover:text-pine">
+                    Entrar
+                  </Link>
+                )}
                 <span className="flex items-center gap-3 text-sm text-muted">
                   Tema
                   <ThemeToggle />

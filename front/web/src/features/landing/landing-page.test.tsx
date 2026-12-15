@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { RichText } from './components/rich-text';
 import { LandingPage } from './landing-page';
@@ -31,6 +31,21 @@ const plan = {
 };
 
 describe('LandingPage', () => {
+  it('con la sesión iniciada, la barra avisa y lleva al panel en lugar de Entrar', async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn(async () => Response.json({ signedIn: true })) as typeof fetch;
+    try {
+      render(<LandingPage pricing={null} contact={null} showPending={false} />);
+      expect(await screen.findByRole('link', { name: /Ir a mi panel/ })).toHaveAttribute('href', '/panel');
+      expect(screen.getByText('Sesión iniciada')).toBeInTheDocument();
+      const banner = screen.getByRole('banner');
+      expect(within(banner).queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument();
+      expect(globalThis.fetch).toHaveBeenCalledWith('/api/sesion', expect.anything());
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
   it('muestra el mensaje principal y lleva a registro y a la demo', () => {
     render(<LandingPage pricing={null} contact={null} showPending={false} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Cobra con un mensaje. Te pagan desde su banco.');

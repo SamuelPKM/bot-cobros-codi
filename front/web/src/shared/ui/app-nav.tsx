@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentType, SVGProps } from 'react';
 import { HelpIcon, HomeIcon, InvoiceIcon, PlusIcon, QrIcon, ReceiptIcon, SettingsIcon, TeamIcon } from './icons';
+import { primaryButton } from './styles';
 
 interface NavItem {
   href: string;
@@ -41,7 +42,7 @@ export function SideNav({ isAdmin }: { isAdmin: boolean }) {
     <nav aria-label="Principal" className="flex flex-col gap-1">
       <Link
         href="/panel/cobros/nuevo"
-        className="mb-4 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 font-semibold text-white shadow-sm shadow-emerald-900/20 transition hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:outline-none"
+        className={`mb-4 w-full ${primaryButton}`}
       >
         <PlusIcon className="h-5 w-5" />
         Cobrar
@@ -53,11 +54,11 @@ export function SideNav({ isAdmin }: { isAdmin: boolean }) {
             key={href}
             href={href}
             aria-current={active ? 'page' : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-              active ? 'bg-emerald-50 text-emerald-800' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+            className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
+              active ? 'bg-pine-soft font-semibold text-pine' : 'text-muted hover:bg-band hover:text-ink'
             }`}
           >
-            <ItemIcon className={`h-5 w-5 ${active ? 'text-emerald-700' : 'text-zinc-400'}`} />
+            <ItemIcon className={`h-5 w-5 ${active ? 'text-pine' : 'text-muted/70'}`} />
             {label}
           </Link>
         );
@@ -79,7 +80,7 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
         href={href}
         aria-current={active ? 'page' : undefined}
         className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-          active ? 'text-emerald-700' : 'text-zinc-500'
+          active ? 'text-pine' : 'text-muted'
         }`}
       >
         <ItemIcon className="h-6 w-6" />
@@ -90,13 +91,13 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-20 flex items-end border-t border-zinc-200 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 flex items-end border-t border-line bg-paper/90 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       {items.slice(0, half).map(link)}
       <Link
         href="/panel/cobros/nuevo"
         aria-label="Cobrar"
-        className="mx-1 -mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-900/25 ring-4 ring-white"
+        className="mx-1 -mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-pine text-paper shadow-lg shadow-pine/30 ring-4 ring-paper"
       >
         <PlusIcon className="h-7 w-7" />
       </Link>

@@ -26,12 +26,12 @@ export function RegisterForm() {
         required
       />
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm font-medium text-zinc-800">Giro del negocio</legend>
+        <legend className="mb-1 text-sm font-semibold text-ink">Giro del negocio</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {BUSINESS_TYPE_OPTIONS.map((option) => (
             <label
               key={option.value}
-              className="flex cursor-pointer flex-col gap-0.5 rounded-xl border border-zinc-200 p-3 transition hover:border-zinc-300 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/60 has-[:checked]:ring-1 has-[:checked]:ring-emerald-600 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-emerald-600"
+              className="flex cursor-pointer flex-col gap-0.5 rounded-2xl border border-line bg-card p-3.5 transition hover:border-ink/30 hover:bg-band has-[:checked]:border-pine has-[:checked]:bg-pine-soft has-[:checked]:ring-1 has-[:checked]:ring-pine has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pine"
             >
               <input
                 type="radio"
@@ -40,12 +40,12 @@ export function RegisterForm() {
                 defaultChecked={values.businessType === option.value}
                 className="sr-only"
               />
-              <span className="font-medium text-zinc-900">{option.label}</span>
-              <span className="text-xs text-zinc-500">{option.hint}</span>
+              <span className="font-semibold text-ink">{option.label}</span>
+              <span className="text-[0.8125rem] text-muted">{option.hint}</span>
             </label>
           ))}
         </div>
-        {errors.businessType && <p className="text-sm text-red-700">{errors.businessType}</p>}
+        {errors.businessType && <p className="text-sm text-expired">{errors.businessType}</p>}
       </fieldset>
       <TextField
         label="Tu nombre"
@@ -85,13 +85,13 @@ export function RegisterForm() {
           error={errors.peyApiKey}
           required
         />
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-muted">
           La creas en{' '}
           <a
             href="https://portal.pey.mx"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-emerald-700 underline"
+            className="font-semibold text-pine underline underline-offset-4"
           >
             portal.pey.mx
           </a>{' '}

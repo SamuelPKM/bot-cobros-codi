@@ -4,6 +4,7 @@ import { m, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useRef } from 'react';
 import { BrowserFrame } from './browser-frame';
 import { PhoneFrame } from './phone-frame';
+import { siteDomain } from '../content';
 import { AppScreen, Shot, shots } from './shot';
 
 /**
@@ -23,7 +24,7 @@ export function ChannelsStage() {
   return (
     <div ref={ref} className="relative mx-auto max-w-[68rem] px-[13%] pb-10 pt-6 md:px-[15%]">
       <BrowserFrame
-        url="cobrale.mx"
+        url={siteDomain}
         label="El inicio del panel web de Cóbrale: cobrado hoy, últimos 7 días, ticket promedio, cobrado por día, cómo te pagan, últimos cobros y el equipo de hoy."
       >
         <Shot shot={shots.panelInicio} sizes="(min-width: 1280px) 760px, 74vw" />

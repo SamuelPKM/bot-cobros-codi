@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { RegisterForm } from '@/features/businesses/components/register-form';
 import { AuthShell } from '@/shared/ui/auth-shell';
+import { textLink } from '@/shared/ui/styles';
 
 export const metadata: Metadata = { title: 'Registra tu negocio · Cóbrale' };
 
@@ -13,16 +14,16 @@ export default function RegistroPage() {
       footer={
         <>
           ¿Ya tienes cuenta?{' '}
-          <Link href="/entrar" className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+          <Link href="/entrar" className={textLink}>
             Entrar
           </Link>
         </>
       }
     >
       <RegisterForm />
-      <p className="mt-4 text-xs text-zinc-500">
+      <p className="mt-4 text-sm text-muted">
         Al crear tu cuenta aceptas el{' '}
-        <Link href="/privacidad" className="underline hover:text-zinc-700">
+        <Link href="/privacidad" className="underline underline-offset-4 hover:text-ink">
           aviso de privacidad
         </Link>
         .

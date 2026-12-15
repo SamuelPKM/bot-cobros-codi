@@ -4,7 +4,9 @@ import { Suspense } from 'react';
 import { AcceptInvitationForm } from '@/features/invitations/components/accept-invitation-form';
 import { getInvitationPreview } from '@/features/invitations/services/invitations.service';
 import { formatDateTime } from '@/shared/format/format';
+import { AuthShell } from '@/shared/ui/auth-shell';
 import { ROLE_LABELS } from '@/shared/ui/role-options';
+import { textLink } from '@/shared/ui/styles';
 
 export const metadata: Metadata = {
   title: 'Únete al equipo · Cóbrale',
@@ -15,11 +17,11 @@ export const metadata: Metadata = {
 
 export default function InvitacionPage({ params }: PageProps<'/invitacion/[token]'>) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
-      <Suspense fallback={<p className="text-zinc-600">Cargando…</p>}>
+    <AuthShell>
+      <Suspense fallback={<p className="text-muted">Cargando…</p>}>
         <Invitation params={params} />
       </Suspense>
-    </main>
+    </AuthShell>
   );
 }
 
@@ -30,10 +32,10 @@ async function Invitation({ params }: { params: PageProps<'/invitacion/[token]'>
   if (!lookup.ok)
     return (
       <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-semibold text-zinc-900">Esta invitación ya no sirve</h1>
+        <h1 className="text-[2rem] font-semibold leading-[1.05] tracking-[-0.04em] text-balance">Esta invitación ya no sirve</h1>
         {/* La API ya explica qué pasó y que se pida otra. */}
-        <p className="text-zinc-700">{lookup.message.replace(/\.?$/, '.')}</p>
-        <Link href="/entrar" className="font-medium text-emerald-800 underline">
+        <p className="text-muted">{lookup.message.replace(/\.?$/, '.')}</p>
+        <Link href="/entrar" className={textLink}>
           Ya tengo cuenta: entrar
         </Link>
       </div>
@@ -42,9 +44,9 @@ async function Invitation({ params }: { params: PageProps<'/invitacion/[token]'>
   const { invitation } = lookup;
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold text-zinc-900">Únete a {invitation.businessName}</h1>
-        <p className="text-sm text-zinc-600">
+      <div className="mb-7 flex flex-col gap-2">
+        <h1 className="text-[2rem] font-semibold leading-[1.05] tracking-[-0.04em] text-balance">Únete a {invitation.businessName}</h1>
+        <p className="text-[0.9375rem] text-muted">
           Entrarás como {ROLE_LABELS[invitation.role].toLowerCase()}. La invitación vence el{' '}
           {formatDateTime(invitation.expiresAt)}.
         </p>

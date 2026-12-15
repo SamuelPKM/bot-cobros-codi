@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE } from '@/features/auth/constants/session.constants';
 import { sessionRoute } from '@/features/auth/policies/session-route.policy';
 
-/** Con sesión, el inicio y Entrar llevan al panel; sin sesión, el panel lleva a Entrar. */
+/** Con sesión, Entrar y Registro llevan al panel; sin sesión, el panel lleva a Entrar. */
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const route = sessionRoute(pathname, searchParams, request.cookies.get(SESSION_COOKIE)?.value);
@@ -15,4 +15,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/', '/entrar', '/registro', '/panel/:path*'] };
+export const config = { matcher: ['/entrar', '/registro', '/panel/:path*'] };
