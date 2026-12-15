@@ -24,7 +24,7 @@ export function InvoiceReady({
           {email ? `También la mandamos a ${email}. ` : ''}Si no llega, revisa tu correo no deseado o descárgala aquí.
         </p>
       ) : null}
-      <dl className="grid gap-2 font-tech text-sm tabular-nums">
+      <dl className="grid gap-2 font-figures text-sm tabular-nums">
         <div className="grid gap-0.5">
           <dt className="text-[0.7rem] uppercase tracking-[0.08em] text-muted">Folio fiscal (UUID)</dt>
           <dd className="break-all">{invoice.uuid}</dd>

@@ -8,9 +8,9 @@ export const wrap =
 /** Espacio vertical de una sección. */
 export const section = 'py-14 md:py-20';
 
-export const h2 = 'font-display text-[clamp(2rem,4.2vw,3rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-balance';
+export const h2 = 'font-brand text-[clamp(2rem,4.2vw,3rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-balance';
 
-export const h3 = 'font-display text-xl font-bold leading-tight tracking-[-0.01em] text-balance';
+export const h3 = 'font-brand text-xl font-semibold leading-tight tracking-[-0.01em] text-balance';
 
 export const lede = 'max-w-[38rem] text-lg text-muted';
 

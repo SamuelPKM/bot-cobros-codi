@@ -18,7 +18,7 @@ export default function PublicHelpPage({ searchParams }: PageProps<'/ayuda'>) {
         <Logo />
       </Link>
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-bold tracking-tight">¿Te ayudamos?</h1>
+        <h1 className="font-brand text-3xl font-semibold tracking-[-0.035em]">¿Te ayudamos?</h1>
         <p className="text-muted">
           Si ya tienes cuenta,{' '}
           <Link href="/entrar" className="font-semibold underline">

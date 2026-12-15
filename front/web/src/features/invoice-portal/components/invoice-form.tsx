@@ -63,7 +63,7 @@ export function InvoiceForm({ code, catalogs }: { code: string; catalogs: Invoic
           placeholder="PELA800101AB1"
           aria-invalid={Boolean(errors.taxId)}
           aria-describedby={describedBy('taxId') ?? 'taxId-hint'}
-          className={`${input} font-tech uppercase tracking-[0.06em]`}
+          className={`${input} font-figures uppercase tracking-[0.06em]`}
         />
         <span id="taxId-hint" className={fieldHint}>
           {persona === 'fisica'
@@ -147,7 +147,7 @@ export function InvoiceForm({ code, catalogs }: { code: string; catalogs: Invoic
             placeholder="44940"
             aria-invalid={Boolean(errors.zip)}
             aria-describedby={describedBy('zip')}
-            className={`${input} font-tech tabular-nums`}
+            className={`${input} font-figures tabular-nums`}
           />
           <FieldError id="zip-error" message={errors.zip} />
         </label>
