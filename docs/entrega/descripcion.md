@@ -47,4 +47,3 @@ El comerciante no instala nada: usa el chat de todos los días. El dinero llega 
 ## Demo
 
 - Web: https://18-226-109-208.sslip.io (demo de chat sin cuenta en `/demo`, cobros reales de hasta $1.00).
-- Video de 3 minutos: [ENLACE].
