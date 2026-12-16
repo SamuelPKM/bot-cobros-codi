@@ -34,7 +34,7 @@ export interface Contact {
 export const pricing: Plan | null = null;
 
 /** Contacto para dudas antes de registrarse. `null` mientras no haya datos. */
-export const contact: Contact | null = null;
+export const contact: Contact | null = { email: 'sj.ramosandrade@outlook.com' };
 
 /** Lo que el precio incluye cuando `pricing` todavía no está definido (vista en desarrollo). */
 export const defaultIncludes = [

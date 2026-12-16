@@ -9,14 +9,14 @@ import { LogoMark } from '@/shared/ui/logo';
 
 export const metadata: Metadata = { title: 'Aviso de privacidad · Cóbrale' };
 
-// ANTES DE PUBLICAR: llena estos datos con los del responsable real (la
-// persona del equipo titular de las credenciales de pey).
+// Responsable: la persona del equipo titular de las credenciales de pey.
 const RESPONSIBLE = {
-  name: '[NOMBRE COMPLETO DEL RESPONSABLE]',
-  address: '[DOMICILIO PARA OÍR Y RECIBIR NOTIFICACIONES]',
-  email: '[CORREO DE CONTACTO PARA PRIVACIDAD]',
+  name: 'Samuel Jesus Ramos Andrade',
+  address:
+    'Calle 1 de Mayo No. 10, Col. San Pedro Ahuacatlan, San Pedro Ahuacatlan, San Juan del Río, Querétaro, C.P. 76810',
+  email: 'sj.ramosandrade@outlook.com',
 };
-const UPDATED_AT = '24 de noviembre de 2026';
+const UPDATED_AT = '15 de diciembre de 2026';
 
 const sections = [
   { id: 'responsable', title: 'Quién es el responsable', icon: '🏢' },
