@@ -34,7 +34,10 @@ export interface Contact {
 export const pricing: Plan | null = null;
 
 /** Contacto para dudas antes de registrarse. `null` mientras no haya datos. */
-export const contact: Contact | null = { email: 'sj.ramosandrade@outlook.com' };
+export const contact: Contact | null = {
+  whatsapp: '456 117 4954',
+  email: 'sj.ramosandrade@outlook.com',
+};
 
 /** Lo que el precio incluye cuando `pricing` todavía no está definido (vista en desarrollo). */
 export const defaultIncludes = [
