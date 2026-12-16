@@ -2,6 +2,7 @@
 
 Cóbrale permite a un negocio cobrar con CoDi escribiendo un mensaje o desde una web sencilla. Se prueba sin instalar nada: en el **panel web** con una cuenta de prueba, en la **demo de chat**, que funciona igual que el bot de WhatsApp, y en una **tienda WooCommerce** con nuestro plugin «CoDi con pey».
 
+- **Video de presentación:** https://cobrale-entrega-video.s3.us-east-2.amazonaws.com/PresentacionCobrale.mp4
 - **Sitio:** https://18-226-109-208.sslip.io
 - **Cuenta de prueba del panel:** `samramos01` / `U34709576o/`
 - **Demo de chat, sin cuenta:** https://18-226-109-208.sslip.io/demo

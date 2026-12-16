@@ -4,6 +4,8 @@
 
 **Cóbrale: cobra con CoDi escribiendo un mensaje.**
 
+**Video:** https://cobrale-entrega-video.s3.us-east-2.amazonaws.com/PresentacionCobrale.mp4
+
 ## El problema
 
 Una barbería, una fonda o un plomero cobran en efectivo o con transferencias que revisan a mano; las terminales cobran comisión y renta. CoDi es gratis e instantáneo, pero cobrar con CoDi todavía no es tan fácil como mandar un mensaje.

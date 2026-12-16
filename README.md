@@ -4,6 +4,7 @@
 Push al celular, QR o liga de pago desde WhatsApp, la web o la app. El dinero llega directo a la cuenta del negocio, sin terminal y sin comisión.</p>
 
 <p align="center">
+  <a href="https://cobrale-entrega-video.s3.us-east-2.amazonaws.com/PresentacionCobrale.mp4">Video</a> ·
   <a href="https://18-226-109-208.sslip.io">Sitio en producción</a> ·
   <a href="https://18-226-109-208.sslip.io/demo">Demo sin cuenta</a> ·
   <a href="docs/entrega/presentacion-cobrale.pdf">Presentación (PDF)</a> ·
@@ -200,6 +201,7 @@ Diagramas completos (módulos, viaje de un cobro, estados, datos, roles, WhatsAp
 
 ## 7. Pruébalo
 
+- **Video de presentación:** https://cobrale-entrega-video.s3.us-east-2.amazonaws.com/PresentacionCobrale.mp4
 - **Demo de chat sin cuenta:** https://18-226-109-208.sslip.io/demo (QR y liga reales de hasta $1.00).
 - **Panel con cuenta de prueba y paso a paso:** [docs/entrega/instrucciones-de-prueba.md](docs/entrega/instrucciones-de-prueba.md).
 - **Tienda WooCommerce con el plugin:** https://3-132-229-176.sslip.io/tienda/ (pedidos reales desde $5 MXN, pago con QR CoDi).
@@ -261,7 +263,7 @@ Una instancia EC2 con la API y la web en Docker detrás de Caddy, Postgres en RD
 ### Documentación
 
 - [Arquitectura y diagramas](docs/arquitectura.md) · [Deploy en AWS](docs/deploy-aws.md) · [API de facturación pública](backend/docs/api-facturacion-publica.md)
-- Entrega: [descripción](docs/entrega/descripcion.md) · [instrucciones de prueba](docs/entrega/instrucciones-de-prueba.md) · [declaración de componentes](docs/entrega/declaracion-componentes.md) · [presentación (PDF)](docs/entrega/presentacion-cobrale.pdf) · [esta documentación en PDF](docs/entrega/documentacion-cobrale.pdf) · [guion del video](docs/entrega/guion-video.md)
+- Entrega: [descripción](docs/entrega/descripcion.md) · [instrucciones de prueba](docs/entrega/instrucciones-de-prueba.md) · [declaración de componentes](docs/entrega/declaracion-componentes.md) · [presentación (PDF)](docs/entrega/presentacion-cobrale.pdf) · [esta documentación en PDF](docs/entrega/documentacion-cobrale.pdf) · [video](https://cobrale-entrega-video.s3.us-east-2.amazonaws.com/PresentacionCobrale.mp4) · [guion del video](docs/entrega/guion-video.md)
 
 ## Equipo
 
