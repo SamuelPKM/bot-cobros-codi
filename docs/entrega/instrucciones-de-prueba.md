@@ -1,10 +1,12 @@
 # Instrucciones para probar el proyecto
 
-Cóbrale permite a un negocio cobrar con CoDi escribiendo un mensaje o desde una web sencilla. Se prueba sin instalar nada, de dos formas: en el **panel web** con una cuenta de prueba, o en la **demo de chat**, que funciona igual que el bot de WhatsApp.
+Cóbrale permite a un negocio cobrar con CoDi escribiendo un mensaje o desde una web sencilla. Se prueba sin instalar nada: en el **panel web** con una cuenta de prueba, en la **demo de chat**, que funciona igual que el bot de WhatsApp, y en una **tienda WooCommerce** con nuestro plugin «CoDi con pey».
 
 - **Sitio:** https://18-226-109-208.sslip.io
 - **Cuenta de prueba del panel:** `samramos01` / `U34709576o/`
 - **Demo de chat, sin cuenta:** https://18-226-109-208.sslip.io/demo
+- **Tienda WooCommerce con el plugin:** https://3-132-229-176.sslip.io/tienda/
+- **Código del plugin:** https://github.com/SamuelPKM/pey-codi-woocommerce
 
 ## Antes de empezar
 
@@ -43,6 +45,18 @@ Cada visitante tiene su propia conversación: nadie ve ni confirma los cobros de
 
 La demo pública **no manda cobros push** (`cobra 0.01 a <celular>` responde que no está disponible): como no pide cuenta, cualquiera podría mandarle una solicitud de pago al celular de otra persona. El cobro al celular se prueba en el panel con la cuenta de prueba (sección A, paso 2) o por WhatsApp.
 
+## C. Tienda WooCommerce con el plugin «CoDi con pey»
+
+El plugin agrega CoDi como método de pago a cualquier tienda WordPress con WooCommerce. La tienda de prueba ya lo tiene instalado. Los pedidos son reales, desde $5 MXN.
+
+1. Abre https://3-132-229-176.sslip.io/tienda/ y agrega un producto al carrito.
+2. Finaliza la compra y elige **CoDi con pey** como método de pago.
+3. En la página del pedido aparece un QR CoDi. Escanéalo con la app de tu banco y paga: la página se actualiza sola, el pedido pasa a **Procesando** y se descuenta del inventario.
+4. Si no lo pagas, al vencer el pedido se cancela solo y el inventario regresa.
+5. Algunos productos tienen poco inventario (Alebrije: 3, Vainilla: 2): al agotarse ya no se pueden comprar.
+
+El plugin no guarda la API key de pey en WordPress: la cifra un backend en AWS (Lambda, API Gateway, DynamoDB y KMS) que crea el cobro en pey, recibe y verifica el webhook y le avisa a la tienda. Cada minuto revisa los cobros pendientes por si un aviso se pierde.
+
 ## Qué más puedes probar
 
 - En la demo de chat, un monto mayor a $1.00: se rechaza con el tope.
@@ -61,4 +75,6 @@ El panel, el bot de WhatsApp y la demo usan el mismo núcleo de cobros. Cómo us
 - **El sitio tarda en abrir:** puede estar despertando; espera unos segundos.
 - **Llegaste a un límite:** máximo 3 cobros push por hora al mismo celular; en la demo, 10 cobros por hora y 30 mensajes cada 10 minutos. Espera un rato.
 
-Repositorio: https://github.com/SamuelPKM/bot-cobros-codi
+Repositorios:
+- Cóbrale: https://github.com/SamuelPKM/bot-cobros-codi
+- Plugin de WooCommerce: https://github.com/SamuelPKM/pey-codi-woocommerce

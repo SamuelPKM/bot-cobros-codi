@@ -9,7 +9,8 @@ Push al celular, QR o liga de pago desde WhatsApp, la web o la app. El dinero ll
   <a href="docs/entrega/presentacion-cobrale.pdf">Presentación (PDF)</a> ·
   <a href="docs/entrega/documentacion-cobrale.pdf">Documentación (PDF)</a> ·
   <a href="docs/entrega/instrucciones-de-prueba.md">Cómo probarlo</a> ·
-  <a href="https://github.com/SamuelPKM/pey-codi-woocommerce">Plugin de WooCommerce</a>
+  <a href="https://github.com/SamuelPKM/pey-codi-woocommerce">Plugin de WooCommerce</a> ·
+  <a href="https://3-132-229-176.sslip.io/tienda/">Tienda de prueba</a>
 </p>
 
 <p align="center">
@@ -201,6 +202,7 @@ Diagramas completos (módulos, viaje de un cobro, estados, datos, roles, WhatsAp
 
 - **Demo de chat sin cuenta:** https://18-226-109-208.sslip.io/demo (QR y liga reales de hasta $1.00).
 - **Panel con cuenta de prueba y paso a paso:** [docs/entrega/instrucciones-de-prueba.md](docs/entrega/instrucciones-de-prueba.md).
+- **Tienda WooCommerce con el plugin:** https://3-132-229-176.sslip.io/tienda/ (pedidos reales desde $5 MXN, pago con QR CoDi).
 - **Registra tu negocio** con la API key de tu propia cuenta de pey: tus cobros llegan a tu cuenta.
 
 ---
