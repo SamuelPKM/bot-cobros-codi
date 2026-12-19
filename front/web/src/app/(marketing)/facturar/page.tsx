@@ -110,8 +110,10 @@ export default function FacturarPage({ searchParams }: PageProps<'/facturar'>) {
 }
 
 async function Portal({ searchParams }: { searchParams: PageProps<'/facturar'>['searchParams'] }) {
-  const raw = (await searchParams).codigo;
+  const params = await searchParams;
+  const raw = params.codigo;
   const code = cleanCode(typeof raw === 'string' ? raw : '');
+  const downloadFailed = params.descarga === 'error';
   if (!code)
     return (
       <div className="grid gap-5">
@@ -137,6 +139,11 @@ async function Portal({ searchParams }: { searchParams: PageProps<'/facturar'>['
     return (
       <div className="grid gap-6">
         <PortalSteps current={3} />
+        {downloadFailed && (
+          <p role="alert" className="rounded-xl border border-expired/40 bg-card p-4 font-semibold text-expired">
+            No pudimos descargar tu factura por ahora. Intenta de nuevo en unos minutos.
+          </p>
+        )}
         <PurchaseSummary purchase={purchase} />
         <InvoiceReady code={purchase.code} invoice={purchase.invoice} alreadyInvoiced />
       </div>

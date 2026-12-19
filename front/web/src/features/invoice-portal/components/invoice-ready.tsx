@@ -41,10 +41,11 @@ export function InvoiceReady({
         </div>
       </dl>
       <div className="flex flex-wrap gap-3">
-        <a href={`${base}/pdf`} download className={primaryButton}>
+        {/* Sin `download`: la ruta ya responde como adjunto y, si falla, regresa a esta página con el aviso. */}
+        <a href={`${base}/pdf`} className={primaryButton}>
           Descargar PDF
         </a>
-        <a href={`${base}/xml`} download className={ghostButton}>
+        <a href={`${base}/xml`} className={ghostButton}>
           Descargar XML
         </a>
       </div>

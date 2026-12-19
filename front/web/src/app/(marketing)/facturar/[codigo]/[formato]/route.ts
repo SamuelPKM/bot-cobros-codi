@@ -35,10 +35,15 @@ export async function GET(
       },
     });
   } catch (error) {
+    // De regreso a la página de la compra con el aviso, en vez de un "archivo" con el texto del error.
     if (error instanceof ApiError)
-      return new Response(error.message, {
-        status: error.status,
-        headers: { 'content-type': 'text/plain; charset=utf-8' },
+      return new Response(null, {
+        status: 303,
+        headers: {
+          location: `/facturar?codigo=${encodeURIComponent(code)}&descarga=error`,
+          'cache-control': 'no-store',
+          'referrer-policy': 'no-referrer',
+        },
       });
     throw error;
   }
